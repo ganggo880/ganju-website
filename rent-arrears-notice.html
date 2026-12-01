@@ -396,14 +396,14 @@
             </div>
             <div class="arrears-total-row">
               <span class="arrears-total-label">約定遲延違約金累計：</span>
-              <span class="arrears-total-val" id="calcTotalPenalty" style="font-size: 1rem; color: #475569;">NT$ 500</span>
+              <span class="arrears-total-val" id="calcTotalPenalty" style="font-size: 1rem; color: #475569;">NT$ 100</span>
             </div>
             <div class="arrears-total-row">
               <div>
                 <span class="arrears-total-label" style="font-size: 1rem; color: #7c2d12;">應清償總金額：</span>
-                <div class="arrears-total-chinese" id="calcTotalChinese">新臺幣 貳萬肆仟元整</div>
+                <div class="arrears-total-chinese" id="calcTotalChinese">新臺幣 貳萬參仟陸佰元整</div>
               </div>
-              <span class="arrears-total-val" id="calcGrandTotal">NT$ 24,000</span>
+              <span class="arrears-total-val" id="calcGrandTotal">NT$ 23,600</span>
             </div>
           </div>
         </div>
@@ -430,7 +430,7 @@
 
           <div class="form-group">
             <label for="consequenceInput">逾期未履行之法定裁處與違約責任 <span class="req">*</span></label>
-            <textarea id="consequenceInput" class="form-control" rows="3" placeholder="支付命令、查封、沒收押金、解除租約..."></textarea>
+            <textarea id="consequenceInput" class="form-control" rows="3" placeholder="例如：依民法第205條計收法定利息、押金抵充、終止前30日書面通知終止租約、支付命令..."></textarea>
           </div>
         </div>
 
@@ -535,7 +535,7 @@
                   </tr>
                   <tr>
                     <th>法律依據條款</th>
-                    <td colspan="3" style="color: #9a3412; font-weight: 600;" id="previewStatute">《民法》第229條第1項、第233條法定利息及租賃契約第12條約定</td>
+                    <td colspan="3" style="color: #9a3412; font-weight: 600;" id="previewStatute">《民法》第229條第1項、第233條、第205條及租賃契約第3條租金約定</td>
                   </tr>
                 </tbody>
               </table>
@@ -566,8 +566,8 @@
 
               <!-- 金額大寫宣告 -->
               <div style="background: #fff7ed; border: 1px solid #fed7aa; padding: 4px 8px; margin-bottom: 6px; font-size: 8.5pt; display: flex; justify-content: space-between; align-items: center;">
-                <span>應清償金額大寫：<strong style="color: #9a3412; font-size: 9pt;" id="previewTotalChinese">新臺幣 貳萬肆仟元整</strong></span>
-                <span>總額合計：<strong style="color: #c2410c; font-size: 9.5pt;" id="previewGrandTotalNum">NT$ 24,000 元整</strong></span>
+                <span>應清償金額大寫：<strong style="color: #9a3412; font-size: 9pt;" id="previewTotalChinese">新臺幣 貳萬參仟陸佰元整</strong></span>
+                <span>總額合計：<strong style="color: #c2410c; font-size: 9.5pt;" id="previewGrandTotalNum">NT$ 23,600 元整</strong></span>
               </div>
 
               <!-- 區塊 3：指定受款帳戶 -->
@@ -581,21 +581,21 @@
               <!-- 區塊 4：限期改善作為要求 -->
               <div class="doc-section-title">肆、限期清償具體要求與作為</div>
               <div class="doc-content-box" style="border-left: 3px solid #ea580c; font-weight: 500;" id="previewAction">
-                請於接獲本通知後 5 日內，將積欠之租金本金及約定違約金全額匯入指定受款帳戶，並將匯款憑單回傳確認。
+                請於接獲本通知後 5 日內，將積欠之租金本金及約定遲延利息／違約金全額匯入指定受款帳戶，並將匯款憑單回傳確認。
               </div>
 
               <!-- 區塊 5：逾期未清償之法定責任與後果宣告 -->
               <div class="doc-section-title">伍、逾期未履行之法定裁處與契約終止責任</div>
               <div class="doc-content-box" style="background: #fff1f2; border-color: #fecdd3; color: #9f1239;" id="previewConsequence">
-                逾期仍未清償者，本公司將依租約約定每日加計千分之一遲延違約金，並同步以公文正式副知連帶保證人負連帶清償責任。
+                逾期仍未清償者，本公司將依租約及《民法》第205條、第233條規定，於週年16%上限範圍內按約定計收遲延利息／違約金（契約合法終止後仍未返還房屋者，另依應記載事項第15點請求相當日租二倍之占用金與違約金），並同步以公文正式副知連帶保證人負連帶清償責任。
               </div>
 
               <!-- 區塊 6：法定規範宣告 -->
               <div class="doc-section-title">陸、相關法定規範宣告</div>
               <ul class="doc-clauses-list">
                 <li>依《民法》第 439 條規定，承租人應依約定日期支付租金；民法第 229 條第 1 項規定，給付有確定期限者，債務人自期限屆滿時起負遲延責任。</li>
-                <li>依《租賃住宅市場發展及管理條例》第 10 條第 1 項第 2 款規定，承租人遲付租金之總額達二個月之租額，經出租人定相當期限催告仍不為支付者，出租人得提前終止租約。</li>
-                <li>依《民法》第 739 條規定，連帶保證人對於主債務人之租金、違約金及損害賠償負連帶保證責任，出租人得逕向保證人請求全額清償。</li>
+                <li>依《租賃住宅市場發展及管理條例》第 10 條第 1 項第 2 款及第 2 項規定，承租人遲付租金之總額達二個月之租額，經出租人定相當期限催告仍拒繳者，得檢附相關事證於終止前三十日書面通知提前終止租約。</li>
+                <li>依《住宅租賃定型化契約應記載及不得記載事項》應記載事項第 15 點，租約消滅未依約返還租賃住宅者，出租人明示不以不定期限繼續契約，並得請求相當月租金額及同額違約金；另依《民法》第 739 條規定，連帶保證人對債務負連帶清償責任。</li>
               </ul>
 
               <!-- 區塊 7：簽章欄 -->

@@ -2768,5 +2768,172 @@ img, svg, iframe, video {
   }
 }
 
+/* ===================================================================
+   首頁個人資料保護與隱私權政策專區 (Privacy Home Section)
+   =================================================================== */
+.privacy-home-section {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .privacy-home-section .section-title {
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .privacy-home-section .section-tag {
+  color: var(--accent-gold);
+}
+
+.privacy-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.privacy-home-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  color: var(--text-dark);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  transition: var(--transition);
+}
+
+.privacy-home-card:hover {
+  border-color: var(--accent-gold);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.privacy-home-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--bg-gold-light);
+  border: 1px solid var(--border-gold);
+  color: var(--accent-gold-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+[data-theme="dark"] .privacy-home-icon {
+  color: var(--accent-gold);
+}
+
+.privacy-home-card h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin: 0 0 10px;
+}
+
+.privacy-home-lead {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  line-height: 1.65;
+}
+
+.privacy-home-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.privacy-home-list li {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  padding-left: 14px;
+  border-left: 2px solid var(--border-gold);
+  overflow-wrap: anywhere;
+}
+
+.privacy-home-list code {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.82rem;
+  color: var(--accent-gold-hover);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .privacy-home-list code {
+  color: var(--accent-gold);
+}
+
+.privacy-home-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.privacy-home-actions .btn,
+.privacy-home-btn-outline {
+  min-height: 44px;
+}
+
+.privacy-home-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 50px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-decoration: none;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-dark);
+  transition: var(--transition);
+}
+
+.privacy-home-btn-outline:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold-hover);
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .privacy-home-btn-outline:hover {
+  color: var(--accent-gold);
+}
+
+@media (max-width: 992px) {
+  .privacy-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .privacy-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .privacy-home-card {
+    padding: 20px;
+  }
+  .privacy-home-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .privacy-home-actions .btn,
+  .privacy-home-btn-outline {
+    width: 100%;
+  }
+}
+
 
 

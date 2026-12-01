@@ -476,6 +476,18 @@
             <label>中文大寫月租金（系統自動轉換）</label>
             <input type="text" id="monthlyRentChinese" class="contract-input" readonly style="background:#F8FAFC; font-weight:700; color:var(--primary-navy);" value="新台幣壹萬伍仟元整">
           </div>
+          <div class="field-group">
+            <label for="lateFeeMode">遲延繳租利息／違約金約定（合規模式）</label>
+            <select id="lateFeeMode" class="contract-input">
+              <option value="annual16" selected>週年利率 16%（每日約萬分之 4.38｜符民法第205條上限）</option>
+              <option value="annual5">法定週年利率 5%（民法第203、233條基本基準）</option>
+              <option value="cap10">每日萬分之 4 違約金（單期上限 10%｜實務防酌減版）</option>
+              <option value="none">不另計收遲延利息／違約金（僅依法定程序催告終止）</option>
+            </select>
+            <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px; line-height:1.45;">
+              依《民法》第205、252條及《消保法》第12條，避免填寫每日1%～2%等過高條款以免無效或遭法院酌減。
+            </p>
+          </div>
           <div class="field-row">
             <div class="field-group">
               <label for="depositAmount">押金保證金 (預設2個月租金)</label>
@@ -740,9 +752,9 @@
             　 金融機構：<strong><span class="view-bank-name">中華郵政（代號：700）</span></strong> ｜ 戶名：<strong><span class="view-bank-holder">陳俊銘</span></strong><br>
             　 帳號：<strong><span class="view-bank-account">0045003-0000167</span></strong><br>
             3. <strong>遲延繳納與終止契約法定要件</strong>：<br>
-            　 (1) 乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起每日按月租金額 <strong>2%</strong> 加計遲延違約金。<br>
-            　 (2) 依租賃條例與民法第440條規定，若乙方積欠租金總額達<strong>二個月之租額</strong>，經甲方定相當期限催告仍未付清者，甲方得提前終止本契約，並得自押金中扣抵租金與違約金。<br>
-            　 (3) <strong>逾期返還房屋違約金</strong>：租期屆滿或契約終止，乙方未即時將房屋完全騰空遷離返還甲方者，應自翌日起按日向甲方支付按照<strong>房租日額貳倍</strong>計算之懲罰性違約金（含無權占用期間相當於租金之不當得利），至騰空交還完畢為止。
+            　 (1) <span class="view-late-fee-clause">乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，按當期未繳租金總額依<strong>週年利率百分之十六（每日約萬分之 4.38，符合《民法》第 205 條法定利率上限）</strong>加計遲延利息／違約金，且不得藉扣抵押金要求緩繳。</span><br>
+            　 (2) 依《租賃住宅市場發展及管理條例》第 10 條第 1 項第 2 款及《民法》第 440 條規定，若乙方遲付租金總額達<strong>二個月之租額</strong>（期初預付者並應遲延給付逾二個月，實務並應注意擔保金抵償之爭議），經甲方定相當期限書面催告仍不為支付者，甲方得檢附相關事證於<strong>終止前三十日</strong>書面通知提前終止本契約，並得自押金中抵充欠繳租金與相關費用。<br>
+            　 (3) <strong>逾期返還房屋違約金</strong>：依《住宅租賃定型化契約應記載及不得記載事項》應記載事項第 15 點，租期屆滿或契約合法終止時，乙方未依約騰空返還租賃住宅者，<strong>甲方即明示絕不以不定期限繼續契約（排除民法第 451 條默示更新）</strong>，並得向乙方請求未返還期間之<strong>相當月租金額</strong>及按<strong>相當月租金額計算之違約金</strong>（合計按房租日額貳倍計算，未足一個月者以日租金折算）至實際交還為止，且得逕由押金抵充。
           </p>
         </div>
 
