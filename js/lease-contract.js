@@ -17,6 +17,26 @@
 
   const STORAGE_KEY = 'ganju_lease_contract_draft';
 
+  // 遲延繳租合規條款對照表（依民法第203/205/233/252條及消保法第12條設計）
+  const LATE_FEE_MODES = {
+    annual16: {
+      previewHtml: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，按當期未繳租金總額依<strong>週年利率百分之十六（每日約萬分之 4.38，符合《民法》第 205 條法定利率上限）</strong>加計遲延利息／違約金，且不得藉扣抵押金要求緩繳。',
+      mdText: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，按當期未繳租金總額依週年利率百分之十六（每日約萬分之 4.38，符合民法第205條上限）加計遲延利息／違約金，且不得藉扣抵押金要求緩繳。'
+    },
+    annual5: {
+      previewHtml: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，按當期未繳租金總額依<strong>《民法》第 203 條及第 233 條法定週年利率百分之五</strong>加計遲延利息，且不得藉扣抵押金要求緩繳。',
+      mdText: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，按當期未繳租金總額依民法第203條及第233條法定週年利率百分之五加計遲延利息，且不得藉扣抵押金要求緩繳。'
+    },
+    cap10: {
+      previewHtml: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，每逾期 1 日按當期未繳租金<strong>萬分之四</strong>加計遲延違約金，惟單期遲延違約金累計以<strong>不超過該期欠繳租金百分之十</strong>為上限，且不得藉扣抵押金要求緩繳。',
+      mdText: '乙方逾約定期限超過 5 日仍未繳納者，自第 6 日起至實際清償日止，每逾期 1 日按當期未繳租金萬分之四加計遲延違約金，單期累計以不超過該期租金 10% 為上限，且不得藉扣抵押金要求緩繳。'
+    },
+    none: {
+      previewHtml: '乙方應按期如實匯入租金，不得藉扣抵押金要求緩繳；遲付達法定要件時，甲方得依法發函定相當期限催告並提前終止租約。',
+      mdText: '乙方不得藉扣抵押金要求緩繳；遲付達法定要件時，甲方得依法發函定相當期限催告並提前終止租約。'
+    }
+  };
+
   // 中文數字大寫對照
   const CHINESE_DIGITS = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
   const CHINESE_UNITS = ['', '拾', '佰', '仟'];
@@ -182,6 +202,7 @@
 
       monthlyRent: $('#monthlyRent')?.value || '15000',
       rentDueDay: $('#rentDueDay')?.value || '5',
+      lateFeeMode: $('#lateFeeMode')?.value || 'annual16',
       depositAmount: $('#depositAmount')?.value || '30000',
 
       mgmtFeePayer: $('input[name="mgmtFeePayer"]:checked')?.value || 'tenant',
@@ -310,6 +331,8 @@
     $$('.view-deposit').forEach(el => el.textContent = Number(depositVal).toLocaleString());
     $$('.view-deposit-chinese').forEach(el => el.textContent = depositChinese + '元整');
     $$('.view-rent-due-day').forEach(el => el.textContent = data.rentDueDay || '5');
+    const lateFeeCfg = LATE_FEE_MODES[data.lateFeeMode] || LATE_FEE_MODES.annual16;
+    $$('.view-late-fee-clause').forEach(el => el.innerHTML = lateFeeCfg.previewHtml);
 
     // 簽署日期（以租期起算日或今天為基準）
     const signDate = data.leaseStartDate ? new Date(data.leaseStartDate) : new Date();
@@ -439,6 +462,7 @@
 
       monthlyRent: '15000',
       rentDueDay: '5',
+      lateFeeMode: 'annual16',
       depositAmount: '30000',
 
       mgmtFeePayer: 'tenant',
@@ -499,6 +523,7 @@
       $('#landlordAddress').value = '高雄市小港區合作里中安路825號';
       $('#bankName').value = '中華郵政（代號：700）';
       $('#bankAccount').value = '0045003-0000167';
+      if ($('#lateFeeMode')) $('#lateFeeMode').value = 'annual16';
       $('#chkIncludeRules').checked = true;
 
       renderPreview();
@@ -561,10 +586,11 @@
     md += `1. **免租金搬遷期**：自 ${toMinguoDateString(data.movingStartDate)} 起至 ${toMinguoDateString(data.movingEndDate)} 止（共計 ${movingDays} 天）。\n`;
     md += `2. **正式租賃期限**：自 ${toMinguoDateString(data.leaseStartDate)} 起至 ${toMinguoDateString(data.leaseEndDate)} 止（共計 ${leaseDuration}）。\n\n`;
 
+    const lateFeeCfg = LATE_FEE_MODES[data.lateFeeMode] || LATE_FEE_MODES.annual16;
     md += `### 第三條：租金約定、繳納方式與違約金\n`;
     md += `1. **月租金額**：${rentChinese}（NT$ ${rentVal.toLocaleString()} 元），每月 ${data.rentDueDay} 日前繳納。\n`;
     md += `2. **指定帳戶**：${data.bankName} ｜ 戶名：${data.landlordRep} ｜ 帳號：\`${data.bankAccount}\`\n`;
-    md += `3. **遲延繳納與終止契約法定要件**：遲延超過5日每日按2%加收違約金；積欠租金總額達二個月之租額經相當期限催告仍未付清，甲方得終止租約。逾期返還房屋按房租日額貳倍計算懲罰性違約金。\n\n`;
+    md += `3. **遲延繳納與終止契約法定要件**：${lateFeeCfg.mdText} 依租賃條例第10條及民法第440條，遲付租金總額達二個月之租額經相當期限催告仍未付清，甲方得檢附事證於終止前三十日書面通知終止租約。租約消滅未返還房屋者，甲方明示不以不定期限繼續契約，並依住宅租賃定型化契約應記載事項第15點按房租日額貳倍計收相當月租金額及違約金。\n\n`;
 
     md += `### 第四條：押金（保證金）\n`;
     md += `押金額度為 ${depositChinese}（NT$ ${depositVal.toLocaleString()} 元），簽約時一次全額交付。\n\n`;
