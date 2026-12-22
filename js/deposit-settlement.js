@@ -8,6 +8,9 @@ import { showToast } from './utils.js';
 
 const STORAGE_KEY = 'ganju_deposit_settlement_v1';
 const INSPECTION_STORAGE_KEY = 'ganju_inspection_draft';
+const REFUND_BANK_FALLBACK = '現場現金點交或另行提供匯款帳戶';
+// 舊版預設的範例帳號：瀏覽器草稿裡若還留著，載入時清空
+const OLD_SAMPLE_ACCOUNT = '0456-978-123456';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -84,7 +87,7 @@ function getDefaultState() {
     elecRate: 3.88,
     waterUnpaid: 250,
     gasMgmtUnpaid: 600,
-    refundBankInfo: '玉山銀行 (808) 小港分行 ｜ 帳號：0456-978-123456 ｜ 戶名：林冠宇',
+    refundBankInfo: '', // 預設留空，不可放範例帳號
     settlementMethod: '點交確認無誤後 3 個營業日內匯款退還',
     items: [
       { id: 'item_1', type: 'deduct', title: '退租冷氣濾網與衛浴專業清潔費 (雙方合意)', amount: 1200 },
@@ -103,6 +106,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.items)) {
+        if (String(parsed.refundBankInfo || '').includes(OLD_SAMPLE_ACCOUNT)) parsed.refundBankInfo = '';
         return { ...getDefaultState(), ...parsed };
       }
     }
@@ -432,7 +436,7 @@ function renderConfirmationSheet(calc) {
     }
   }
 
-  setTxt('sheetRefundBank', state.refundBankInfo || '現場現金點交或另行提供匯款帳戶');
+  setTxt('sheetRefundBank', state.refundBankInfo.trim() || REFUND_BANK_FALLBACK);
   setTxt('sheetSettlementMethod', state.settlementMethod || '點交無誤後退還');
 
   // 同步簽名預覽
@@ -550,7 +554,7 @@ function buildLineSummaryText(calc) {
     calc.netRefund >= 0
       ? `✅ 最終應退還押金淨額：NT$ ${calc.netRefund.toLocaleString()} 元（${calc.chineseAmount}）`
       : `⚠️ 押金不足抵扣，尚須補繳：NT$ ${Math.abs(calc.netRefund).toLocaleString()} 元`,
-    `🏦 退還匯款帳戶：${state.refundBankInfo}`,
+    `🏦 退還匯款帳戶：${state.refundBankInfo.trim() || REFUND_BANK_FALLBACK}`,
     `📌 返還方式：${state.settlementMethod}`,
     `（由 港居不動產包租代管數位系統 產出）`
   ]
@@ -674,7 +678,7 @@ function downloadSettlementCardImage(calc) {
   // 匯款資訊與結清聲明
   ctx.fillStyle = '#334155';
   ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
-  ctx.fillText(`退還帳戶：${state.refundBankInfo.slice(0, 54)}`, 64, 682);
+  ctx.fillText(`退還帳戶：${(state.refundBankInfo.trim() || REFUND_BANK_FALLBACK).slice(0, 54)}`, 64, 682);
   ctx.font = '16px "Noto Sans TC", sans-serif';
   ctx.fillText(`返還約定：${state.settlementMethod.slice(0, 54)}`, 64, 712);
 

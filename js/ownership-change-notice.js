@@ -88,15 +88,20 @@
     managerPerson: '陳俊銘 經理 (112)登字第013739號',
     managerPhone: '0968-863-880',
     // 新指定受款帳戶
-    bankName: '玉山銀行 (808)',
-    bankBranch: '七賢分行',
-    bankAccountNo: '0288-940-123456',
-    bankAccountName: '李美華',
+    // 預設留空：租客會照此帳戶改匯租金，不可放範例帳號
+    bankName: '',
+    bankBranch: '',
+    bankAccountNo: '',
+    bankAccountName: '',
     firstPayMonth: '2026-11',
     specialTerms: '新所有權人承諾完全承認並承受原租賃契約所載權利義務，並已全額如數受領原出租人移交之押租保證金。'
   };
 
   let state = Object.assign({}, defaultState);
+
+  // 留空的帳戶欄位在文件、圖卡、LINE 文字一律印空白底線
+  const orBlank = value => String(value || '').trim() || '＿＿＿＿＿＿';
+  const bankWithBranch = () => orBlank(`${state.bankName} ${state.bankBranch}`);
 
   // 簽章畫布實體與狀態
   const signatures = {
@@ -241,7 +246,7 @@
       'pv-lease-period': `${state.leaseStart} 起至 ${state.leaseEnd} 止`,
       'pv-monthly-rent': `新臺幣 ${formatMoney(state.monthlyRent)} 元整 (${numberToChinese(state.monthlyRent)})`,
       'pv-deposit-amount': `新臺幣 ${formatMoney(state.depositAmount)} 元整 (${chineseDeposit})`,
-      'pv-bank-info': `${state.bankName} ${state.bankBranch} / 帳號：${state.bankAccountNo} / 戶名：${state.bankAccountName}`,
+      'pv-bank-info': `${bankWithBranch()} / 帳號：${orBlank(state.bankAccountNo)} / 戶名：${orBlank(state.bankAccountName)}`,
       'pv-first-pay-month': state.firstPayMonth,
       'pv-manager-info': `${state.managerCompany}（統編：${state.managerTaxId}，登記證：${state.managerLicence}，經理人：${state.managerPerson}，電話：${state.managerPhone}）`,
       'pv-special-terms': state.specialTerms || '無特別約定事項。'
@@ -332,10 +337,10 @@
 原出租人${state.sellerName}已將承租人繳納之押租保證金【${numberToChinese(state.depositAmount)}（NT$ ${formatMoney(state.depositAmount)}）】全額移交新所有權人${state.buyerName}簽收。租期屆滿時由新所有權人負返還責任。
 
 🏦 新租金受款帳戶指定：
-• 銀行代碼：${state.bankName}
-• 分行名稱：${state.bankBranch}
-• 帳戶號碼：${state.bankAccountNo}
-• 帳戶戶名：${state.bankAccountName}
+• 銀行代碼：${orBlank(state.bankName)}
+• 分行名稱：${orBlank(state.bankBranch)}
+• 帳戶號碼：${orBlank(state.bankAccountNo)}
+• 帳戶戶名：${orBlank(state.bankAccountName)}
 • 起始生效繳納年月：${state.firstPayMonth} 起
 
 🏢 專業代管服務機構：
@@ -460,7 +465,7 @@
     ctx.font = '700 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText('🏦 新租金指定匯款受款帳戶：', 60, 478);
     ctx.font = '600 14px "PingFang TC", "Microsoft JhengHei", sans-serif';
-    ctx.fillText(`${state.bankName} ${state.bankBranch} ｜ 帳號：${state.bankAccountNo} ｜ 戶名：${state.bankAccountName}`, 60, 506);
+    ctx.fillText(`${bankWithBranch()} ｜ 帳號：${orBlank(state.bankAccountNo)} ｜ 戶名：${orBlank(state.bankAccountName)}`, 60, 506);
     ctx.font = '500 12.5px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText(`指定起始繳納期數：自 ${state.firstPayMonth} 起撥入新帳戶`, 60, 526);
 

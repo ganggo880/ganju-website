@@ -41,9 +41,10 @@
     deductionTotal: 0,
     refundNet: 32000,
     refundMethod: 'bank_transfer', // 'cash' or 'bank_transfer'
-    bankName: '台灣土地銀行 (005)',
-    bankAccount: '0540-0512-3456',
-    bankAccountName: '陳志明',
+    // 預設留空，不可放範例帳號
+    bankName: '',
+    bankAccount: '',
+    bankAccountName: '',
 
     // 鑰匙與配件清點
     keysMain: 2,
@@ -54,6 +55,12 @@
     keysMailbox: 1,
     otherItems: '附屬家電說明書一份'
   };
+
+  // 舊版預設的範例帳戶：瀏覽器草稿裡若還留著，載入時清空
+  const OLD_SAMPLE_BANK = { bankName: '台灣土地銀行 (005)', bankAccount: '0540-0512-3456', bankAccountName: '陳志明' };
+
+  // 留空的帳戶欄位印空白底線
+  const orBlank = value => String(value || '').trim() || '＿＿＿＿＿＿';
 
   let state = Object.assign({}, DEFAULT_DATA);
 
@@ -496,7 +503,7 @@
     if (state.refundMethod === 'cash') {
       refundMethodHtml = '點交當日以<strong>現金一次結清返還</strong>。';
     } else {
-      refundMethodHtml = '於點交完成日起 3 個工作日內，全額匯入承租人指定帳戶（' + escapeHTML(state.bankName) + '，戶名：' + escapeHTML(state.bankAccountName) + '，帳號：' + escapeHTML(state.bankAccountAccount || state.bankAccount) + '）。';
+      refundMethodHtml = '於點交完成日起 3 個工作日內，全額匯入承租人指定帳戶（' + escapeHTML(orBlank(state.bankName)) + '，戶名：' + escapeHTML(orBlank(state.bankAccountName)) + '，帳號：' + escapeHTML(orBlank(state.bankAccount)) + '）。';
     }
 
     const html = `
@@ -800,7 +807,7 @@
 - 扣除費用（水電/雜費/扣抵）：NT$ ${formatCurrency(state.deductionTotal)}
 - 應退還押金淨額：NT$ ${formatCurrency(state.refundNet)} 元整
   (${toChineseFinanceAmount(state.refundNet)})
-- 退款方式：${state.refundMethod === 'cash' ? '現場現金結清' : ('匯入指定帳號 ' + state.bankName + ' ' + state.bankAccount)}
+- 退款方式：${state.refundMethod === 'cash' ? '現場現金結清' : ('匯入指定帳號 ' + orBlank(state.bankName + ' ' + state.bankAccount))}
 -----------------------------------
 📌 雙方確認點交與退押完成後，原租賃關係債權債務全數消滅，互相拋棄其他民事請求權。
 港居不動產開發有限公司 (高市租登字第0012號)
@@ -863,6 +870,11 @@
       const saved = localStorage.getItem('ganju_lease_term_draft_v1');
       if (saved) {
         const parsed = JSON.parse(saved);
+        if (parsed.bankAccount === OLD_SAMPLE_BANK.bankAccount) {
+          Object.keys(OLD_SAMPLE_BANK).forEach(key => {
+            if (parsed[key] === OLD_SAMPLE_BANK[key]) parsed[key] = '';
+          });
+        }
         state = Object.assign({}, DEFAULT_DATA, parsed);
       }
     } catch (e) {

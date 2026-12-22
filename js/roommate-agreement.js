@@ -15,7 +15,7 @@
         totalRent: 32000,
         totalDeposit: 64000,
         rentDueDay: 5,
-        paymentBank: "臺灣銀行 (004) 高雄分行 帳號：012-004-967979 (戶名：林郁庭)",
+        paymentBank: "", // 預設留空，不可放範例帳號
         utilityMode: "equal", // equal: 均攤, weighted: 套房加權, submeter: 獨立冷氣電表+公電均攤
         roommates: [
             {
@@ -503,7 +503,7 @@
         setText("docTotalRent", `$${formatCurrency(state.totalRent)} 元整`);
         setText("docTotalDeposit", `$${formatCurrency(state.totalDeposit)} 元整`);
         setText("docRentDueDay", `每月 ${state.rentDueDay} 日前`);
-        setText("docPaymentBank", state.paymentBank);
+        setText("docPaymentBank", state.paymentBank.trim() || "＿＿＿＿＿＿");
 
         const leadRoommate = state.roommates.find(r => r.isLead) || state.roommates[0];
         setText("docLeadRoommate", leadRoommate ? `${leadRoommate.name} (${leadRoommate.phone})` : "全體協商");
@@ -726,7 +726,7 @@
         text += `📅 租賃期間：${state.leaseStart} ～ ${state.leaseEnd}\n`;
         text += `💰 總月租金：$${formatCurrency(state.totalRent)} 元 (每月 ${state.rentDueDay} 號前繳交)\n`;
         text += `👑 主約代表：${leadRoommate ? leadRoommate.name : "全體協商"} (${leadRoommate ? leadRoommate.phone : ""})\n`;
-        text += `🏦 繳費帳戶：${state.paymentBank}\n\n`;
+        text += `🏦 繳費帳戶：${state.paymentBank.trim() || "＿＿＿＿＿＿"}\n\n`;
 
         text += `👥【各室友分攤月租與押金明細】\n`;
         state.roommates.forEach((rm, i) => {
@@ -929,7 +929,7 @@
         state.totalRent = 32000;
         state.totalDeposit = 64000;
         state.rentDueDay = 5;
-        state.paymentBank = "臺灣銀行 (004) 高雄分行 帳號：012-004-967979 (戶名：林郁庭)";
+        state.paymentBank = "";
         state.utilityMode = "equal";
         state.roommates = [
             {

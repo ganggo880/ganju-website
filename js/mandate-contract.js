@@ -260,7 +260,7 @@
       dom.docContractSub.textContent = '（符合內政部租賃住宅委託管理定型化契約範本與法規標準）';
       dom.docRent.textContent = `預定月租金 ${toChineseCurrency(rent)}（NT$ ${rent.toLocaleString()} 元/月）`;
       dom.docFee.textContent = `每月代管服務報酬按月租金 ${feeRate}% 計收，每月扣取 ${toChineseCurrency(monthlyFee)}（NT$ ${monthlyFee.toLocaleString()} 元）`;
-      dom.docPayout.textContent = `受託人於每月 ${dom.payoutDay.value} 日前，將扣除代管費後之租金淨額 NT$ ${netPayout.toLocaleString()} 元匯入委託人指定之 ${dom.bankName.value} ${dom.bankBranch.value}（帳號：${dom.bankAccount.value}，戶名：${dom.bankOwner.value}）`;
+      dom.docPayout.textContent = `受託人於每月 ${dom.payoutDay.value} 日前，將扣除代管費後之租金淨額 NT$ ${netPayout.toLocaleString()} 元匯入委託人指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
     } else {
       // 保證包租模式
       monthlyFee = 0;
@@ -275,7 +275,7 @@
       dom.docContractSub.textContent = '（港居不動產直營保證承租・長期穩定現金流合約）';
       dom.docRent.textContent = `包租約定租金 ${toChineseCurrency(rent)}（NT$ ${rent.toLocaleString()} 元/月，無論空置皆由港居保證給付）`;
       dom.docFee.textContent = '包租期間所有招租、維運、代管成本及租客違約風險全數由港居不動產承擔，屋主免收任何代管手續費。';
-      dom.docPayout.textContent = `港居不動產於每月 ${dom.payoutDay.value} 日前，固定撥付租金 NT$ ${netPayout.toLocaleString()} 元至屋主指定之 ${dom.bankName.value} ${dom.bankBranch.value}（帳號：${dom.bankAccount.value}，戶名：${dom.bankOwner.value}）`;
+      dom.docPayout.textContent = `港居不動產於每月 ${dom.payoutDay.value} 日前，固定撥付租金 NT$ ${netPayout.toLocaleString()} 元至屋主指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
     }
 
     dom.kpiRent.textContent = `NT$ ${rent.toLocaleString()}`;
@@ -331,6 +331,18 @@
   // 7. 本地草稿暫存與載入
   const DRAFT_KEY = 'ganju_mandate_draft_v1';
 
+  // 舊版預設的範例撥款帳戶：舊草稿裡若還留著，讀取時清空
+  const OLD_SAMPLE_BANK = { bankName: '國泰世華銀行 (013)', bankBranch: '小港分行', bankAccount: '035-50-1234567', bankOwner: '陳大明' };
+
+  // 留空的帳戶欄位在契約、圖卡、LINE 文字一律印空白底線
+  function orBlank(value) {
+    return String(value || '').trim() || '＿＿＿＿＿＿';
+  }
+
+  function bankWithBranch() {
+    return orBlank(`${dom.bankName.value} ${dom.bankBranch.value}`);
+  }
+
   function saveDraft() {
     const data = {
       mode: currentMode,
@@ -365,6 +377,11 @@
     }
     try {
       const data = JSON.parse(raw);
+      if (data.bankAccount === OLD_SAMPLE_BANK.bankAccount) {
+        Object.keys(OLD_SAMPLE_BANK).forEach((key) => {
+          if (data[key] === OLD_SAMPLE_BANK[key]) data[key] = '';
+        });
+      }
       setMode(data.mode || 'management');
       dom.ownerName.value = data.ownerName || '';
       dom.ownerId.value = data.ownerId || '';
@@ -403,7 +420,7 @@
 💼 管理模式：${currentMode === 'management' ? `代管服務 (費率 ${dom.feeRate.value}%)` : '全額保證包租 (0代管費)'}
 📅 委託期間：${dom.docPeriod.textContent}
 🔧 修繕授權：單次 NT$ ${parseFloat(dom.repairAuthCap.value || 5000).toLocaleString()} 元免報備快速代辦
-🏦 撥付帳戶：${dom.bankName.value}（${dom.bankAccount.value}）
+🏦 撥付帳戶：${orBlank(dom.bankName.value)}（${orBlank(dom.bankAccount.value)}）
 ━━━━━━━━━━━━━━━
 特許受託機構：港居不動產開發有限公司
 營業登記證號：(113)高市租登字第0012號
@@ -469,7 +486,7 @@
     ctx.fillText(`• 約定月租金額：NT$ ${rent.toLocaleString()} 元/月`, 72, 435);
     ctx.fillText(`• 受託管理方案：${currentMode === 'management' ? `代管服務方案（每月代管費率 ${dom.feeRate.value}%）` : '保證包租方案（港居保證給付租金，免代管費）'}`, 72, 470);
     ctx.fillText(`• 每月撥款基準：每月 ${dom.payoutDay.value} 日前匯入指定帳戶`, 72, 505);
-    ctx.fillText(`• 撥款銀行帳號：${dom.bankName.value} ${dom.bankBranch.value}（${dom.bankAccount.value}）`, 72, 540);
+    ctx.fillText(`• 撥款銀行帳號：${bankWithBranch()}（${orBlank(dom.bankAccount.value)}）`, 72, 540);
     ctx.fillText(`• 單次修繕授權：新台幣 NT$ ${parseFloat(dom.repairAuthCap.value || 5000).toLocaleString()} 元免報備快速處理`, 72, 575);
 
     ctx.fillStyle = '#0f172a';
