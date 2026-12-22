@@ -28,7 +28,7 @@ const PRESETS = {
     arrearsTotal: 30000,
     arrearsPeriodDesc: '民國115年9月份及10月份共計二個月',
     graceDays: 7,
-    bankAccountInfo: '合作金庫銀行小港分行（代碼006）帳號末五碼66812',
+    bankAccountInfo: '',
     prevNoticeInfo: '高雄小港郵局第000128號存證信函',
     moveOutDeadline: '民國115年11月15日',
     breachReasonDesc: '於室內違法飼養大型犬隻且深夜製造噪音妨害社區安寧，經管理委員會多次勸導仍未改善',
@@ -50,7 +50,7 @@ const PRESETS = {
     arrearsTotal: 37500,
     arrearsPeriodDesc: '民國115年9月份、10月份及11月份上半月',
     graceDays: 7,
-    bankAccountInfo: '合作金庫銀行小港分行（代碼006）帳號末五碼66812',
+    bankAccountInfo: '',
     prevNoticeInfo: '高雄小港郵局第000128號存證信函',
     moveOutDeadline: '民國115年11月25日',
     breachReasonDesc: '',
@@ -72,7 +72,7 @@ const PRESETS = {
     arrearsTotal: 0,
     arrearsPeriodDesc: '無欠租',
     graceDays: 7,
-    bankAccountInfo: '合作金庫銀行小港分行帳號末五碼66812',
+    bankAccountInfo: '',
     prevNoticeInfo: '',
     moveOutDeadline: '民國115年11月30日',
     breachReasonDesc: '未經出租人書面同意擅自將承租房屋之一部轉租予第三人居住，並於公共走廊堆置雜物違反住戶規約',
@@ -94,7 +94,7 @@ const PRESETS = {
     arrearsTotal: 0,
     arrearsPeriodDesc: '無欠租',
     graceDays: 10,
-    bankAccountInfo: '合作金庫銀行小港分行帳號末五碼66812',
+    bankAccountInfo: '',
     prevNoticeInfo: '',
     moveOutDeadline: '民國115年11月30日',
     breachReasonDesc: '',
@@ -168,13 +168,28 @@ function saveState() {
   }
 }
 
+// 舊版曾預設範例帳戶並存進瀏覽器：只清除一次，之後使用者自行輸入的內容不受影響
+function clearOldSampleBankOnce() {
+  const flag = `${STORAGE_KEY}_sample_bank_cleared`;
+  if (localStorage.getItem(flag)) return;
+  const oldSample = /合作金庫銀行小港分行(（代碼006）)?帳號末五碼66812/g;
+  state.bankAccountInfo = String(state.bankAccountInfo || '').replace(oldSample, '');
+  state.customBodyOverride = String(state.customBodyOverride || '').replace(oldSample, '＿＿＿＿＿＿');
+  localStorage.setItem(flag, '1');
+  saveState();
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+    if (!raw) {
+      localStorage.setItem(`${STORAGE_KEY}_sample_bank_cleared`, '1');
+      return;
+    }
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
       state = { ...structuredClone(PRESETS.rentArrearsNotice), ...parsed };
+      clearOldSampleBankOnce();
     }
   } catch (e) {
     // 忽略損壞快取
@@ -187,7 +202,7 @@ function composeDefaultLegalBody() {
   const arrearsChinese = toChineseCurrency(state.arrearsTotal);
 
   if (state.templateType === 'rentArrearsNotice') {
-    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，雙方約定每月租金新臺幣（下同）${rentChinese}（NT$${formatMoney(state.monthlyRent)}），應於每月一日按期繳納。詎台端自近月起即未依約繳納租金，迄本函寄發之日止，已累計積欠${state.arrearsPeriodDesc}之租金共計${arrearsChinese}（NT$${formatMoney(state.arrearsTotal)}）。為此，特依民法第四百四十條第一項規定正式以本函催告，請台端務必於函到後${state.graceDays}日內，將上開積欠租金全數匯入指定帳戶（${state.bankAccountInfo}）。倘逾期仍未清償，且遲付租金總額達二個月之租額者，本公司即依法終止租賃契約並請求遷讓返還房屋及賠償一切損害，希勿自誤！`;
+    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，雙方約定每月租金新臺幣（下同）${rentChinese}（NT$${formatMoney(state.monthlyRent)}），應於每月一日按期繳納。詎台端自近月起即未依約繳納租金，迄本函寄發之日止，已累計積欠${state.arrearsPeriodDesc}之租金共計${arrearsChinese}（NT$${formatMoney(state.arrearsTotal)}）。為此，特依民法第四百四十條第一項規定正式以本函催告，請台端務必於函到後${state.graceDays}日內，將上開積欠租金全數匯入指定帳戶（${state.bankAccountInfo || '＿＿＿＿＿＿'}）。倘逾期仍未清償，且遲付租金總額達二個月之租額者，本公司即依法終止租賃契約並請求遷讓返還房屋及賠償一切損害，希勿自誤！`;
   }
 
   if (state.templateType === 'leaseTerminationNotice') {

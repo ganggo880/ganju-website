@@ -97,7 +97,7 @@
     landlordName: '港居不動產開發有限公司（受託代管公司）',
     agentName: '陳志峰（租賃住宅管理人員）',
     agentLicense: '(112)登字第013739號',
-    bankName: '中國信託商業銀行 (代碼 822) 三多簡易分行',
+    bankName: '',
     bankAccountName: '港居不動產開發有限公司',
     bankAccountNo: '',
     facts: '',
@@ -710,7 +710,7 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`專用指定受款帳戶：${state.bankName}`, 60, 615);
+    ctx.fillText(`專用指定受款帳戶：${state.bankName || '＿＿＿＿＿＿'}`, 60, 615);
     ctx.fillText(`戶名：${state.bankAccountName}  ｜  帳號：${state.bankAccountNo || '＿＿＿＿＿＿'}`, 60, 645);
 
     // 事實與法律效力警告
@@ -776,7 +776,7 @@ ${itemsText}
 
 ⚠️ 限期清償截止：${state.deadline || '請儘速完成匯款'}
 指定受款金融帳號：
-  ▪️ 銀行機構：${state.bankName}
+  ▪️ 銀行機構：${state.bankName || '＿＿＿＿＿＿'}
   ▪️ 帳戶戶名：${state.bankAccountName}
   ▪️ 匯款帳號：${state.bankAccountNo || '＿＿＿＿＿＿'}
 

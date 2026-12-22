@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     leaseEnd: '2026-11-30',
     landlordName: '港居不動產開發有限公司（受託代管）',
     landlordPhone: '07-791-2288',
-    bankInfo: '高雄銀行（016）小港分行 帳號：218-102-888999 戶名：港居不動產開發有限公司',
+    bankInfo: '',
 
     tenantName: '趙冠廷',
     tenantId: 'E127890123',
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('docLandlordInfo', `${state.landlordName}（電話：${state.landlordPhone}）`);
     setTxt('docTenantInfo', `${state.tenantName}（身分證：${state.tenantId}｜電話：${state.tenantPhone}）`);
     setTxt('docGuarantorInfo', state.guarantorName ? `${state.guarantorName}（身分證：${state.guarantorId}｜電話：${state.guarantorPhone}）` : '無連帶保證人');
-    setTxt('docBankInfo', state.bankInfo);
+    setTxt('docBankInfo', state.bankInfo || '＿＿＿＿＿＿');
 
     // 債權明細與和解總金額
     setTxt('docRentArrears', `NT$ ${(Number(state.rentArrears) || 0).toLocaleString()} 元`);
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', function () {
     drawBox(36, 340, 768, 220, '📅 分期清償排程與繳款期限');
     ctx.fillStyle = '#1e293b';
     ctx.font = '14px "Noto Sans TC", sans-serif';
-    ctx.fillText(`專用受款帳戶：${state.bankInfo}`, 56, 376);
+    ctx.fillText(`專用受款帳戶：${state.bankInfo || '＿＿＿＿＿＿'}`, 56, 376);
 
     // 繪製前 4 期排程摘要
     let py = 406;
@@ -574,7 +574,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '------------------------',
       `💰 結算和解總額：${toChineseCurrency(netDebt)} (NT$ ${netDebt.toLocaleString()})`,
       `📅 分期期數：共 ${state.installmentCount} 期（每月與正常租金合併繳納）`,
-      `🏦 受款帳戶：${state.bankInfo}`,
+      `🏦 受款帳戶：${state.bankInfo || '＿＿＿＿＿＿'}`,
       '------------------------',
       '📋 前三期還款時程：'
     ];

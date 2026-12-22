@@ -27,7 +27,7 @@ const PRESETS = {
     periodEnd: '2026-11-30',
     nextDueDate: '2026-12-01',
     paymentMethod: '匯款轉帳',
-    accountLast5: '66812',
+    accountLast5: '',
     rentAmount: 9500,
     mgmtFee: 500,
     utilityFee: 860,
@@ -51,7 +51,7 @@ const PRESETS = {
     periodEnd: '2026-11-30',
     nextDueDate: '2026-12-01',
     paymentMethod: '租金補貼＋匯款',
-    accountLast5: '30945',
+    accountLast5: '',
     rentAmount: 24500,
     mgmtFee: 2200,
     utilityFee: 0,
@@ -75,7 +75,7 @@ const PRESETS = {
     periodEnd: '2026-10-31',
     nextDueDate: '2026-11-05',
     paymentMethod: '月結匯款撥付',
-    accountLast5: '88219（台灣銀行）',
+    accountLast5: '',
     rentAmount: 21000,
     mgmtFee: 0,
     utilityFee: 0,
@@ -210,10 +210,22 @@ function saveState() {
   }
 }
 
+// 舊版曾預設範例末五碼並存進瀏覽器：只清除一次，之後使用者自行輸入的內容不受影響
+function clearOldSampleAccountOnce() {
+  const flag = `${STORAGE_KEY}_sample_account_cleared`;
+  if (localStorage.getItem(flag)) return;
+  if (['66812', '30945', '88219（台灣銀行）'].includes(state.accountLast5)) state.accountLast5 = '';
+  localStorage.setItem(flag, '1');
+  saveState();
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+    if (!raw) {
+      localStorage.setItem(`${STORAGE_KEY}_sample_account_cleared`, '1');
+      return;
+    }
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
       state = {
@@ -221,6 +233,7 @@ function loadState() {
         ...parsed,
         customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
       };
+      clearOldSampleAccountOnce();
     }
   } catch (e) {
     // 忽略損壞快取
@@ -340,7 +353,7 @@ function renderVoucherPreview() {
   setText('paperLandlordLabel', isTenantMode ? '收款方／管理單位' : '受款屋主姓名');
   setText('paperLandlord', state.landlordName || '-');
   setText('paperPeriod', `${state.periodStart || '-'} ～ ${state.periodEnd || '-'}`);
-  setText('paperPaymentMethod', `${state.paymentMethod || '-'}（末五碼：${state.accountLast5 || '-'}）`);
+  setText('paperPaymentMethod', `${state.paymentMethod || '-'}（末五碼：${state.accountLast5 || '＿＿＿＿＿＿'}）`);
   setText('paperNextDueLabel', isTenantMode ? '下期應繳日期' : '預計撥款日期');
   setText('paperNextDue', state.nextDueDate || '-');
 
@@ -639,7 +652,7 @@ function copyLineSummary() {
         `━━━━━━━━━━━━━━`,
         `✅ 本期實收總額：NT$ ${formatMoney(totals.finalAmount)} 元整`,
         `（大寫：新台幣${totals.chineseAmount}）`,
-        `💳 收款方式：${state.paymentMethod}（末五碼 ${state.accountLast5}）`,
+        `💳 收款方式：${state.paymentMethod}（末五碼 ${state.accountLast5 || '＿＿＿＿＿＿'}）`,
         `📆 下期應繳日：${state.nextDueDate}`,
         `📝 備註：${state.note || '已核對收訖，感謝您的準時繳納！'}`,
         `━━━━━━━━━━━━━━`,
@@ -662,7 +675,7 @@ function copyLineSummary() {
         `━━━━━━━━━━━━━━`,
         `🏦 本期實匯屋主淨額：NT$ ${formatMoney(totals.finalAmount)} 元整`,
         `（大寫：新台幣${totals.chineseAmount}）`,
-        `💳 撥款帳戶：${state.paymentMethod}（${state.accountLast5}）`,
+        `💳 撥款帳戶：${state.paymentMethod}（${state.accountLast5 || '＿＿＿＿＿＿'}）`,
         `📆 撥款日期：${state.nextDueDate}`,
         `📝 備註：${state.note || '款項已依約撥付，請您查收！'}`,
         `━━━━━━━━━━━━━━`,
@@ -728,7 +741,7 @@ function downloadPngCard() {
   ctx.fillText(`${isTenant ? '繳款租客' : '承租房客'}：${state.tenantName}`, 64, 280);
   ctx.fillText(`${isTenant ? '收款單位' : '受款屋主'}：${state.landlordName}`, 470, 280);
   ctx.fillText(`計費期間：${state.periodStart} ～ ${state.periodEnd}`, 64, 315);
-  ctx.fillText(`收付帳號：${state.paymentMethod} (${state.accountLast5})`, 470, 315);
+  ctx.fillText(`收付帳號：${state.paymentMethod} (${state.accountLast5 || '＿＿＿＿＿＿'})`, 470, 315);
 
   // 金額重點區塊
   ctx.fillStyle = '#FFFDF7';
