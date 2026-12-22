@@ -130,7 +130,7 @@
     tenantPhone: '0912-345-678',
     tenantIdCard: 'E123456789',
     landlordName: '港居不動產開發有限公司（受託代管方）',
-    managerPhone: '0929-880-880',
+    managerPhone: '0968-863-880',
     agreedRent: 18000,
     agreedDeposit: 36000,
     agreedLeaseStart: '2026-11-01',
@@ -315,6 +315,8 @@
     if (elements.prevPropertyAddress) elements.prevPropertyAddress.textContent = elements.propertyAddress.value || '（未輸入地址）';
 
     var tName = elements.tenantName.value || '（未具名）';
+    var sigTenantName = document.getElementById('prevSigTenantName');
+    if (sigTenantName) sigTenantName.textContent = tName;
     var tPhone = elements.tenantPhone.value || '—';
     var tId = elements.tenantIdCard.value || '—';
     if (elements.prevTenantInfo) {
@@ -322,7 +324,7 @@
     }
 
     var lName = elements.landlordName.value || '港居不動產開發有限公司';
-    var lPhone = elements.managerPhone.value || '0929-880-880';
+    var lPhone = elements.managerPhone.value || '0968-863-880';
     var pMethod = getPaymentMethodText(elements.paymentMethod.value);
     if (elements.prevLandlordInfo) {
       elements.prevLandlordInfo.innerHTML = '<strong>' + escapeHtml(lName) + '</strong> ｜ 聯絡電話：' + escapeHtml(lPhone) + '<br><span style="color: #718096; font-size: 0.8rem;">支付方式：' + pMethod + '</span>';
@@ -443,7 +445,7 @@
         tenantPhone: '',
         tenantIdCard: '',
         landlordName: '港居不動產開發有限公司（受託代管方）',
-        managerPhone: '0929-880-880',
+        managerPhone: '0968-863-880',
         agreedRent: '',
         agreedDeposit: '',
         agreedLeaseStart: '',
@@ -480,7 +482,7 @@
       '⚖️ 法規依據：《民法》第248條及第249條（逾期未簽約依法沒收定金／出租人違約加倍返還）\n' +
       '━━━━━━━━━━━━━━━━━━━━━\n' +
       '受託代管：港居不動產開發有限公司\n' +
-      '專案諮詢專線：0929-880-880 陳俊銘經理';
+      '專案諮詢專線：0968-863-880 陳俊銘經理';
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {

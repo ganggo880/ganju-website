@@ -559,9 +559,9 @@
     // 匯款指定帳戶
     if (dom.previewBankDetails) {
       dom.previewBankDetails.innerHTML = `
-        <div><strong>金融機構：</strong>${state.bankName || '中國信託商業銀行 (代碼 822) 三多簡易分行'}</div>
+        <div><strong>金融機構：</strong>${state.bankName || '＿＿＿＿＿＿'}</div>
         <div><strong>戶　　名：</strong>${state.bankAccountName || '港居不動產開發有限公司'}</div>
-        <div><strong>指定帳號：</strong><strong style="color: #c2410c; font-size: 10pt; letter-spacing: 0.05em;">${state.bankAccountNo || '822-123456789012'}</strong></div>
+        <div><strong>指定帳號：</strong><strong style="color: #c2410c; font-size: 10pt; letter-spacing: 0.05em;">${state.bankAccountNo || '＿＿＿＿＿＿'}</strong></div>
       `;
     }
   }

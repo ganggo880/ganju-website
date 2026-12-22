@@ -555,7 +555,7 @@
           ctx.fillStyle = '#94a3b8';
           ctx.font = '10px "PingFang TC", "Microsoft JhengHei", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('本文件由港居不動產開發有限公司線上法務工具系統自動生成・高雄市小港區中安路880號・電話：0968-863-880', 420, 1145);
+          ctx.fillText('本文件由港居不動產開發有限公司線上法務工具系統自動生成・高雄市小港區中安路825號・電話：0968-863-880', 420, 1145);
 
           const link = document.createElement('a');
           link.download = `港居不動產_無障礙設備使用與安全特約切結書_${formFields.tenantName.value.trim() || '立書人'}.png`;

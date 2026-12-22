@@ -404,11 +404,11 @@
     if (stripDoc) stripDoc.textContent = state.docNo || 'VN-20261025-01';
     if (dom.previewDate) dom.previewDate.textContent = state.date || '2026-10-25';
     if (dom.previewDeadline) dom.previewDeadline.textContent = state.deadline || '2026-10-28 18:00 前';
-    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '高雄市前鎮區中華五路 1234 號 8 樓之 2（港居敦峰）';
+    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '＿＿＿＿＿＿';
 
     // 承租人
     if (dom.previewTenant) {
-      const name = state.tenantName || '張冠華';
+      const name = state.tenantName || '＿＿＿＿＿＿';
       const id = state.tenantId ? ` (身分證: ${state.tenantId})` : '';
       const phone = state.tenantPhone ? ` 聯絡電話: ${state.tenantPhone}` : '';
       dom.previewTenant.textContent = `${name}${id}${phone}`;
@@ -708,7 +708,7 @@
     ctx.fillStyle = '#64748b';
     ctx.font = '11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('港居不動產開發有限公司｜高雄市小港區中安路488號1樓｜服務電話: 07-793-3997｜統編: 96797997', canvas.width / 2, canvas.height - 24);
+    ctx.fillText('港居不動產開發有限公司｜高雄市小港區中安路825號｜服務電話: 07-791-2288｜統編: 96797997', canvas.width / 2, canvas.height - 24);
 
     // 觸發下載
     setTimeout(() => {
@@ -749,7 +749,7 @@
 📅 發文日期：${state.date}
 🏠 標的門牌：${state.propertyAddress || '未填寫'}
 👤 受通知人：${state.tenantName || '承租人'} (${state.tenantPhone || '未填寫電話'})
-🏢 受託代管：港居不動產開發（電話 07-793-3997）
+🏢 受託代管：港居不動產開發（電話 07-791-2288）
 📌 違規類別：${tmpl.title}
 
 🚨【具體違規情節】：

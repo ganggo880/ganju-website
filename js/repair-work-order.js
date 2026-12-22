@@ -325,12 +325,12 @@
     elements.prevCategoryUrgency.textContent = catText + '（' + urgText + '）';
 
     // 房屋與關係人
-    elements.prevPropertyAddress.textContent = elements.propertyAddress.value.trim() || '高雄市前鎮區中華五路999號12樓之2';
-    elements.prevTenantInfo.textContent = (elements.tenantName.value.trim() || '陳志遠') + '（電話：' + (elements.tenantPhone.value.trim() || '0922-111-222') + '）';
+    elements.prevPropertyAddress.textContent = elements.propertyAddress.value.trim() || '＿＿＿＿＿＿';
+    elements.prevTenantInfo.textContent = (elements.tenantName.value.trim() || '＿＿＿＿＿＿') + '（電話：' + (elements.tenantPhone.value.trim() || '＿＿＿＿＿＿') + '）';
     elements.prevLandlordInfo.textContent = elements.landlordName.value.trim() || '港居不動產開發有限公司（受託代管方）';
     elements.prevContractorInfo.textContent =
-      (elements.contractorName.value.trim() || '順捷水電工程行') + ' / ' +
-      (elements.contractorPhone.value.trim() || '0911-888-999') + '（保固：' +
+      (elements.contractorName.value.trim() || '＿＿＿＿＿＿') + ' / ' +
+      (elements.contractorPhone.value.trim() || '＿＿＿＿＿＿') + '（保固：' +
       (elements.warrantyPeriod.value.trim() || '3個月') + '）';
 
     // 費用歸屬與緊急代墊
@@ -339,8 +339,8 @@
     elements.prevCostBearerBadge.textContent = bearerText + ' ' + preauthTag;
 
     // 故障與處理
-    elements.prevProblemDesc.textContent = elements.problemDesc.value.trim() || '洗手台排水不順並伴隨水管滲漏壁癌隱患。';
-    elements.prevActionDesc.textContent = elements.actionDesc.value.trim() || '拆卸舊管、換裝防臭防鏽金屬存水彎，並更換冷熱混水龍頭止水橡膠閥心，通水測試防漏合格。';
+    elements.prevProblemDesc.textContent = elements.problemDesc.value.trim() || '＿＿＿＿＿＿';
+    elements.prevActionDesc.textContent = elements.actionDesc.value.trim() || '＿＿＿＿＿＿';
 
     // 預覽工項表格
     if (elements.prevItemsTableBody) {
@@ -614,8 +614,8 @@
     ctx.fillStyle = '#1E293B';
     ctx.font = 'bold 15px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText('物業標的：' + (elements.propertyAddress.value.trim() || '如工單所載'), 85, 260);
-    ctx.fillText('承 租 人：' + (elements.tenantName.value.trim() || '陳志遠') + '（電話：' + (elements.tenantPhone.value.trim() || '0922-111-222') + '）', 85, 290);
-    ctx.fillText('施工廠商：' + (elements.contractorName.value.trim() || '順捷水電工程行') + ' / ' + (elements.contractorPhone.value.trim() || '0911-888-999'), 85, 320);
+    ctx.fillText('承 租 人：' + (elements.tenantName.value.trim() || '＿＿＿＿＿＿') + '（電話：' + (elements.tenantPhone.value.trim() || '＿＿＿＿＿＿') + '）', 85, 290);
+    ctx.fillText('施工廠商：' + (elements.contractorName.value.trim() || '＿＿＿＿＿＿') + ' / ' + (elements.contractorPhone.value.trim() || '＿＿＿＿＿＿'), 85, 320);
     ctx.fillText('修繕類別：' + elements.repairCategory.options[elements.repairCategory.selectedIndex].text + ' ｜ 保固：' + (elements.warrantyPeriod.value.trim() || '3個月'), 85, 350);
     ctx.fillText('費用負擔：' + elements.costBearer.options[elements.costBearer.selectedIndex].text + (elements.isEmergencyPreauth.checked ? ' (符合5,000元緊急代墊)' : ''), 85, 380);
 

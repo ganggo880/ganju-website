@@ -283,6 +283,10 @@
     // 更新基本資料
     dom.docOwnerName.textContent = dom.ownerName.value || '未填寫';
     dom.docOwnerId.textContent = dom.ownerId.value || '未填寫';
+    const sigOwnerName = document.getElementById('doc-sig-owner-name');
+    const sigOwnerId = document.getElementById('doc-sig-owner-id');
+    if (sigOwnerName) sigOwnerName.textContent = dom.ownerName.value || '未填寫';
+    if (sigOwnerId) sigOwnerId.textContent = dom.ownerId.value || '未填寫';
     dom.docOwnerPhone.textContent = dom.ownerPhone.value || '未填寫';
     dom.docOwnerAddress.textContent = dom.ownerAddress.value || '未填寫';
 
@@ -372,10 +376,10 @@
       dom.monthlyRent.value = data.monthlyRent || '25000';
       dom.feeRate.value = data.feeRate || '10';
       dom.payoutDay.value = data.payoutDay || '10';
-      dom.bankName.value = data.bankName || '國泰世華銀行';
-      dom.bankBranch.value = data.bankBranch || '小港分行';
-      dom.bankAccount.value = data.bankAccount || '035-50-1234567';
-      dom.bankOwner.value = data.bankOwner || '陳大明';
+      dom.bankName.value = data.bankName || '';
+      dom.bankBranch.value = data.bankBranch || '';
+      dom.bankAccount.value = data.bankAccount || '';
+      dom.bankOwner.value = data.bankOwner || '';
       dom.mandateYears.value = data.mandateYears || '2';
       dom.startDate.value = data.startDate || new Date().toISOString().split('T')[0];
       dom.repairAuthCap.value = data.repairAuthCap || '5000';

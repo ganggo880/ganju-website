@@ -270,8 +270,9 @@
     };
 
     Object.keys(textBinds).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = textBinds[id];
+      document.querySelectorAll(`#${id}, [data-bind="${id}"]`).forEach(el => {
+        el.textContent = textBinds[id];
+      });
     });
   }
 

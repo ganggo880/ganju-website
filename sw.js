@@ -1,7 +1,7 @@
 // sw.js - 港居不動產 PWA 離線 Service Worker
 // 提供全站 57 款不動產線上工具、3D 智慧島與隱私權專頁 100% 離線運作與極速快取體驗
 
-const CACHE_NAME = 'ganju-pwa-v6.6';
+const CACHE_NAME = 'ganju-pwa-v6.7';
 
 // 核心離線資源清單
 const PRECACHE_ASSETS = [
@@ -269,6 +269,22 @@ self.addEventListener('fetch', (event) => {
           // 若特定頁面未快取，回傳已快取的首頁
           return caches.match('./index.html') || caches.match('./');
         })
+    );
+    return;
+  }
+
+  // A2. 房源資料：Network First，避免顯示已下架的舊房源；離線時才用快取
+  if (url.origin === self.location.origin && url.pathname.endsWith('/data/listings.json')) {
+    event.respondWith(
+      fetch(req)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const resClone = networkResponse.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone)));
+          }
+          return networkResponse;
+        })
+        .catch(async () => (await caches.match(req)) || Response.error())
     );
     return;
   }

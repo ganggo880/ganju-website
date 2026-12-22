@@ -326,7 +326,7 @@
     // 更新右側預覽
     if (elements.previewDocSerial) elements.previewDocSerial.textContent = elements.docSerialNo.value || "GJ-NOTARY-2026";
     if (elements.previewOffice) elements.previewOffice.textContent = elements.notaryOfficeName.value || "臺灣高雄地方法院所屬民間公證人事務所";
-    if (elements.previewAddress) elements.previewAddress.textContent = elements.propertyAddress.value || "高雄市前鎮區中華五路 888 號 12 樓";
+    if (elements.previewAddress) elements.previewAddress.textContent = elements.propertyAddress.value || "＿＿＿＿＿＿";
     if (elements.previewPeriod) {
       elements.previewPeriod.textContent = `自民國 ${elements.leaseStartDate.value || "2026-11-01"} 起至民國 ${elements.leaseEndDate.value || "2027-10-31"} 止（計 ${months} 個月）`;
     }
@@ -340,14 +340,20 @@
     // 出租人預覽
     if (elements.previewLandlordName) elements.previewLandlordName.textContent = elements.landlordName.value || "港居不動產開發有限公司";
     if (elements.previewLandlordId) elements.previewLandlordId.textContent = elements.landlordId.value || "96797997";
-    if (elements.previewLandlordPhone) elements.previewLandlordPhone.textContent = elements.landlordPhone.value || "07-7933993";
-    if (elements.previewLandlordAddress) elements.previewLandlordAddress.textContent = elements.landlordAddress.value || "高雄市小港區中安路 880 號";
+    if (elements.previewLandlordPhone) elements.previewLandlordPhone.textContent = elements.landlordPhone.value || "07-791-2288";
+    if (elements.previewLandlordAddress) elements.previewLandlordAddress.textContent = elements.landlordAddress.value || "高雄市小港區合作里中安路825號";
+
+    // 簽名欄姓名與上方當事人資料同步
+    const sigLandlordName = document.getElementById("previewSigLandlordName");
+    const sigTenantName = document.getElementById("previewSigTenantName");
+    if (sigLandlordName) sigLandlordName.textContent = elements.landlordName.value || "港居不動產開發有限公司";
+    if (sigTenantName) sigTenantName.textContent = elements.tenantName.value || "＿＿＿＿＿＿";
 
     // 承租人預覽
-    if (elements.previewTenantName) elements.previewTenantName.textContent = elements.tenantName.value || "陳○明";
-    if (elements.previewTenantId) elements.previewTenantId.textContent = elements.tenantId.value || "E123456789";
-    if (elements.previewTenantPhone) elements.previewTenantPhone.textContent = elements.tenantPhone.value || "0912-345-678";
-    if (elements.previewTenantAddress) elements.previewTenantAddress.textContent = elements.tenantAddress.value || "高雄市前鎮區成功二路 100 號";
+    if (elements.previewTenantName) elements.previewTenantName.textContent = elements.tenantName.value || "＿＿＿＿＿＿";
+    if (elements.previewTenantId) elements.previewTenantId.textContent = elements.tenantId.value || "＿＿＿＿＿＿";
+    if (elements.previewTenantPhone) elements.previewTenantPhone.textContent = elements.tenantPhone.value || "＿＿＿＿＿＿";
+    if (elements.previewTenantAddress) elements.previewTenantAddress.textContent = elements.tenantAddress.value || "＿＿＿＿＿＿";
 
     // 連帶保證人
     const guarName = elements.guarantorName.value.trim();
@@ -491,7 +497,7 @@
 
     ctx.fillStyle = "#334155";
     ctx.font = "14px sans-serif";
-    ctx.fillText(`租賃標的：${elements.propertyAddress.value || "高雄市前鎮區中華五路 888 號 12 樓"}`, 55, y + 62);
+    ctx.fillText(`租賃標的：${elements.propertyAddress.value || "＿＿＿＿＿＿"}`, 55, y + 62);
     ctx.fillText(`租賃期間：自 ${elements.leaseStartDate.value || "2026-11-01"} 起至 ${elements.leaseEndDate.value || "2027-10-31"} 止（計 ${elements.leaseMonths.value || "12"} 個月）`, 55, y + 92);
     ctx.fillText(`約定月租：新臺幣 ${fmt(elements.monthlyRent.value || 0)} 元 ｜ 押租金：新臺幣 ${fmt(elements.depositAmount.value || 0)} 元`, 55, y + 122);
     ctx.fillText(`公證處所：${elements.notaryOfficeName.value || "臺灣高雄地方法院所屬民間公證人事務所"}`, 55, y + 152);
@@ -514,8 +520,8 @@
     ctx.fillText(`姓名/名稱：${elements.landlordName.value || "港居不動產開發"}`, 55, y + 58);
     ctx.fillText(`統編/身分證：${elements.landlordId.value || "96797997"}`, 55, y + 84);
 
-    ctx.fillText(`姓名：${elements.tenantName.value || "陳○明"}`, 435, y + 58);
-    ctx.fillText(`身分證字號：${elements.tenantId.value || "E123456789"}`, 435, y + 84);
+    ctx.fillText(`姓名：${elements.tenantName.value || "＿＿＿＿＿＿"}`, 435, y + 58);
+    ctx.fillText(`身分證字號：${elements.tenantId.value || "＿＿＿＿＿＿"}`, 435, y + 84);
 
     y += 140;
 

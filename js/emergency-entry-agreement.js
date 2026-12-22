@@ -258,7 +258,7 @@
 
       const landlord = landlordNameInput ? landlordNameInput.value.trim() : "港居不動產開發有限公司";
       const landlordId = landlordIdInput ? landlordIdInput.value.trim() : "96797997";
-      const landlordPhone = landlordPhoneInput ? landlordPhoneInput.value.trim() : "07-7933669";
+      const landlordPhone = landlordPhoneInput ? landlordPhoneInput.value.trim() : "07-791-2288";
       const agencyRep = agencyRepInput ? agencyRepInput.value.trim() : "陳俊銘經理";
 
       const tenant = tenantNameInput ? tenantNameInput.value.trim() : "李承租";

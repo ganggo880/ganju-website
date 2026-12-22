@@ -248,8 +248,9 @@
     };
 
     Object.keys(textBinds).forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = textBinds[id];
+      document.querySelectorAll(`#${id}, [data-bind="${id}"]`).forEach(el => {
+        el.textContent = textBinds[id];
+      });
     });
   }
 
@@ -328,7 +329,7 @@
 本租賃住宅產權已移轉登記，新所有權人依法概括承受原租賃契約全部權利義務，原租約條款、租金與租期繼續有效！
 
 💰 押金移轉確認：
-原出租人王大明先生已將承租人繳納之押租保證金【${numberToChinese(state.depositAmount)}（NT$ ${formatMoney(state.depositAmount)}）】全額移交新所有權人李美華女士簽收。租期屆滿時由新所有權人負返還責任。
+原出租人${state.sellerName}已將承租人繳納之押租保證金【${numberToChinese(state.depositAmount)}（NT$ ${formatMoney(state.depositAmount)}）】全額移交新所有權人${state.buyerName}簽收。租期屆滿時由新所有權人負返還責任。
 
 🏦 新租金受款帳戶指定：
 • 銀行代碼：${state.bankName}

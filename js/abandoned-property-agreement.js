@@ -65,7 +65,7 @@
     tenantAddress: '',
     landlordName: '港居不動產開發有限公司（受託代管公司）',
     landlordTaxId: '96797997',
-    landlordPhone: '07-793-3997',
+    landlordPhone: '07-791-2288',
     agentLicense: '(112)高市字第013739號',
     witnessName: '',
     witnessRole: '',
@@ -984,7 +984,7 @@
     ctx.fillStyle = '#64748b';
     ctx.font = '11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('港居不動產開發有限公司｜高雄市小港區中安路488號1樓｜電話: 07-793-3997｜統編: 96797997', canvas.width / 2, canvas.height - 24);
+    ctx.fillText('港居不動產開發有限公司｜高雄市小港區中安路825號｜電話: 07-791-2288｜統編: 96797997', canvas.width / 2, canvas.height - 24);
 
     // 觸發下載
     setTimeout(() => {

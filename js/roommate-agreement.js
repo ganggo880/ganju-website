@@ -242,6 +242,7 @@
                 const rm = state.roommates.find(r => r.id === id);
                 if (rm) {
                     rm[key] = (key === "rentShare" || key === "depositShare") ? Number(e.target.value) || 0 : e.target.value;
+                    if (key === "name") syncSignatureName(rm);
                     checkRentDelta();
                     updatePreview();
                 }
@@ -349,6 +350,16 @@
     }
 
     // 渲染簽名板編輯區
+    // 改姓名時只更新簽名框標題，不重建畫布（避免清掉已簽的名）
+    function syncSignatureName(rm) {
+        const label = document.querySelector(`[data-sig-name="${rm.id}"]`);
+        if (!label) return;
+        const index = state.roommates.indexOf(rm);
+        const text = document.createTextNode(`${rm.name || `室友 ${index + 1}`} 親簽`);
+        const crown = label.querySelector("i");
+        label.replaceChildren(...(crown ? [crown, " ", text] : [text]));
+    }
+
     function renderSignaturesEditor() {
         const container = document.getElementById("signaturesContainer");
         if (!container) return;
@@ -360,7 +371,7 @@
             box.className = "signature-box";
             box.innerHTML = `
                 <div class="sig-box-header">
-                    <span class="sig-party-name">
+                    <span class="sig-party-name" data-sig-name="${rm.id}">
                         ${rm.isLead ? '<i class="fa-solid fa-crown" style="color: #c5a059;"></i> ' : ""}${rm.name || `室友 ${index + 1}`} 親簽
                     </span>
                     <button type="button" class="sig-clear-btn" data-sig-id="${rm.id}">

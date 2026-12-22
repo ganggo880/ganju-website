@@ -835,6 +835,7 @@
     if (!fileList || !fileList.length) return;
     const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
+    discardSample();
 
     if (files.length >= 2) {
       // 一次選取兩張：第一張放入正面，第二張放入反面！
@@ -1076,8 +1077,8 @@
 
       kCtx.font = '600 22px "Noto Sans TC", sans-serif';
       kCtx.fillText('出生年月日   民國 80 年 1 月 1 日', 40, 260);
-      kCtx.fillText('性 別   女', 435, 290);
-      kCtx.fillText('發證日期   民國 110 年 1 月 1 日 (範例市) 換發', 40, 345);
+      kCtx.fillText('性 別   男', 435, 290);
+      kCtx.fillText('發證日期   民國 110 年 1 月 1 日 (北市) 換發', 40, 345);
 
       kCtx.fillStyle = '#B91C1C';
       kCtx.font = '700 26px "Plus Jakarta Sans", sans-serif';
@@ -1097,10 +1098,10 @@
       // 反面樣張
       kCtx.fillStyle = '#1E293B';
       kCtx.font = '600 23px "Noto Sans TC", sans-serif';
-      kCtx.fillText('父   王 大 明          母   陳 小 美', 42, 65);
+      kCtx.fillText('父   王 大 明          母   李 小 美', 42, 65);
       kCtx.fillText('配 偶                    役 別', 42, 125);
-      kCtx.fillText('出生地   範例縣', 42, 185);
-      kCtx.fillText('住 址   範例市範例區範例里1鄰範例路1號', 42, 245);
+      kCtx.fillText('出生地   臺北市', 42, 185);
+      kCtx.fillText('住 址   臺北市中正區範例里1鄰範例路一段1號', 42, 245);
 
       // 條碼示意
       kCtx.fillStyle = '#0F172A';
@@ -1133,14 +1134,17 @@
   }
 
   function loadSkewedSamplePair() {
+    state.isSample = true;
     const frontC = createSyntheticSkewedIDPhoto(true);
     const backC = createSyntheticSkewedIDPhoto(false);
 
     const imgF = new Image();
     imgF.onload = () => {
+      if (!state.isSample) return;
       loadImageIntoSlot(imgF, 'front', '已載入歪斜身分證範例，並自動抓邊調正、裁除四周多餘桌面背景！');
       const imgB = new Image();
       imgB.onload = () => {
+        if (!state.isSample) return; // 範例載入期間使用者已上傳照片
         loadImageIntoSlot(imgB, 'back');
         state.activeSide = 'front';
         renderAll();
@@ -1367,18 +1371,38 @@
     }
   }
 
+  // 清空所有 OCR 欄位
+  function clearOcrFields() {
+    ['ocrName', 'ocrIdNumber', 'ocrBirthDate', 'ocrIssueDate', 'ocrAddress', 'ocrGender', 'ocrBirthplace', 'ocrParents'].forEach((k) => {
+      if (els[k]) els[k].value = '';
+    });
+    if (els.rawOcrPre) els.rawOcrPre.textContent = '尚未執行辨識';
+    updateIdChecksumUI('');
+    updateSolarHintUI('');
+  }
+
+  // 使用者上傳自己的照片時，移除範例的正反面與欄位內容
+  function discardSample() {
+    if (!state.isSample) return;
+    state.isSample = false;
+    ['front', 'back'].forEach((side) => {
+      state.slots[side] = createDefaultSlot(side === 'front' ? '身分證正面' : '身分證反面');
+    });
+    clearOcrFields();
+  }
+
   // 填入預設展示資料 (王小明身分證)
   function fillSampleOcrData() {
     fillOcrFields({
       name: '王小明',
       idNumber: 'A123456789',
       birthDate: '民國 80 年 1 月 1 日',
-      issueDate: '民國 110 年 1 月 1 日 (範例市) 換發',
-      address: '範例市範例區範例里1鄰範例路1號',
-      gender: '女',
-      birthplace: '範例縣',
-      parents: '父：王大明 / 母：陳小美',
-      raw: `【正面辨識文字】\n中華民國國民身分證\n姓名 王小明\n出生年月日 民國 80 年 1 月 1 日\n性別 女\n發證日期 民國 110 年 1 月 1 日 (範例市) 換發\n統一編號 A123456789\n\n【反面辨識文字】\n父 王大明  母 陳小美\n出生地 範例縣\n住址 範例市範例區範例里1鄰範例路1號\n0000000000`
+      issueDate: '民國 110 年 1 月 1 日 (北市) 換發',
+      address: '臺北市中正區範例里1鄰範例路一段1號',
+      gender: '男',
+      birthplace: '臺北市',
+      parents: '父：王大明 / 母：李小美',
+      raw: `【正面辨識文字】\n中華民國國民身分證\n姓名 王小明\n出生年月日 民國 80 年 1 月 1 日\n性別 男\n發證日期 民國 110 年 1 月 1 日 (北市) 換發\n統一編號 A123456789\n\n【反面辨識文字】\n父 王大明  母 李小美\n出生地 臺北市\n住址 臺北市中正區範例里1鄰範例路一段1號\n0000000000`
     });
   }
 
@@ -1399,8 +1423,9 @@
     }
 
     if (typeof Tesseract === 'undefined') {
-      console.warn('Tesseract.js 未載入，改用快速樣張備援解析');
-      fillSampleOcrData();
+      console.warn('Tesseract.js 未載入');
+      clearOcrFields();
+      showToast('辨識元件載入失敗，請確認網路連線後重新整理，或直接手動輸入欄位。', 'info');
       return;
     }
 
@@ -1413,6 +1438,7 @@
 
     let frontText = '';
     let backText = '';
+    clearOcrFields(); // 避免上一位客戶或範例的資料殘留
 
     try {
       // 1. 若有正面畫布，先辨識正面
@@ -1464,12 +1490,13 @@
       }, 1500);
 
     } catch (err) {
-      console.warn('OCR 辨識發生異常，使用備援比對：', err);
-      if (els.ocrStatusText) els.ocrStatusText.innerHTML = '<i class="fa-solid fa-circle-info"></i> 已完成樣張智慧校正擷取';
-      fillSampleOcrData();
+      console.warn('OCR 辨識發生異常：', err);
+      if (els.ocrStatusText) els.ocrStatusText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 辨識失敗，請重試或手動輸入欄位';
+      clearOcrFields();
+      showToast('辨識失敗，請重試或手動輸入欄位。', 'info');
       setTimeout(() => {
         if (els.ocrProgressBox) els.ocrProgressBox.style.display = 'none';
-      }, 1200);
+      }, 4000);
     } finally {
       isOcrRunning = false;
       if (els.btnStartOcr) {
@@ -1640,6 +1667,10 @@
 
   // 一鍵帶入租賃契約 (自動填入房客資料)
   function fillIntoLeaseContract() {
+    if (state.isSample) {
+      showToast('目前是範例資料，請先上傳承租人的身分證照片。', 'info');
+      return;
+    }
     const name = els.ocrName?.value.trim() || '';
     const id = els.ocrIdNumber?.value.trim() || '';
     const birth = els.ocrBirthDate?.value.trim() || '';
