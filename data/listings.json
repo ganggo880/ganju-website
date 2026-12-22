@@ -2,5 +2,39 @@
   "company_name": "港居不動產開發有限公司",
   "booking_url": "https://lin.ee/Q71pw2I",
   "phone": "0968-863880",
-  "listings": []
+  "listings": [
+    {
+      "id": "80395fe4-c57e-4834-beda-8e8ea6635371",
+      "deal": "rent",
+      "title": "小港紹興街 一樓分租套房 6 坪（附家具家電）",
+      "location": "高雄市小港區",
+      "district": "小港區",
+      "price": 7200,
+      "price_label": "月租 7,200 元",
+      "spec": "6 坪｜一樓分租套房｜一樓｜分租套房",
+      "tags": [
+        "一樓分租套房",
+        "冰箱",
+        "冷氣（附遙控器）",
+        "電視",
+        "機上盒（附遙控器）",
+        "除濕機",
+        "床",
+        "書桌",
+        "衣櫃"
+      ],
+      "available_from": "",
+      "photo": "https://img.ganjuestate.com/listings/3b38fb8b-d90d-4199-876c-c2d132f30075.jpg",
+      "photos": [
+        "https://img.ganjuestate.com/listings/3b38fb8b-d90d-4199-876c-c2d132f30075.jpg",
+        "https://img.ganjuestate.com/listings/f43b124f-e01b-4e9b-a3b1-b3b1b470197b.jpg",
+        "https://img.ganjuestate.com/listings/03567404-e3dd-45c2-ade0-e2d7d4f0494e.jpg",
+        "https://img.ganjuestate.com/listings/2c1dd7b3-84e0-40a0-8379-0ce28dd0a0aa.jpg",
+        "https://img.ganjuestate.com/listings/5695fc6f-43a3-4d9a-85ea-1ec54c50a007.jpg",
+        "https://img.ganjuestate.com/listings/1c9e7e14-f2b0-4e48-b347-0d6cb50b1e6c.jpg",
+        "https://img.ganjuestate.com/listings/0a92a43b-9e4e-45c8-b0dc-32a4d6851457.jpg"
+      ],
+      "detail_text": "小港區紹興街一樓分租套房，6 坪。\r\n月租 7,200 元（含水費、管理費），押金 14,400 元，租期一年；電費每度 3 元，照分電表計算。\r\n房內附床、書桌、衣櫃、冰箱、冷氣、電視、機上盒、除濕機。\r\n有機車位，沒有汽車位。可申請租金補貼。\n\n【租屋資訊與保障】\n・月租 7,200 元\n・押金 14,400 元\n・租期 一年\n・可申請租金補貼\n・管理費 包含在租金內\n・水電 水費包含在租金內；電費每度 3 元（照分電表計算）\n\n【專屬質感空間】\n・6 坪｜一樓分租套房｜一樓｜分租套房\n・冰箱\n・冷氣（附遙控器）\n・電視\n・機上盒（附遙控器）\n・除濕機\n・床\n・書桌\n・衣櫃\n\n【貼心共用設施】\n・有機車位，沒有汽車位\n・飲水機\n・晾衣間\n・投幣式洗衣機\n\n【優質生活公約】\n・室內與公共區域全面禁菸（含電子菸、加熱菸），也不能嚼檳榔、喝酒。\n・不能點線香、香氛薰香，不能設神明廳或神壇。\n・不能養寵物，也不能帶寵物進屋。\n・晚上 10 點到早上 7 點請放低音量，訪客請在晚上 10 點前離開；留宿要先經同意。\n・洗衣機晚上 10 點到早上 8 點停用。\n・樓梯、走廊等公共空間不能放私人物品。\n・牆面不能打釘，掛東西請用 3M 無痕掛鉤。\n・床單、枕頭套請自備；一樓有信箱，沒有代收信件和包裹。\n・完整規定與違約金，寫在租約附件「住戶公約」。\n\n【預約看屋與合法證號】\n・港居不動產開發有限公司\n・0968-863880\n・租賃住宅服務業登記證：(113)高市租登字第0012號"
+    }
+  ]
 }
