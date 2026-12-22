@@ -25,3 +25,9 @@ desktop.ini
 .env.*
 *.key
 credentials.*
+
+# 內部契約文件（只留本機，不上傳公開倉庫）
+output/三份房屋租賃契約綜合彙整與標準範本.md
+output/三合一綜合房屋租賃契約書_正式整合版.md
+output/三合一綜合房屋租賃契約書_正式整合版.docx
+output/港居不動產_通用版房屋租賃契約書.md
