@@ -99,7 +99,7 @@
     agentLicense: '(112)登字第013739號',
     bankName: '中國信託商業銀行 (代碼 822) 三多簡易分行',
     bankAccountName: '港居不動產開發有限公司',
-    bankAccountNo: '822-123456789012',
+    bankAccountNo: '',
     facts: '',
     action: '',
     consequence: '',
@@ -711,7 +711,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(`專用指定受款帳戶：${state.bankName}`, 60, 615);
-    ctx.fillText(`戶名：${state.bankAccountName}  ｜  帳號：${state.bankAccountNo}`, 60, 645);
+    ctx.fillText(`戶名：${state.bankAccountName}  ｜  帳號：${state.bankAccountNo || '＿＿＿＿＿＿'}`, 60, 645);
 
     // 事實與法律效力警告
     ctx.fillStyle = '#ffffff';
@@ -778,7 +778,7 @@ ${itemsText}
 指定受款金融帳號：
   ▪️ 銀行機構：${state.bankName}
   ▪️ 帳戶戶名：${state.bankAccountName}
-  ▪️ 匯款帳號：${state.bankAccountNo}
+  ▪️ 匯款帳號：${state.bankAccountNo || '＿＿＿＿＿＿'}
 
 📌 改善作為與法規提醒：
 ${state.action || tmpl.action}
