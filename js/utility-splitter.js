@@ -30,7 +30,7 @@ function getDefaultState() {
     waterAmount: 960,
     waterMethod: 'weighted', // 'weighted' (人數×天數) | 'equal' (按戶均攤)
     extraPublicFee: 0,
-    bankInfo: '中國信託 (822) 帳號：1234-5678-9012 ｜ 戶名：港居不動產開發有限公司',
+    bankInfo: '',
     managerNote: '依內政部113年7月15日租賃電費新制，本期按台電帳單當期每度平均電價計收，絕不超收。匯款後請傳末五碼至官方 LINE 核銷，感謝您的配合！',
     rooms: [
       { id: 'r1', name: '201室 (王先生)', prevKwh: 1420, currKwh: 2080, people: 1, days: 60, otherFee: 0 },
@@ -41,13 +41,28 @@ function getDefaultState() {
   };
 }
 
+// 收款帳戶未填時，公告總表、圖卡與 LINE 文字共用的提示
+const BANK_INFO_FALLBACK = '請洽管理員確認匯款帳戶';
+
 let state = loadState();
+
+// 舊版曾預設範例帳戶並存進瀏覽器：只清除一次，之後使用者自行輸入的內容不受影響
+function clearOldSampleBankOnce(saved) {
+  const flag = `${STORAGE_KEY}_sample_bank_cleared`;
+  if (localStorage.getItem(flag)) return saved;
+  localStorage.setItem(flag, '1');
+  if (!saved || saved.bankInfo !== '中國信託 (822) 帳號：1234-5678-9012 ｜ 戶名：港居不動產開發有限公司') return saved;
+  const cleaned = { ...saved, bankInfo: '' };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+  return cleaned;
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) clearOldSampleBankOnce(null);
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const parsed = clearOldSampleBankOnce(JSON.parse(raw));
       if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length > 0) {
         return { ...getDefaultState(), ...parsed };
       }
@@ -356,7 +371,7 @@ function renderSettlementView(calc) {
     `;
   }
 
-  setTxt('sheetBankInfo', state.bankInfo || '請洽管理員確認匯款帳戶');
+  setTxt('sheetBankInfo', state.bankInfo || BANK_INFO_FALLBACK);
   setTxt('sheetManagerNote', state.managerNote || '');
 
   // 4. 渲染各房專屬 LINE 催繳複製與圖卡下載區
@@ -414,7 +429,7 @@ function buildLineTextForRoom(roomResult, calc) {
     `──────────────────`,
     `💰 本期應繳總計：NT$ ${roomResult.totalDue.toLocaleString()} 元`,
     `⏰ 繳費期限：${state.dueDate}`,
-    `🏦 匯款資訊：${state.bankInfo}`,
+    `🏦 匯款資訊：${state.bankInfo || BANK_INFO_FALLBACK}`,
     `📌 備註：${state.managerNote}`,
     `（由 港居不動產包租代管數位系統 產出）`
   ]
@@ -556,7 +571,7 @@ function downloadRoomNoticeCardImage(roomResult, calc) {
   // 匯款資訊與證照頁尾
   ctx.fillStyle = '#334155';
   ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
-  ctx.fillText(`匯款帳戶：${state.bankInfo.slice(0, 56)}`, 64, 815);
+  ctx.fillText(`匯款帳戶：${(state.bankInfo || BANK_INFO_FALLBACK).slice(0, 56)}`, 64, 815);
 
   ctx.fillStyle = '#64748B';
   ctx.font = '15px "Noto Sans TC", sans-serif';
