@@ -452,7 +452,8 @@ Line ID 諮詢：@ganju880`;
 
     // 白色資訊卡
     ctx.fillStyle = '#ffffff';
-    ctx.roundRect ? ctx.roundRect(60, 195, 720, 480, 12) : ctx.fillRect(60, 195, 720, 480);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(60, 195, 720, 480, 12) : ctx.rect(60, 195, 720, 480);
     ctx.fill();
 
     // 卡內資訊
@@ -482,13 +483,14 @@ Line ID 諮詢：@ganju880`;
 
     let startY = 285;
     items.forEach((item) => {
-      ctx.fillText(item, 90, startY);
+      ctx.fillText(item, 90, startY, 660);
       startY += 36;
     });
 
     // 金融重點方塊
     ctx.fillStyle = '#f8fafc';
-    ctx.roundRect ? ctx.roundRect(90, 550, 660, 95, 8) : ctx.fillRect(90, 550, 660, 95);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(90, 550, 660, 95, 8) : ctx.rect(90, 550, 660, 95);
     ctx.fill();
 
     ctx.strokeStyle = '#cbd5e1';
@@ -512,13 +514,14 @@ Line ID 諮詢：@ganju880`;
 
     // 簽名展示區
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.roundRect ? ctx.roundRect(60, 700, 720, 240, 12) : ctx.fillRect(60, 700, 720, 240);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(60, 700, 720, 240, 12) : ctx.rect(60, 700, 720, 240);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
-    ctx.fillText(`出租人簽名（甲方）：${lName}`, 90, 740);
-    ctx.fillText(`承租人簽名（乙方）：${tName}`, 450, 740);
+    ctx.fillText(`出租人簽名（甲方）：${lName}`, 90, 740, 335); // 限寬，避免姓名過長蓋到乙方
+    ctx.fillText(`承租人簽名（乙方）：${tName}`, 450, 740, 310);
 
     // 若有簽名圖檔則繪製
     const lImg = document.getElementById('doc-sig-landlord-img');
@@ -531,7 +534,7 @@ Line ID 諮詢：@ganju880`;
     } else {
       ctx.fillStyle = '#64748b';
       ctx.font = 'italic 15px "Noto Sans TC", sans-serif';
-      ctx.fillText('(出租人完成電子親簽)', 90, 800);
+      ctx.fillText('（尚未簽名）', 90, 800);
     }
 
     if (tImg && tImg.src && tImg.style.display !== 'none') {
@@ -541,7 +544,7 @@ Line ID 諮詢：@ganju880`;
     } else {
       ctx.fillStyle = '#64748b';
       ctx.font = 'italic 15px "Noto Sans TC", sans-serif';
-      ctx.fillText('(承租人完成電子親簽)', 450, 800);
+      ctx.fillText('（尚未簽名）', 450, 800);
     }
 
     // 底部法定聲明

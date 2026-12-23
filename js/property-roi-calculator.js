@@ -426,6 +426,7 @@
 
     // 物業基本資訊方塊
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath();
     ctx.roundRect(60, 215, 720, 100, 12);
     ctx.fill();
     ctx.strokeStyle = 'rgba(197, 160, 89, 0.2)';
@@ -439,6 +440,7 @@
     // 核心指標雙卡片
     // 卡片 1: 毛投報率
     ctx.fillStyle = 'rgba(26, 54, 93, 0.8)';
+    ctx.beginPath();
     ctx.roundRect(60, 340, 345, 150, 12);
     ctx.fill();
     ctx.strokeStyle = '#C5A059';
@@ -456,6 +458,7 @@
 
     // 卡片 2: 自備款現金殖利率 (CoC)
     ctx.fillStyle = 'rgba(26, 54, 93, 0.8)';
+    ctx.beginPath();
     ctx.roundRect(435, 340, 345, 150, 12);
     ctx.fill();
     ctx.strokeStyle = '#C5A059';
@@ -472,7 +475,11 @@
     ctx.fillText('扣除房貸後年淨流 / 實質自備款', 460, 465);
 
     // 每月實質淨現金流大橫幅
-    ctx.fillStyle = 'linear-gradient(90deg, rgba(197, 160, 89, 0.2) 0%, rgba(26, 54, 93, 0.4) 100%)';
+    const cashFlowFill = ctx.createLinearGradient(60, 0, 780, 0);
+    cashFlowFill.addColorStop(0, 'rgba(197, 160, 89, 0.2)');
+    cashFlowFill.addColorStop(1, 'rgba(26, 54, 93, 0.4)');
+    ctx.fillStyle = cashFlowFill;
+    ctx.beginPath();
     ctx.roundRect(60, 515, 720, 110, 12);
     ctx.fill();
     ctx.strokeStyle = '#C5A059';
@@ -492,6 +499,7 @@
 
     // 方案 A
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.beginPath();
     ctx.roundRect(60, 685, 225, 140, 8);
     ctx.fill();
     ctx.fillStyle = '#A0AEC0';
@@ -504,6 +512,7 @@
 
     // 方案 B
     ctx.fillStyle = 'rgba(66, 153, 225, 0.1)';
+    ctx.beginPath();
     ctx.roundRect(305, 685, 225, 140, 8);
     ctx.fill();
     ctx.fillStyle = '#63B3ED';
@@ -516,6 +525,7 @@
 
     // 方案 C
     ctx.fillStyle = 'rgba(197, 160, 89, 0.15)';
+    ctx.beginPath();
     ctx.roundRect(555, 685, 225, 140, 8);
     ctx.fill();
     ctx.strokeStyle = '#C5A059';

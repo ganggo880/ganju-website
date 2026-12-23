@@ -487,6 +487,7 @@
 
     // 房源基本資訊卡片
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.beginPath();
     ctx.roundRect(60, 215, 720, 80, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(197, 160, 89, 0.2)';
@@ -502,6 +503,7 @@
     const grade = dom.gradeTag ? dom.gradeTag.textContent : '';
 
     ctx.fillStyle = 'rgba(26, 54, 93, 0.8)';
+    ctx.beginPath();
     ctx.roundRect(60, 315, 720, 190, 12);
     ctx.fill();
     ctx.strokeStyle = '#C5A059';
@@ -529,6 +531,7 @@
     const fail = dom.statFail ? dom.statFail.textContent : '0';
 
     ctx.fillStyle = 'rgba(56, 161, 105, 0.2)';
+    ctx.beginPath();
     ctx.roundRect(480, 350, 260, 40, 6);
     ctx.fill();
     ctx.fillStyle = '#68d391';
@@ -536,12 +539,14 @@
     ctx.fillText(`✓ 合格優良：${pass} 項`, 500, 376);
 
     ctx.fillStyle = 'rgba(221, 107, 32, 0.2)';
+    ctx.beginPath();
     ctx.roundRect(480, 400, 260, 40, 6);
     ctx.fill();
     ctx.fillStyle = '#f6ad55';
     ctx.fillText(`▲ 普通需改善：${warn} 項`, 500, 426);
 
     ctx.fillStyle = 'rgba(229, 62, 62, 0.2)';
+    ctx.beginPath();
     ctx.roundRect(480, 450, 260, 40, 6);
     ctx.fill();
     ctx.fillStyle = '#fc8181';
@@ -565,6 +570,7 @@
       const y = 575 + row * 60;
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.beginPath();
       ctx.roundRect(x, y, 350, 46, 6);
       ctx.fill();
       ctx.strokeStyle = 'rgba(197, 160, 89, 0.2)';
@@ -577,6 +583,7 @@
 
     // 避坑備忘說明
     ctx.fillStyle = 'rgba(197, 160, 89, 0.08)';
+    ctx.beginPath();
     ctx.roundRect(60, 775, 720, 160, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(197, 160, 89, 0.3)';
