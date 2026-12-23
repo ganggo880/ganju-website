@@ -72,6 +72,7 @@ HTML_FILES = [
     "fall-prevention-agreement.html",
     "id-card-straightener.html",
     "rent-withholding-rules.html",
+    "rent-collection.html",
     "privacy.html"
 ]
 

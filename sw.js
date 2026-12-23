@@ -1,7 +1,7 @@
 // sw.js - 港居不動產 PWA 離線 Service Worker
-// 提供全站 57 款不動產線上工具、3D 智慧島與隱私權專頁 100% 離線運作與極速快取體驗
+// 提供全站 58 款不動產線上工具、3D 智慧島與隱私權專頁 100% 離線運作與極速快取體驗
 
-const CACHE_NAME = 'ganju-pwa-v6.14';
+const CACHE_NAME = 'ganju-pwa-v6.15';
 
 // 核心離線資源清單
 const PRECACHE_ASSETS = [
@@ -10,6 +10,9 @@ const PRECACHE_ASSETS = [
   './rent-withholding-rules.html',
   './css/rent-withholding-rules.css',
   './js/rent-withholding-rules.js',
+  './rent-collection.html',
+  './css/rent-collection.css',
+  './js/rent-collection.js',
   './id-card-straightener.html',
   './css/id-card-straightener.css',
   './js/id-card-straightener.js',

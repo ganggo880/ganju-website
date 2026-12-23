@@ -1,0 +1,423 @@
+/* 收租與電費分攤計算機（rent-collection.html）
+   卡片、表單、按鈕沿用 utility-splitter.css，這裡只放本頁新增的部分 */
+
+.rc-page [hidden] {
+  display: none !important;
+}
+
+.rc-page {
+  padding-top: 56px;
+}
+
+.rc-privacy {
+  margin-top: 8px;
+}
+
+.rc-privacy i {
+  color: var(--accent-gold-dark);
+}
+
+[data-theme="dark"] .rc-privacy i {
+  color: var(--accent-gold-light);
+}
+
+.rc-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 深色模式下，日期圖示與勾選框改用瀏覽器的深色樣式 */
+[data-theme="dark"] .rc-page input {
+  color-scheme: dark;
+}
+
+/* 勾選框：整列可點，至少 44px 高 */
+.rc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.rc-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent-gold-dark);
+}
+
+.rc-hint {
+  margin: 12px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+#rcBankHint {
+  margin-bottom: 12px;
+}
+
+.rc-empty {
+  margin: 0;
+  padding: 18px 4px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* 房間 */
+.rc-room.is-vacant {
+  border-left-color: var(--border-color);
+}
+
+.rc-room-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.rc-room-head .utility-field {
+  flex: 1;
+}
+
+.rc-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rc-room-sum {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rc-room-sum:empty {
+  display: none;
+}
+
+.rc-add {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* 狀態提示 */
+.rc-box {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.rc-box ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
+.rc-box p {
+  margin: 0;
+}
+
+.rc-box.is-error {
+  border-left-color: var(--color-danger);
+}
+
+.rc-box.is-warning {
+  border-left-color: var(--color-warning);
+}
+
+.rc-box.is-missing {
+  border-left-color: var(--primary-light);
+}
+
+.rc-page .sheet-kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 通知 */
+.rc-notices {
+  display: grid;
+  gap: 12px;
+}
+
+.rc-notices .tenant-room-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rc-notices .tenant-amount-tag {
+  white-space: nowrap;
+}
+
+.rc-detail {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.rc-page summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.rc-page summary::-webkit-details-marker {
+  display: none;
+}
+
+.rc-page summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.rc-page details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.rc-notices summary {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.rc-message {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rc-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rc-page .utility-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 收租紀錄 */
+.rc-history {
+  margin-top: 24px;
+}
+
+.rc-record {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-main);
+  padding: 4px 16px;
+}
+
+.rc-record + .rc-record {
+  margin-top: 10px;
+}
+
+.rc-record summary {
+  flex-wrap: wrap;
+  padding: 8px 0;
+  color: var(--text-primary);
+}
+
+.rc-record-title {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.rc-record-sum {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.rc-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rc-badge.is-unpaid {
+  color: #b45309;
+}
+
+.rc-badge.is-paid,
+.rc-paid.is-paid {
+  color: #047857;
+}
+
+[data-theme="dark"] .rc-badge.is-unpaid {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .rc-badge.is-paid,
+[data-theme="dark"] .rc-paid.is-paid {
+  color: #6ee7b7;
+}
+
+.rc-paid.is-paid {
+  border-color: currentColor;
+}
+
+.rc-record-rooms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-record-rooms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.rc-record-info {
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.rc-record-info .rc-detail {
+  display: block;
+}
+
+.rc-record-amount {
+  margin-left: 8px;
+  font-weight: 800;
+}
+
+.rc-record-actions {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, 118px);
+  gap: 8px;
+}
+
+.rc-record-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.rc-link-danger {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #c53030;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .rc-link-danger {
+  color: #fc8181;
+}
+
+.rc-backup {
+  margin-top: 16px;
+}
+
+.rc-backup .utility-toolbar-group {
+  margin-top: 12px;
+}
+
+/* 說明 */
+.rc-rules {
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.rc-rules h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.rc-rules h3:first-of-type {
+  margin-top: 0;
+}
+
+.rc-rules ul {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.rc-rules a {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.rc-copy-area {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+@media (max-width: 1024px) {
+  .rc-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .rc-record {
+    padding: 4px 12px;
+  }
+
+  .rc-record-sum {
+    margin-left: 26px;
+    width: 100%;
+  }
+
+  .rc-record-rooms li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rc-record-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

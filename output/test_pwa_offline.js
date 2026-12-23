@@ -71,6 +71,7 @@ const PAGES = [
   'fire-safety-agreement.html',
   'id-card-straightener.html',
   'rent-withholding-rules.html',
+  'rent-collection.html',
   'privacy.html'
 ];
 

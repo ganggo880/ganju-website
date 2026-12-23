@@ -174,7 +174,8 @@ Matt Pocock skills/                  # 專案根目錄（Google 雲端硬碟同�
 ├── fall-prevention-agreement.html        # 58. 住宅租賃陽台窗戶防墜安全與隱形鐵窗特約切結書產生器
 ├── id-card-straightener.html             # 59. 身分證歪斜調正與智慧去邊＋AI 文字判斷 5 大個資擷取神器
 ├── rent-withholding-rules.html           # 60. 租金扣繳基本規則與即時試算指南（無密碼開放）
-├── sitemap.xml                      # 全站 60 頁 SEO XML 網站地圖
+├── rent-collection.html                 # 61. 收租與電費分攤計算機 (無密碼開放、台電當期每度平均電價上限、屋內公用分攤、LINE 通知、繳費紀錄與備份)
+├── sitemap.xml                      # 全站 61 頁 SEO XML 網站地圖
 ├── robots.txt                       # 搜尋引擎漫遊器規範檔
 ├── .nojekyll                        # ⚠️ 停用 GitHub Pages 的 Jekyll 處理，勿刪
 ├── styles.css / rent-calc.css / watermark.css
@@ -232,6 +233,7 @@ Matt Pocock skills/                  # 專案根目錄（Google 雲端硬碟同�
 │   ├── fall-prevention-agreement.css # 住宅租賃陽台窗戶防墜安全與隱形鐵窗特約切結書專用樣式與 A4 排版引擎
 │   ├── id-card-straightener.css     # 身分證歪斜調正與 AI 5 大個資擷取神器樣式
 │   ├── rent-withholding-rules.css   # 租金扣繳基本規則與即時試算指南樣式與 A4 列印引擎
+│   ├── rent-collection.css  # 收租與電費分攤計算機樣式（表單與卡片沿用 utility-splitter.css）
 │   └── id-card-watermark.css        # 身份證照裁剪工具樣式
 ├── js/
 │   ├── auth-guard.js                # 全站線上工具專屬授權驗證防護系統核心（SHA-256、免密URL帶參、會話管理）
@@ -286,6 +288,7 @@ Matt Pocock skills/                  # 專案根目錄（Google 雲端硬碟同�
 │   ├── watermark-app.js             # 照片水印工具 UI 控制
 │   ├── id-card-straightener.js      # 身分證歪斜調正、Tesseract.js OCR 與 5 大個資擷取引擎
 │   ├── rent-withholding-rules.js    # 租金扣繳基本規則與二代健保即時試算引擎（含 Gross-up 與 A4 列印）
+│   ├── rent-collection.js   # 收租與電費分攤計算、LINE 通知、每期繳費紀錄與備份還原
 │   └── id-card-watermark.js         # 身份證照裁剪與水印邏輯
 │
 ├── assets/                          # 品牌 LOGO 與房源實景照
