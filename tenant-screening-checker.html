@@ -268,7 +268,7 @@
             <div class="form-section-title"><i class="fa-solid fa-briefcase"></i> 維度二：職業類別與工作穩定度 (滿分 15 分)</div>
             <div class="check-card-group">
               <label class="check-item-label">
-                <input type="radio" name="job-tier" value="15" checked>
+                <input type="radio" name="job-tier" value="15">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">公教醫事 / 上市櫃科技業 / 百大外商正職</span>
@@ -311,9 +311,10 @@
 
             <!-- 維度三：身分、司法與前租約照會 (滿分 70 分) -->
             <div class="form-section-title"><i class="fa-solid fa-list-check"></i> 維度三：信用履歷、身分查核與公約承諾 (滿分 70 分)</div>
+            <p style="font-size: 0.88rem; color: var(--color-text-muted, #64748b); margin: 0 0 10px;">請只勾選<strong>已實際完成</strong>的查核。沒勾的項目，報告、圖卡與 LINE 文字都會標示「未查核」；身分與司法查核完成前不評定等級。</p>
             <div class="check-card-group">
               <label class="check-item-label">
-                <input type="checkbox" id="check-id-verified" checked>
+                <input type="checkbox" id="check-id-verified">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">身分真偽查驗（內政部戶政領補換資料吻合）</span>
@@ -324,7 +325,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-judiciary-clear" checked>
+                <input type="checkbox" id="check-judiciary-clear">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">司法查核清白（無重大刑案或欠債強執紀錄）</span>
@@ -335,7 +336,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-guarantor-ready" checked>
+                <input type="checkbox" id="check-guarantor-ready">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">附正職連帶保證人（同負履行連帶責任）</span>
@@ -346,7 +347,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-landlord-referral" checked>
+                <input type="checkbox" id="check-landlord-referral">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">前房東電話照會（確認如期繳租無糾紛）</span>
@@ -357,7 +358,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-deposit-refunded" checked>
+                <input type="checkbox" id="check-deposit-refunded">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">前租約押金全額退還（無爭議點交紀錄）</span>
@@ -368,7 +369,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-occupants-simple" checked>
+                <input type="checkbox" id="check-occupants-simple">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">居住成員單純（1~2人自住無複雜出入）</span>
@@ -379,7 +380,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-schedule-regular" checked>
+                <input type="checkbox" id="check-schedule-regular">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">作息生活規律（無深夜噪音擾鄰之虞）</span>
@@ -390,7 +391,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-no-smoking" checked>
+                <input type="checkbox" id="check-no-smoking">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">健康生活習慣（無菸、無檳榔、不祀奉神明香火）</span>
@@ -401,7 +402,7 @@
               </label>
 
               <label class="check-item-label">
-                <input type="checkbox" id="check-agreed-rules" checked>
+                <input type="checkbox" id="check-agreed-rules">
                 <div class="check-item-content">
                   <div class="check-item-header">
                     <span class="check-item-name">簽署同意遵守 27 項大樓住戶公約與維護義務</span>
@@ -463,14 +464,14 @@
               <div class="score-hero-box">
                 <div style="font-size: 0.85rem; color: #94a3b8; letter-spacing: 1px;">GANJU TENANT RELIABILITY SCORE</div>
                 <div class="score-main-num">
-                  <span id="val-total-score">92</span>
+                  <span id="val-total-score">0</span>
                   <span class="score-max-denom">/ 100</span>
                 </div>
                 <div>
-                  <span class="score-tier-badge tier-s" id="badge-tier-result">🟢 S級・極品優質房客</span>
+                  <span class="score-tier-badge tier-c" id="badge-tier-result">⚪ 查核未完成・尚未評定</span>
                 </div>
                 <div class="score-bar-track">
-                  <div class="score-bar-fill" id="score-bar-fill" style="width: 92%;"></div>
+                  <div class="score-bar-fill" id="score-bar-fill" style="width: 5%;"></div>
                 </div>
                 <div class="score-meta-grid">
                   <div>
@@ -479,11 +480,11 @@
                   </div>
                   <div>
                     <div style="color: #94a3b8;">就業穩定度得分</div>
-                    <div class="score-meta-val" id="meta-job-score">15 分 / 15分</div>
+                    <div class="score-meta-val" id="meta-job-score">尚未選擇</div>
                   </div>
                   <div>
                     <div style="color: #94a3b8;">背景查核得分</div>
-                    <div class="score-meta-val" id="meta-check-score">65 分 / 70分</div>
+                    <div class="score-meta-val" id="meta-check-score">0 分 / 70分</div>
                   </div>
                 </div>
               </div>
@@ -542,17 +543,19 @@
                       <tr>
                         <td style="text-align: left;">二、職業類別與就業財力穩定度</td>
                         <td>15 分</td>
-                        <td id="doc-score-job">15 / 15</td>
+                        <td id="doc-score-job">0 / 15</td>
                       </tr>
                       <tr>
-                        <td style="text-align: left;">三、身分查驗、司法清白、前租約照會與公約承諾</td>
+                        <td style="text-align: left;">三、身分、司法、前租約照會與公約承諾
+                          <div id="doc-check-items" style="font-size: 0.8rem; line-height: 1.6; color: #475569; margin-top: 4px;"></div>
+                        </td>
                         <td>70 分</td>
-                        <td id="doc-score-checklist">65 / 70</td>
+                        <td id="doc-score-checklist">0 / 70</td>
                       </tr>
                       <tr style="font-weight: 700; background-color: #f8fafc;">
                         <td style="text-align: left;">綜合租賃信用總分合計</td>
                         <td>100 分</td>
-                        <td id="doc-score-total" style="color: #c5a880; font-size: 1.1rem;">92 分（滿分 100）</td>
+                        <td id="doc-score-total" style="color: #c5a880; font-size: 1.1rem;">尚未評定</td>
                       </tr>
                     </tbody>
                   </table>
@@ -560,8 +563,7 @@
 
                 <!-- 綜合結論與建議 -->
                 <div class="doc-result-banner" id="doc-result-banner">
-                  <strong>審查結論：【🟢 S級・極品優質房客】（綜合評分 92 分）</strong><br>
-                  承租人為外商科技正職員工，所得充裕（房租所得比僅 30%），司法裁判查驗清白無負債，前房東照會評價極高，強烈建議直接簽約承租！
+                  <strong>審查結論：尚未評定</strong>
                 </div>
 
                 <!-- 審核人員簽署欄 -->
@@ -572,7 +574,7 @@
                     <div>專業租賃住宅管理人員：陳俊銘 (112)登字第013739號</div>
                   </div>
                   <div>
-                    <div><strong>審查人員簽章：</strong>（已完成法規檢核）</div>
+                    <div><strong>審查人員簽章：</strong><span id="doc-sign-status"></span></div>
                     <div id="doc-sign-date" style="margin-top: 14px; font-weight: 700;">中 華 民 國 115 年 10 月 25 日</div>
                   </div>
                 </div>

@@ -19,25 +19,25 @@
     rtiScore: 12,
     jobScore: 15,
     checks: {
-      idVerified: true,
-      judiciaryClear: true,
-      guarantorReady: true,
-      landlordReferral: true,
-      depositRefunded: true,
-      occupantsSimple: true,
-      scheduleRegular: true,
-      noSmoking: true,
-      agreedRules: true
+      idVerified: false,
+      judiciaryClear: false,
+      guarantorReady: false,
+      landlordReferral: false,
+      depositRefunded: false,
+      occupantsSimple: false,
+      scheduleRegular: false,
+      noSmoking: false,
+      agreedRules: false
     },
     redFlags: {
       criminalRecord: false,
       fakeIdentity: false,
       extremeRti: false
     },
-    totalScore: 92,
-    tier: 'S', // S, A, B, C, D, RED
-    tierName: 'S級・極品優質房客',
-    evalComment: '承租人為外商科技正職員工，所得充裕（房租所得比僅 30%），司法裁判查驗清白無負債，前房東照會評價極高，強烈建議直接簽約承租！'
+    totalScore: 0,
+    tier: 'NA', // S, A, B, C, D, RED, NA（資料或查核未齊）
+    tierName: '⚪ 查核未完成・尚未評定',
+    advice: ''
   };
 
   function showRti() { return Number.isFinite(state.rtiRatio) ? state.rtiRatio.toFixed(1) + '%' : '＿＿＿＿＿＿'; }
@@ -45,6 +45,41 @@
   // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
   function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
   function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
+
+  // 查核項目：報告只能寫出實際勾選的項目，沒勾的一律標示「未查核」
+  const CHECK_ITEMS = [
+    { id: 'check-id-verified', key: 'idVerified', pts: 5, label: '身分證領補換資料相符', flag: 'fakeIdentity' },
+    { id: 'check-judiciary-clear', key: 'judiciaryClear', pts: 10, label: '司法院裁判書查無不良紀錄', flag: 'criminalRecord' },
+    { id: 'check-guarantor-ready', key: 'guarantorReady', pts: 10, label: '附正職連帶保證人' },
+    { id: 'check-landlord-referral', key: 'landlordReferral', pts: 10, label: '前房東照會繳租正常' },
+    { id: 'check-deposit-refunded', key: 'depositRefunded', pts: 10, label: '前租約押金全額退還' },
+    { id: 'check-occupants-simple', key: 'occupantsSimple', pts: 10, label: '居住成員單純' },
+    { id: 'check-schedule-regular', key: 'scheduleRegular', pts: 5, label: '作息生活規律' },
+    { id: 'check-no-smoking', key: 'noSmoking', pts: 5, label: '無菸、無檳榔、無香火' },
+    { id: 'check-agreed-rules', key: 'agreedRules', pts: 5, label: '同意遵守住戶公約' }
+  ];
+  const RED_FLAG_LABELS = {
+    criminalRecord: '查有刑事或租屋毀損前科',
+    fakeIdentity: '身分或所得資料不實',
+    extremeRti: '房租所得比 50% 以上且無保證人'
+  };
+
+  // 勾了相衝突的紅色警示時，該項不得算通過
+  function isPassed(item) { return state.checks[item.key] && !(item.flag && state.redFlags[item.flag]); }
+  function isFlagged(item) { return !!(item.flag && state.redFlags[item.flag]); }
+  function checkLine(item) {
+    if (isFlagged(item)) return `✗ ${item.label}：不符`;
+    return isPassed(item) ? `✓ ${item.label}` : `□ ${item.label}：未查核`;
+  }
+  function uncheckedItems() { return CHECK_ITEMS.filter((i) => !isPassed(i) && !isFlagged(i)); }
+  function checkedCount() { return CHECK_ITEMS.length - uncheckedItems().length; }
+  function redFlagTexts() { return Object.keys(RED_FLAG_LABELS).filter((k) => state.redFlags[k]).map((k) => RED_FLAG_LABELS[k]); }
+  function scoreText() { return state.tier === 'NA' ? '尚未評定' : `${state.totalScore} 分`; }
+  function rtiVerdict() {
+    if (!Number.isFinite(state.rtiRatio)) return '尚未評定';
+    return state.rtiRatio <= 33.3 ? '符合 30% 安全法則' : '高於 30% 安全法則';
+  }
+
   // 2. 核心評分計算邏輯
   function calculateScore() {
     const rent = toAmount(document.getElementById('input-rent-amount').value);
@@ -79,92 +114,92 @@
 
     // 職業與就業穩定度
     const jobRadio = document.querySelector('input[name="job-tier"]:checked');
-    const jobScore = jobRadio ? parseInt(jobRadio.value, 10) : 10;
+    const jobScore = jobRadio ? parseInt(jobRadio.value, 10) : 0;
     state.jobScore = jobScore;
+
+    // 一票否決紅旗檢查
+    state.redFlags.criminalRecord = document.getElementById('rf-criminal').checked;
+    state.redFlags.fakeIdentity = document.getElementById('rf-fake').checked;
+    state.redFlags.extremeRti = document.getElementById('rf-extreme').checked;
+    const hasRedFlag = Object.values(state.redFlags).some(Boolean);
 
     // 勾選項檢查點得分
     let checklistScore = 0;
-    const checkConfigs = [
-      { id: 'check-id-verified', key: 'idVerified', pts: 5 },
-      { id: 'check-judiciary-clear', key: 'judiciaryClear', pts: 10 },
-      { id: 'check-guarantor-ready', key: 'guarantorReady', pts: 10 },
-      { id: 'check-landlord-referral', key: 'landlordReferral', pts: 10 },
-      { id: 'check-deposit-refunded', key: 'depositRefunded', pts: 10 },
-      { id: 'check-occupants-simple', key: 'occupantsSimple', pts: 10 },
-      { id: 'check-schedule-regular', key: 'scheduleRegular', pts: 5 },
-      { id: 'check-no-smoking', key: 'noSmoking', pts: 5 },
-      { id: 'check-agreed-rules', key: 'agreedRules', pts: 5 }
-    ];
-
-    checkConfigs.forEach((cfg) => {
-      const el = document.getElementById(cfg.id);
-      if (el) {
-        state.checks[cfg.key] = el.checked;
-        if (el.checked) checklistScore += cfg.pts;
-      }
+    CHECK_ITEMS.forEach((item) => {
+      state.checks[item.key] = document.getElementById(item.id).checked;
+      if (isPassed(item)) checklistScore += item.pts;
     });
 
     // 總分計算
     let totalScore = rtiScore + jobScore + checklistScore;
 
-    // 一票否決紅旗檢查
-    const rfCriminal = document.getElementById('rf-criminal').checked;
-    const rfFake = document.getElementById('rf-fake').checked;
-    const rfExtreme = document.getElementById('rf-extreme').checked;
-
-    state.redFlags.criminalRecord = rfCriminal;
-    state.redFlags.fakeIdentity = rfFake;
-    state.redFlags.extremeRti = rfExtreme;
-
-    const hasRedFlag = rfCriminal || rfFake || rfExtreme;
+    // 身分與司法是評等的前提：沒查就評等，會把「還沒查」寫成「沒問題」或「高風險」
+    const pending = [];
+    if (!canRate) pending.push('填寫月租與月所得');
+    if (!jobRadio) pending.push('選擇職業類別');
+    if (!state.checks.idVerified) pending.push('完成身分查驗');
+    if (!state.checks.judiciaryClear) pending.push('完成司法查詢');
+    // 低分只是因為還沒查完（補完可達 B 級）時，不可判成高風險
+    const uncheckedPts = uncheckedItems().reduce((sum, i) => sum + i.pts, 0);
+    if (!pending.length && totalScore < 65 && totalScore + uncheckedPts >= 65) pending.push('補齊其餘未查核項目');
 
     // 等級判定
     let tier = 'B';
     let tierClass = 'tier-b';
     let tierName = 'B級・一般標準房客';
-    let recDesc = '承租能力符合標準，建議簽約時補齊連帶保證人或薪轉資料存查。';
+    let recDesc = '';
+    let advice = '';
 
     if (hasRedFlag) {
       totalScore = Math.min(totalScore, 35);
       tier = 'RED';
       tierClass = 'tier-danger';
       tierName = '🔴 一票否決：建議婉拒承租';
-      recDesc = '經查核存在重大違法、身分不實或嚴重償債無力紅旗，強烈建議婉拒承租以保資產安全！';
-    } else if (!canRate) {
+      recDesc = `紅色警示：${redFlagTexts().join('、')}。強烈建議婉拒承租以保資產安全！`;
+      advice = '建議婉拒承租。';
+    } else if (pending.length) {
       tier = 'NA';
       tierClass = 'tier-c';
-      tierName = '⚪ 資料未齊・尚未評定';
-      recDesc = '尚未填寫申請月租或申報月所得，無法計算房租所得比，請補齊後再評定等級。';
+      tierName = '⚪ 查核未完成・尚未評定';
+      recDesc = `請先${pending.join('、')}，再評定等級。`;
+      advice = '查核完成前，請勿據此決定是否簽約。';
     } else if (totalScore >= 90) {
       tier = 'S';
       tierClass = 'tier-s';
       tierName = '🟢 S級・極品優質房客';
-      recDesc = '財務充裕穩定、身分信用無瑕疵，為最優質房客，強烈推薦立即簽約承租！';
+      recDesc = '所得負擔輕，身分與司法查詢未見異常，建議安排簽約。';
+      advice = '建議安排租約簽署。';
     } else if (totalScore >= 80) {
       tier = 'A';
       tierClass = 'tier-a';
       tierName = '🔵 A級・優選穩定房客';
-      recDesc = '整體素質與所得負擔良好，信用記錄正常，建議優先安排合約簽署。';
+      recDesc = '整體條件良好，身分與司法查詢未見異常，建議優先安排簽約。';
+      advice = '建議優先安排租約簽署。';
     } else if (totalScore >= 65) {
       tier = 'B';
       tierClass = 'tier-b';
       tierName = '🟡 B級・普通標準房客';
       recDesc = '承租條件尚屬穩定，建議徵提正職連帶保證人或要求繳滿法定 2 個月押金。';
+      advice = '建議徵提連帶保證人或收足 2 個月押金後簽約。';
     } else if (totalScore >= 50) {
       tier = 'C';
       tierClass = 'tier-c';
       tierName = '🟠 C級・需強化擔保房客';
       recDesc = '所得負擔偏高或就業履歷偏短，應強制設定二等親連帶保證人並收足 2 個月押金。';
+      advice = '應設定連帶保證人並收足 2 個月押金。';
     } else {
       tier = 'D';
       tierClass = 'tier-c';
       tierName = '🔴 D級・高風險房客';
       recDesc = '綜合信用與所得負擔能力不足，有潛在欠租或違約風險，建議委婉婉拒承租。';
+      advice = '建議委婉婉拒承租。';
     }
+    if (tier !== 'NA' && tier !== 'RED' && uncheckedPts) recDesc += `（尚有 ${uncheckedItems().length} 項未查核，以 0 分計，分數可能偏低）`;
 
     state.totalScore = totalScore;
     state.tier = tier;
     state.tierName = tierName;
+    state.advice = advice;
 
     // 更新右側面板
     document.getElementById('val-total-score').textContent = totalScore;
@@ -176,7 +211,7 @@
     fillEl.style.width = `${Math.min(100, Math.max(5, totalScore))}%`;
 
     document.getElementById('meta-rti-display').textContent = rtiLabel;
-    document.getElementById('meta-job-score').textContent = `${jobScore} 分 / 15分`;
+    document.getElementById('meta-job-score').textContent = jobRadio ? `${jobScore} 分 / 15分` : '尚未選擇';
     document.getElementById('meta-check-score').textContent = `${checklistScore} 分 / 70分`;
 
     // 更新即時 A4 文件視窗
@@ -203,16 +238,14 @@
     document.getElementById('doc-score-rti').textContent = `${state.rtiScore} / 15`;
     document.getElementById('doc-score-job').textContent = `${state.jobScore} / 15`;
 
-    let checkSubtotal = 0;
-    Object.values(state.checks).forEach((val) => {
-      if (val) checkSubtotal++;
-    });
+    document.getElementById('doc-check-items').innerHTML = CHECK_ITEMS.map((i) => `<span style="display: inline-block; margin-right: 12px;">${checkLine(i)}</span>`).join('');
+    document.getElementById('doc-sign-status').textContent = `（已查核 ${checkedCount()}／${CHECK_ITEMS.length} 項）`;
     document.getElementById('doc-score-checklist').textContent = `${document.getElementById('meta-check-score').textContent}`;
-    document.getElementById('doc-score-total').textContent = `${state.totalScore} 分（滿分 100）`;
+    document.getElementById('doc-score-total').textContent = state.tier === 'NA' ? '尚未評定' : `${state.totalScore} 分（滿分 100）`;
 
     // 結果標語
     const resBox = document.getElementById('doc-result-banner');
-    resBox.innerHTML = `<strong>審查結論：【${state.tierName}】（綜合評分 ${state.totalScore} 分）</strong><br>${recDesc}`;
+    resBox.innerHTML = `<strong>審查結論：【${state.tierName}】${state.tier === 'NA' ? '' : `（綜合評分 ${state.totalScore} 分）`}</strong><br>${recDesc}`;
 
     // 承辦經理簽章
     const now = new Date();
@@ -229,24 +262,24 @@
     const rent = showAmount(state.monthlyRent);
     const income = showAmount(state.monthlyIncome);
     const rti = showRti();
+    const flags = redFlagTexts();
 
     const text = `【港居不動產・租客承租資格審查與信用診斷報告】
 親愛的屋主您好：
-我們已針對預約承租【${addr}】之房客進行全方位承租能力與法規信用審查，成果摘要如下：
+我們已針對預約承租【${addr}】之房客進行承租資格審查，目前結果如下：
 
 👤 候選房客：${tName}
 💰 申請租金：NT$ ${rent} 元/月
-💼 申報所得：NT$ ${income} 元/月（房租所得比：${rti}）
-📊 租賃信用評分：${state.totalScore} 分（滿分 100 分）
+💼 申報所得：NT$ ${income} 元/月（房租所得比：${rti}，${rtiVerdict()}）
+📊 租賃信用評分：${scoreText()}${state.tier === 'NA' ? '' : '（滿分 100 分）'}
 🏆 審查判定等級：${state.tierName}
 
-📋 港居特許專業把關重點：
-✓ 警政署國民身分證領補換真偽查驗
-✓ 司法院裁判書公開系統無重大刑案與執行記錄
-✓ 房租所得比符合安全負擔標準
-✓ 前房東照會無欠租違約不良紀錄
+${flags.length ? `🚨 紅色警示：${flags.join('、')}\n` : ''}📌 承辦建議：${state.advice}
 
-港居不動產始終為您的物業嚴格把關每一位租客！完整 A4 審查報告書隨附備查。
+📋 查核項目（已查核 ${checkedCount()}／${CHECK_ITEMS.length} 項）：
+${CHECK_ITEMS.map(checkLine).join('\n')}
+
+完整 A4 審查報告書隨附備查。
 官方專線：0968-863-880（陳經理）`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -298,7 +331,7 @@
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '15px "Noto Sans TC", sans-serif';
-    ctx.fillText('依30%房租所得比法則・司法院裁判查核・租賃專法注意義務', 420, 155);
+    ctx.fillText('依30%房租所得比法則・租賃專法注意義務', 420, 155);
 
     // 橫線
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
@@ -309,7 +342,8 @@
 
     // 評分高光方塊
     ctx.fillStyle = '#172a45';
-    ctx.roundRect ? ctx.roundRect(60, 195, 720, 160, 12) : ctx.fillRect(60, 195, 720, 160);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(60, 195, 720, 160, 12) : ctx.rect(60, 195, 720, 160);
     ctx.fill();
 
     ctx.fillStyle = '#94a3b8';
@@ -318,7 +352,7 @@
 
     ctx.fillStyle = '#f6ad55';
     ctx.font = '900 52px "Noto Sans TC", sans-serif';
-    ctx.fillText(`${state.totalScore} 分`, 420, 285);
+    ctx.fillText(scoreText(), 420, 285);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
@@ -326,7 +360,8 @@
 
     // 白色資訊內容卡
     ctx.fillStyle = '#ffffff';
-    ctx.roundRect ? ctx.roundRect(60, 375, 720, 480, 12) : ctx.fillRect(60, 375, 720, 480);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(60, 375, 720, 480, 12) : ctx.rect(60, 375, 720, 480);
     ctx.fill();
 
     ctx.fillStyle = '#0c1a30';
@@ -339,39 +374,53 @@
 
     const tName = document.getElementById('input-tenant-name').value || '候選人';
     const addr = document.getElementById('input-property-address').value || '租賃標的';
+    const flags = redFlagTexts();
 
     const lines = [
       `審核對象：${tName}`,
       `租賃標的：${addr}`,
       `月租金金額：NT$ ${showAmount(state.monthlyRent)} 元/月`,
       `申報月所得：NT$ ${showAmount(state.monthlyIncome)} 元/月`,
-      `房租所得比：${showRti()}（${!Number.isFinite(state.rtiRatio) ? '尚未評定' : state.rtiRatio <= 33 ? '符合 30% 安全法則' : '負擔稍重'}）`,
-      `身分真偽：警政署身分證領補換資料吻合（已核驗）`,
-      `司法查核：司法院裁判系統與消債專區無不良記錄`,
-      `前租約履歷：前房東照會正常、押金如期全退`,
-      `公約承諾：同意遵守 27 項住戶公約與無菸居住規範`
+      `房租所得比：${showRti()}（${rtiVerdict()}）`
     ];
 
-    let startY = 465;
+    let startY = 456;
     lines.forEach((l) => {
       ctx.fillText(l, 90, startY);
-      startY += 34;
+      startY += 28;
+    });
+
+    // 查核項目：兩欄，只有實際勾選的才打勾
+    ctx.fillStyle = '#0c1a30';
+    ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+    ctx.fillText(`查核項目（已查核 ${checkedCount()}／${CHECK_ITEMS.length} 項）`, 90, 612);
+    ctx.font = '15px "Noto Sans TC", sans-serif';
+    CHECK_ITEMS.forEach((item, i) => {
+      ctx.fillStyle = isFlagged(item) ? '#c53030' : isPassed(item) ? '#276749' : '#94a3b8';
+      ctx.fillText(checkLine(item), i % 2 ? 430 : 90, 642 + Math.floor(i / 2) * 27);
     });
 
     // 結論建議欄位
     ctx.fillStyle = '#f8fafc';
-    ctx.roundRect ? ctx.roundRect(90, 770, 660, 65, 8) : ctx.fillRect(90, 770, 660, 65);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(90, 770, 660, 65, 8) : ctx.rect(90, 770, 660, 65);
     ctx.fill();
     ctx.strokeStyle = '#cbd5e1';
     ctx.strokeRect(90, 770, 660, 65);
 
     ctx.fillStyle = '#0c1a30';
     ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
-    ctx.fillText(`承辦建議：${state.tierName}。建議逕行安排租約簽署事宜。`, 110, 808);
+    ctx.fillText(`承辦建議：${state.advice}`, 110, flags.length ? 796 : 808);
+    if (flags.length) {
+      ctx.fillStyle = '#c53030';
+      ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText(`紅色警示：${flags.join('、')}`, 110, 820);
+    }
 
     // 簽署欄位
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.roundRect ? ctx.roundRect(60, 875, 720, 85, 8) : ctx.fillRect(60, 875, 720, 85);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(60, 875, 720, 85, 8) : ctx.rect(60, 875, 720, 85);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
@@ -404,7 +453,8 @@
       propertyAddress: document.getElementById('input-property-address').value,
       monthlyRent: document.getElementById('input-rent-amount').value,
       monthlyIncome: document.getElementById('input-income-amount').value,
-      jobTier: document.querySelector('input[name="job-tier"]:checked')?.value || '15',
+      jobTier: document.querySelector('input[name="job-tier"]:checked')?.value || '',
+      checksConfirmed: true, // 舊版預設全部打勾，沒有這個標記的草稿不能當作已查核
       checks: {
         idVerified: document.getElementById('check-id-verified').checked,
         judiciaryClear: document.getElementById('check-judiciary-clear').checked,
@@ -442,12 +492,12 @@
       if (d.monthlyRent !== undefined) document.getElementById('input-rent-amount').value = d.monthlyRent;
       if (d.monthlyIncome !== undefined) document.getElementById('input-income-amount').value = d.monthlyIncome;
 
-      if (d.jobTier) {
+      if (d.checksConfirmed && d.jobTier) {
         const rad = document.querySelector(`input[name="job-tier"][value="${d.jobTier}"]`);
         if (rad) rad.checked = true;
       }
 
-      if (d.checks) {
+      if (d.checksConfirmed && d.checks) {
         document.getElementById('check-id-verified').checked = !!d.checks.idVerified;
         document.getElementById('check-judiciary-clear').checked = !!d.checks.judiciaryClear;
         document.getElementById('check-guarantor-ready').checked = !!d.checks.guarantorReady;
@@ -466,7 +516,7 @@
       }
 
       calculateScore();
-      showToast('已成功載入本機暫存之租客審查草稿！');
+      showToast(d.checksConfirmed ? '已成功載入本機暫存之租客審查草稿！' : '已載入舊草稿，職業與查核項目請重新勾選');
     } catch (e) {
       console.error(e);
       showToast('讀取草稿失敗');
@@ -491,7 +541,7 @@
     };
 
     localStorage.setItem('ganju_lease_contract_draft', JSON.stringify(contractDraft));
-    showToast('已將審核合格房客資料匯出！正在跳轉至租賃契約產生器...');
+    showToast('已將房客資料匯出！正在跳轉至租賃契約產生器...');
     setTimeout(() => {
       window.location.href = 'lease-contract.html';
     }, 1200);
