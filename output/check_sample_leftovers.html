@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>範例值殘留檢查（僅限本機）</title>
+<style>body{font:15px/1.6 sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}.bad{background:#fff1f0}iframe{width:1200px;height:800px;position:absolute;left:-5000px}</style>
+</head>
+<body>
+<h1>範例值殘留檢查</h1>
+<p>逐頁把文字欄位「填入新值」與「全部清空」，檢查文件、圖卡、LINE 文字是否仍印出範例資料。只在本機測試伺服器執行，會清除本機草稿。</p>
+<p id="status">準備中…</p>
+<table><thead><tr><th>頁面</th><th>欄位數</th><th>填入新值後殘留</th><th>清空後殘留</th><th>錯誤</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+// 用法：在專案根目錄啟動本機伺服器，開啟 /output/check_sample_leftovers.html
+//       只測部分頁面：?only=mandate-contract,roommate-agreement
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+// 公司固定資料，本來就該印出
+const COMPANY = ['港居', '陳俊銘', '陳經理', '0968-863-880', '0968863880', '07-791-2288', '96797997', '中安路825號', '中安路 825 號', 'ganggo880', '0012號', '013739', '115-046'];
+const PERSONAL = /[A-Z][12]\d{8}|09\d{2}-?\d{3}-?\d{3}|\d{3,4}-\d{2,4}-\d{5,}/g;
+// 已人工確認可保留：[頁面, 文字片段]
+const ALLOWED = [
+  ['lease-termination-agreement', 'GANJU-TRM-'], // 系統自動編號，欄位唯讀
+  ['household-registration-agreement', '承租人本人'], // 簽名欄說明文字
+  ['id-card-watermark', '限租賃房屋使用'], // 浮水印選項按鈕
+  ['id-card-straightener', ''] // 虛構範例照片的辨識原文，不會帶入租約
+];
+const TEXT_INPUTS = 'input[type=text],input[type=tel],input[type=email],input:not([type]),textarea';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const isToday = v => Math.abs(new Date(v) - Date.now()) < 2 * 864e5;
+const isCompany = v => COMPANY.some(c => v.includes(c));
+
+function visibleText(doc) {
+  const copy = doc.body.cloneNode(true);
+  copy.querySelectorAll('script,style,noscript,header,nav,footer,select,textarea,button,label,[class*=auth],[id*=auth],[class*=toast],[class*=drawer]').forEach(e => e.remove());
+  return copy.textContent;
+}
+
+function prepare(win) {
+  win.__clip = ''; win.__draw = [];
+  try { win.navigator.clipboard.writeText = async t => { win.__clip += t; }; } catch (e) {}
+  const fill = win.CanvasRenderingContext2D.prototype.fillText;
+  win.CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { win.__draw.push(String(t)); return fill.call(this, t, ...a); };
+  win.HTMLAnchorElement.prototype.click = function () {};
+  win.alert = win.print = () => {}; win.confirm = () => false; win.prompt = () => null; win.open = () => null;
+}
+
+async function output(win) {
+  const doc = win.document;
+  win.__clip = ''; win.__draw = [];
+  const buttons = [...doc.querySelectorAll('button')].filter(b => !b.closest('header,nav,footer,[class*=auth],[id*=auth]')
+    && /LINE|圖卡/.test(b.textContent + b.title) && !/免密|清除/.test(b.textContent));
+  for (const b of buttons) b.click();
+  await wait(500);
+  return { 文件: visibleText(doc), LINE: win.__clip, 圖卡: win.__draw.join('\n') };
+}
+
+function setAll(win, valueOf, selector = TEXT_INPUTS) {
+  // 每次重新查詢，涵蓋會重繪的動態列
+  const count = win.document.querySelectorAll(selector).length;
+  for (let i = 0; i < count; i++) {
+    const el = win.document.querySelectorAll(selector)[i];
+    if (!el || el.readOnly || el.disabled || el.closest('header,nav,footer,[class*=auth],[id*=auth]')) continue;
+    el.value = valueOf(i);
+    for (const type of ['input', 'change']) el.dispatchEvent(new win.Event(type, { bubbles: true }));
+  }
+  return count;
+}
+
+function leftovers(page, out, defaults, datesCleared) {
+  const found = [];
+  for (const [where, text] of Object.entries(out)) {
+    defaults.forEach(v => { if (text.includes(v)) found.push(`${where}：${v.slice(0, 50)}`); });
+    (text.match(PERSONAL) || []).forEach(v => { if (!isCompany(v)) found.push(`${where}：${v}`); });
+    (text.match(/.{0,12}(NaN|undefined|Invalid Date).{0,8}/g) || []).forEach(v => found.push(`${where}：${v.trim()}`));
+    // 日期欄清空後，除了今天以外不應再出現完整日期
+    if (datesCleared) (text.match(/20\d\d-\d\d-\d\d/g) || []).forEach(v => { if (!isToday(v)) found.push(`${where}：${v}`); });
+  }
+  return [...new Set(found)].filter(v => !ALLOWED.some(([p, s]) => page.startsWith(p) && v.includes(s)));
+}
+
+async function checkPage(page) {
+  const r = { page, fields: 0, filled: [], cleared: [], error: '' };
+  const frame = document.createElement('iframe');
+  try {
+    await new Promise((ok, no) => { frame.onload = ok; setTimeout(() => no(new Error('載入逾時')), 15000); frame.src = '/' + page; document.body.append(frame); });
+    const win = frame.contentWindow;
+    prepare(win);
+    win.addEventListener('error', e => { r.error += e.message + '；'; });
+    await wait(500);
+    const defaults = [...new Set([...win.document.querySelectorAll(TEXT_INPUTS)].map(e => e.value.trim()))].filter(v => v.length >= 2 && !/^[\d,.\-\/: ]{1,10}$/.test(v) && !isCompany(v));
+    r.fields = setAll(win, i => '測' + i + '試');
+    await wait(150);
+    r.filled = leftovers(page, await output(win), defaults, false);
+    setAll(win, () => '');
+    setAll(win, () => '', 'input[type=date],input[type=month],input[type=datetime-local]');
+    await wait(150);
+    r.cleared = leftovers(page, await output(win), defaults, true);
+  } catch (e) { r.error += e.message; }
+  frame.remove();
+  return r;
+}
+
+async function run() {
+  const only = new URLSearchParams(location.search).get('only');
+  const xml = await (await fetch('/sitemap.xml')).text();
+  let pages = [...new Set([...xml.matchAll(/([\w-]+\.html)/g)].map(m => m[1]))].filter(p => !['index.html', 'island.html', 'privacy.html', 'space-planner.html'].includes(p));
+  if (only) pages = only.split(',').map(p => p + '.html');
+  window.results = [];
+  localStorage.clear();
+  const queue = [...pages];
+  const worker = async () => { while (queue.length) {
+    const page = queue.shift();
+    document.getElementById('status').textContent = `檢查中 ${results.length + 1}/${pages.length}：${page}`;
+    const r = await checkPage(page);
+    results.push(r);
+    const tr = document.createElement('tr');
+    if (r.filled.length || r.cleared.length || r.error) tr.className = 'bad';
+    [r.page, r.fields, r.filled.join('\n'), r.cleared.join('\n'), r.error].forEach(v => { const td = document.createElement('td'); td.style.whiteSpace = 'pre-wrap'; td.textContent = v; tr.append(td); });
+    document.getElementById('rows').append(tr);
+  } };
+  await Promise.all([1, 2, 3, 4].map(worker));
+  const bad = results.filter(r => r.filled.length || r.cleared.length || r.error).length;
+  document.getElementById('status').textContent = `完成：${results.length} 頁，${bad} 頁需要查看`;
+  localStorage.clear();
+  window.done = true;
+}
+if (isLocal) run(); else document.getElementById('status').textContent = '為避免清除草稿，這個檢查只能在本機執行。';
+</script>
+</body>
+</html>

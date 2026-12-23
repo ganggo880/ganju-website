@@ -251,6 +251,11 @@ html.auth-locked body > :not(#ganju-auth-overlay):not(.ganju-auth-exempt) {
 }
 
 /* 錯誤提示 Banner */
+/* display: flex 會蓋過 hidden，未輸入前不可顯示錯誤 */
+.auth-error-msg[hidden] {
+  display: none;
+}
+
 .auth-error-msg {
   display: flex;
   align-items: center;

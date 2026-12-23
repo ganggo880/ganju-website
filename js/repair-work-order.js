@@ -313,11 +313,11 @@
     var total = calculateTotal();
 
     // 基本資訊
-    var orderNo = elements.workOrderNo.value.trim() || 'RO-20261025-01';
+    var orderNo = elements.workOrderNo.value.trim() || '＿＿＿＿＿＿';
     elements.prevOrderNo.textContent = '工單編號：' + orderNo;
 
-    var rDate = elements.reportDate.value || '2026-10-25';
-    var cDate = elements.completedDate.value || '2026-10-26';
+    var rDate = elements.reportDate.value || '＿＿＿＿＿＿';
+    var cDate = elements.completedDate.value || '＿＿＿＿＿＿';
     elements.prevReportDate.textContent = '通報日期：' + rDate + ' ｜ 完工驗收：' + cDate;
 
     var catText = elements.repairCategory.options[elements.repairCategory.selectedIndex].text;
@@ -331,7 +331,7 @@
     elements.prevContractorInfo.textContent =
       (elements.contractorName.value.trim() || '＿＿＿＿＿＿') + ' / ' +
       (elements.contractorPhone.value.trim() || '＿＿＿＿＿＿') + '（保固：' +
-      (elements.warrantyPeriod.value.trim() || '3個月') + '）';
+      (elements.warrantyPeriod.value.trim() || '＿＿＿＿＿＿') + '）';
 
     // 費用歸屬與緊急代墊
     var bearerText = elements.costBearer.options[elements.costBearer.selectedIndex].text;
@@ -506,7 +506,7 @@
 
   // 複製 LINE 派工與驗收通知
   function copyLineSummary() {
-    var orderNo = elements.workOrderNo.value.trim() || 'RO-20261025-01';
+    var orderNo = elements.workOrderNo.value.trim() || '＿＿＿＿＿＿';
     var addr = elements.propertyAddress.value.trim() || '租賃標的物';
     var tName = elements.tenantName.value.trim() || '承租人';
     var cName = elements.contractorName.value.trim() || '施工廠商';
@@ -524,7 +524,7 @@
       '🛠️ 修繕項目：' + (elements.problemDesc.value.trim() || '如工單所載') + '\n' +
       '💰 完工金額：NT$ ' + formatMoney(total) + ' 元整（' + toChineseCapital(total) + '）\n' +
       '⚖️ 費用歸屬：' + bearerText + preauth + '\n' +
-      '🛡️ 施工保固：' + (elements.warrantyPeriod.value.trim() || '3個月') + '\n' +
+      '🛡️ 施工保固：' + (elements.warrantyPeriod.value.trim() || '＿＿＿＿＿＿') + '\n' +
       '✅ 驗收狀態：承租人與物業專員已簽認驗收合格\n' +
       '──────────────────\n' +
       '📞 港居專員：陳俊銘 經理 0968-863-880\n' +
@@ -600,7 +600,7 @@
     // 工單抬頭資訊
     ctx.fillStyle = '#1A365D';
     ctx.font = 'bold 20px "PingFang TC", "Microsoft JhengHei", sans-serif';
-    var orderNo = elements.workOrderNo.value.trim() || 'RO-20261025-01';
+    var orderNo = elements.workOrderNo.value.trim() || '＿＿＿＿＿＿';
     ctx.fillText('【工單編號：' + orderNo + ' ｜ 完工驗收核銷憑證】', 65, 210);
 
     // 基本資料區塊
@@ -616,7 +616,7 @@
     ctx.fillText('物業標的：' + (elements.propertyAddress.value.trim() || '如工單所載'), 85, 260);
     ctx.fillText('承 租 人：' + (elements.tenantName.value.trim() || '＿＿＿＿＿＿') + '（電話：' + (elements.tenantPhone.value.trim() || '＿＿＿＿＿＿') + '）', 85, 290);
     ctx.fillText('施工廠商：' + (elements.contractorName.value.trim() || '＿＿＿＿＿＿') + ' / ' + (elements.contractorPhone.value.trim() || '＿＿＿＿＿＿'), 85, 320);
-    ctx.fillText('修繕類別：' + elements.repairCategory.options[elements.repairCategory.selectedIndex].text + ' ｜ 保固：' + (elements.warrantyPeriod.value.trim() || '3個月'), 85, 350);
+    ctx.fillText('修繕類別：' + elements.repairCategory.options[elements.repairCategory.selectedIndex].text + ' ｜ 保固：' + (elements.warrantyPeriod.value.trim() || '＿＿＿＿＿＿'), 85, 350);
     ctx.fillText('費用負擔：' + elements.costBearer.options[elements.costBearer.selectedIndex].text + (elements.isEmergencyPreauth.checked ? ' (符合5,000元緊急代墊)' : ''), 85, 380);
 
     // 故障與處理
@@ -694,7 +694,7 @@
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '12px "PingFang TC", "Microsoft JhengHei", sans-serif';
-    var signDateStr = elements.prevSignDate.textContent || '中華民國 115 年 10 月 25 日';
+    var signDateStr = elements.prevSignDate.textContent || '＿＿＿＿＿＿';
     ctx.fillText(signDateStr + ' ｜ 港居不動產物業維運中心存檔', 65, 810);
 
     ctx.fillStyle = '#CBD5E1';

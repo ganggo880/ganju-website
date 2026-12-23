@@ -564,13 +564,13 @@
     
     // 標題與基本資料
     if (dom.previewDocTitle) dom.previewDocTitle.textContent = meta.title;
-    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || 'AP-20261025-01';
-    if (dom.previewDate) dom.previewDate.textContent = state.date || '2026-10-25';
-    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '高雄市前鎮區中華五路 1234 號 12 樓之 3';
+    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || '＿＿＿＿＿＿';
+    if (dom.previewDate) dom.previewDate.textContent = state.date || '＿＿＿＿＿＿';
+    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '＿＿＿＿＿＿';
     
     // 承租人字串
     if (dom.previewTenant) {
-      const name = state.tenantName || '陳志明';
+      const name = state.tenantName || '＿＿＿＿＿＿';
       const id = state.tenantId ? ` (身分證字號: ${state.tenantId})` : '';
       const phone = state.tenantPhone ? ` 聯絡電話: ${state.tenantPhone}` : '';
       dom.previewTenant.textContent = `${name}${id}${phone}`;
@@ -823,8 +823,8 @@
     ctx.fillStyle = '#9ca3af';
     ctx.font = '14px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`單號: ${state.docNo || 'AP-20261025-01'}`, canvas.width - 36, 50);
-    ctx.fillText(`簽立日期: ${state.date || '2026-10-25'}`, canvas.width - 36, 78);
+    ctx.fillText(`單號: ${state.docNo || '＿＿＿＿＿＿'}`, canvas.width - 36, 50);
+    ctx.fillText(`簽立日期: ${state.date || '＿＿＿＿＿＿'}`, canvas.width - 36, 78);
     ctx.textAlign = 'left';
 
     // 內容主資訊框
@@ -839,7 +839,7 @@
 
     ctx.font = '14px sans-serif';
     ctx.fillStyle = '#334155';
-    ctx.fillText(`立切結人（承租人）：${state.tenantName || '陳志明'} (身分證: ${state.tenantId || '未載'})`, 54, 186);
+    ctx.fillText(`立切結人（承租人）：${state.tenantName || '＿＿＿＿＿＿'} (身分證: ${state.tenantId || '未載'})`, 54, 186);
     ctx.fillText(`受託代管公司：${state.landlordName} (統編: ${state.landlordTaxId})`, 54, 214);
     ctx.fillText(`陪同見證人員：${state.witnessName ? `${state.witnessName} (${state.witnessRole})` : '承租人現場親自確認'}`, 54, 240);
 
@@ -1016,7 +1016,7 @@
 📋 報告單號：${state.docNo}
 📅 切結日期：${state.date}
 🏠 標的地址：${state.propertyAddress || '未填寫'}
-👤 切結人（承租人）：${state.tenantName || '陳志明'} (${state.tenantPhone || '未載電話'})
+👤 切結人（承租人）：${state.tenantName || '＿＿＿＿＿＿'} (${state.tenantPhone || '未載電話'})
 🏢 受託代管：港居不動產開發（統編 96797997）
 👥 見證人員：${state.witnessName ? `${state.witnessName} (${state.witnessRole})` : '承租人現場親簽點收'}
 

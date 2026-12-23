@@ -249,8 +249,8 @@
 
     getValues: function () {
       return {
-        docNumber: document.getElementById('docNumber').value || 'GANJU-REG-20261025',
-        agreementDate: document.getElementById('agreementDate').value || '2026-10-25',
+        docNumber: document.getElementById('docNumber').value || '＿＿＿＿＿＿',
+        agreementDate: document.getElementById('agreementDate').value || '＿＿＿＿＿＿',
         propertyAddress: document.getElementById('propertyAddress').value || '＿＿＿＿＿＿',
         monthlyRent: parseInt(document.getElementById('monthlyRent').value, 10) || 28000,
         houseValue: parseInt(document.getElementById('houseValue').value, 10) || 450000,

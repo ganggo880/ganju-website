@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('summaryFirstTotalChinese', toChineseCurrency(totals.firstPaymentTotal));
 
     // A4 公文欄位更新
-    setTxt('docLeaseCode', state.leaseCode || 'GJ-202611-PK01');
+    setTxt('docLeaseCode', state.leaseCode || '＿＿＿＿＿＿');
     setTxt('docLeaseMode', LEASE_MODE_LABELS[state.leaseMode] || LEASE_MODE_LABELS.bundled);
     setTxt('docCommunityAddress', `${state.communityName}（${state.propertyAddress}）`);
     setTxt('docLeasePeriod', `${state.leaseStart} 起至 ${state.leaseEnd} 止`);

@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('summaryRestoreDepositChinese', toChineseCurrency(deposit));
 
     // A4 公文渲染
-    setTxt('docLeaseCode', state.leaseCode || 'GJ-202611-RN01');
+    setTxt('docLeaseCode', state.leaseCode || '＿＿＿＿＿＿');
     setTxt('docDispositionMode', DISPOSITION_LABELS[state.dispositionMode] || DISPOSITION_LABELS.restore_full);
     setTxt('docPropertyAddress', state.propertyAddress);
     setTxt('docLeasePeriod', `${state.leaseStart} 起至 ${state.leaseEnd} 止`);
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 施工資訊表
     setTxt('docRenoScope', RENO_SCOPE_LABELS[state.renoScope] || RENO_SCOPE_LABELS.drilling_mount);
     setTxt('docWorkSchedule', `${state.workStartDate} 至 ${state.workEndDate} ｜ ${state.workHours}`);
-    setTxt('docContractorInfo', state.contractorInfo || '承租人委託合格技師施工');
+    setTxt('docContractorInfo', state.contractorInfo || '＿＿＿＿＿＿');
     setTxt('docRenoItems', state.renoItemsDesc);
     setTxt('docRestoreSpec', state.restoreSpecDesc);
 

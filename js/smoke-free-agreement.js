@@ -244,7 +244,7 @@
 
       // 房屋地址
       if (previewEls.previewAddress) {
-        previewEls.previewAddress.textContent = formFields.propertyAddress.value.trim() || '高雄市前鎮區/小港區租賃物現場';
+        previewEls.previewAddress.textContent = formFields.propertyAddress.value.trim() || '＿＿＿＿＿＿';
       }
 
       // 出租人
@@ -393,7 +393,7 @@
         ctx.textAlign = 'left';
 
         const contractNo = formFields.contractNumber.value.trim() || '（未填寫）';
-        const address = formFields.propertyAddress.value.trim() || '高雄市前鎮區/小港區租賃物現場';
+        const address = formFields.propertyAddress.value.trim() || '＿＿＿＿＿＿';
         const landlord = formFields.landlordName.value.trim() || '港居不動產開發有限公司';
         const tenant = formFields.tenantName.value.trim() || '（立承諾書人）';
         const tenantId = formFields.tenantIdNo.value.trim() || '—';

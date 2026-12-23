@@ -256,7 +256,7 @@
         previewEls.previewEmergencyContacts.textContent = `代管緊急搶修：${lPhone} ｜ 社區管理室/防災中心：${cPhone}`;
       }
       if (previewEls.previewEquipmentNote) {
-        previewEls.previewEquipmentNote.textContent = formFields.equipmentNote.value.trim() || '標準氣密門窗、陽台獨立落水頭、分路無熔絲斷路器';
+        previewEls.previewEquipmentNote.textContent = formFields.equipmentNote.value.trim() || '＿＿＿＿＿＿';
       }
 
       if (previewEls.previewDate) {

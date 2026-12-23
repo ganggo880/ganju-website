@@ -272,8 +272,8 @@
     saveToLocalStorage();
 
     // 派送 MarTech 事件
-    if (window.GanjuTracker && typeof window.GanjuTracker.trackEvent === 'function') {
-      window.GanjuTracker.trackEvent('roi_calculator_calculate', {
+    if (window.GanjuTracker && typeof window.GanjuTracker.track === 'function') {
+      window.GanjuTracker.track('roi_calculator_calculate', {
         purchase_price: state.purchasePrice,
         monthly_rent: state.monthlyRent,
         gross_cap_rate: grossCapRate.toFixed(2),

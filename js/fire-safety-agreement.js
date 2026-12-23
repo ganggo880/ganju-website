@@ -292,8 +292,8 @@
       if (isNaN(penaltyNum)) penaltyNum = 300000;
 
       return {
-        docNumber: document.getElementById('docNumber').value || 'GANJU-FIRE-20261025',
-        agreementDate: document.getElementById('agreementDate').value || '2026-10-25',
+        docNumber: document.getElementById('docNumber').value || '＿＿＿＿＿＿',
+        agreementDate: document.getElementById('agreementDate').value || '＿＿＿＿＿＿',
         propertyAddress: document.getElementById('propertyAddress').value || '＿＿＿＿＿＿',
         leaseTerm: document.getElementById('leaseTerm').value || '＿＿＿＿＿＿',
         landlordName: document.getElementById('landlordName').value || '＿＿＿＿＿＿',

@@ -309,19 +309,19 @@
   function syncFormToPreview() {
     // 巡檢基本資訊
     if (elements.prevReportNo) {
-      elements.prevReportNo.textContent = elements.reportNo.value || 'IR-20261025-01';
+      elements.prevReportNo.textContent = elements.reportNo.value || '＿＿＿＿＿＿';
     }
     if (elements.prevInspectDate) {
       elements.prevInspectDate.textContent = elements.inspectDate.value || getTodayString();
     }
     if (elements.prevInspectCycle) {
-      elements.prevInspectCycle.textContent = elements.inspectCycle.value || '第一季例行巡檢 Q1';
+      elements.prevInspectCycle.textContent = elements.inspectCycle.value || '＿＿＿＿＿＿';
     }
     if (elements.prevPropertyAddress) {
       elements.prevPropertyAddress.textContent = elements.propertyAddress.value || '未填寫物業地址';
     }
     if (elements.prevInspectorInfo) {
-      var iName = elements.inspectorName.value || '陳俊銘 經理';
+      var iName = elements.inspectorName.value || '＿＿＿＿＿＿';
       var iCert = elements.inspectorCert.value ? ' (' + elements.inspectorCert.value + ')' : '';
       elements.prevInspectorInfo.textContent = iName + iCert;
     }
@@ -331,7 +331,7 @@
       elements.prevTenantInfo.textContent = tName + tPhone;
     }
     if (elements.prevAccompany) {
-      elements.prevAccompany.textContent = elements.accompanyPerson.value || '承租人親自陪同';
+      elements.prevAccompany.textContent = elements.accompanyPerson.value || '＿＿＿＿＿＿';
     }
 
     // 六大檢驗矩陣項目
@@ -339,42 +339,42 @@
       elements.prevSmokeStatus.innerHTML = renderStatusHtml(elements.smokeAlarmStatus.value);
     }
     if (elements.prevSmokeNote) {
-      elements.prevSmokeNote.textContent = elements.smokeAlarmNote.value || '獨立式住警器電力與蜂鳴聲測試正常，公共逃生通道順暢無雜物。';
+      elements.prevSmokeNote.textContent = elements.smokeAlarmNote.value || '＿＿＿＿＿＿';
     }
 
     if (elements.prevGasStatus) {
       elements.prevGasStatus.innerHTML = renderStatusHtml(elements.gasStatus.value);
     }
     if (elements.prevGasNote) {
-      elements.prevGasNote.textContent = elements.gasNote.value || '熱水器強制排氣管銜接密合無破損，瓦斯管線無老化或洩漏氣味。';
+      elements.prevGasNote.textContent = elements.gasNote.value || '＿＿＿＿＿＿';
     }
 
     if (elements.prevElectricStatus) {
       elements.prevElectricStatus.innerHTML = renderStatusHtml(elements.electricStatus.value);
     }
     if (elements.prevElectricNote) {
-      elements.prevElectricNote.textContent = elements.electricNote.value || '總配電盤無過載焦味，漏電斷路器(ELCB)測試正常跳脫。';
+      elements.prevElectricNote.textContent = elements.electricNote.value || '＿＿＿＿＿＿';
     }
 
     if (elements.prevPlumbingStatus) {
       elements.prevPlumbingStatus.innerHTML = renderStatusHtml(elements.plumbingStatus.value);
     }
     if (elements.prevPlumbingNote) {
-      elements.prevPlumbingNote.textContent = elements.plumbingNote.value || '廚房與衛浴給水排水流暢無堵塞，外牆窗框與天花板無新發壁癌水漬。';
+      elements.prevPlumbingNote.textContent = elements.plumbingNote.value || '＿＿＿＿＿＿';
     }
 
     if (elements.prevDoorStatus) {
       elements.prevDoorStatus.innerHTML = renderStatusHtml(elements.doorStatus.value);
     }
     if (elements.prevDoorNote) {
-      elements.prevDoorNote.textContent = elements.doorNote.value || '大門防盜鎖及室內門窗五金推拉滑順，冷氣機定期濾網清潔良好。';
+      elements.prevDoorNote.textContent = elements.doorNote.value || '＿＿＿＿＿＿';
     }
 
     if (elements.prevOccupancyStatus) {
       elements.prevOccupancyStatus.innerHTML = renderStatusHtml(elements.occupancyStatus.value);
     }
     if (elements.prevOccupancyNote) {
-      elements.prevOccupancyNote.textContent = elements.occupancyNote.value || '住戶遵守社區規約，無私自轉租或違規分租跡象，環境整潔。';
+      elements.prevOccupancyNote.textContent = elements.occupancyNote.value || '＿＿＿＿＿＿';
     }
 
     // 綜合判定與處置建議
@@ -382,10 +382,10 @@
       elements.prevOverallRating.innerHTML = renderStatusHtml(elements.overallRating.value);
     }
     if (elements.prevActionPlan) {
-      elements.prevActionPlan.textContent = elements.actionPlan.value || '屋況維持良好，建議列入下一季定期追蹤';
+      elements.prevActionPlan.textContent = elements.actionPlan.value || '＿＿＿＿＿＿';
     }
     if (elements.prevDefectSummary) {
-      elements.prevDefectSummary.textContent = elements.defectSummary.value || '本次巡檢各項消防水電結構皆維持合規標準，無急迫性修繕需求。已向承租人宣導夏季高負載用電安全規範。';
+      elements.prevDefectSummary.textContent = elements.defectSummary.value || '＿＿＿＿＿＿';
     }
 
     updateSignaturesPreview();
@@ -594,16 +594,16 @@
 
   // LINE 巡檢成果通報文字複製
   function copyLineText() {
-    var rNo = elements.reportNo.value || 'IR-20261025-01';
+    var rNo = elements.reportNo.value || '＿＿＿＿＿＿';
     var rDate = elements.inspectDate.value || getTodayString();
-    var cycle = elements.inspectCycle.value || '季檢';
+    var cycle = elements.inspectCycle.value || '＿＿＿＿＿＿';
     var prop = elements.propertyAddress.value || '未填寫物業地址';
     var tenant = elements.tenantName.value || '承租人';
-    var inspector = elements.inspectorName.value || '港居專員';
+    var inspector = elements.inspectorName.value || '＿＿＿＿＿＿';
     var overall = elements.overallRating.value === 'ok' ? '🟢 優良良好（無安全顧慮）' :
                   elements.overallRating.value === 'warn' ? '🟡 輕微注意（建議預防維護）' : '🔴 重大異常（需盡速派工修繕）';
-    var plan = elements.actionPlan.value || '列入下一季定期追蹤';
-    var summary = elements.defectSummary.value || '水電消防運作正常，無急迫修繕。';
+    var plan = elements.actionPlan.value || '＿＿＿＿＿＿';
+    var summary = elements.defectSummary.value || '＿＿＿＿＿＿';
 
     var text = '【港居不動產｜房屋定期巡檢成果通報】\n' +
       '📋 巡檢單號：' + rNo + '\n' +
@@ -678,7 +678,7 @@
     ctx.fillStyle = '#718096';
     ctx.font = '13px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('報告單號：' + (elements.reportNo.value || 'IR-20261025-01'), 800, 48);
+    ctx.fillText('報告單號：' + (elements.reportNo.value || '＿＿＿＿＿＿'), 800, 48);
     ctx.fillText('巡檢日期：' + (elements.inspectDate.value || getTodayString()), 800, 78);
     ctx.textAlign = 'left';
 
@@ -695,8 +695,8 @@
 
     ctx.font = '14px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#4a5568';
-    ctx.fillText('📅 巡檢週期：' + (elements.inspectCycle.value || '第一季例行巡檢 Q1') + ' ｜ 陪同模式：' + (elements.accompanyPerson.value || '承租人親自陪同'), 55, 180);
-    ctx.fillText('👤 承租人：' + (elements.tenantName.value || '承租人') + ' (' + (elements.tenantPhone.value || '無電話') + ') ｜ 巡檢專員：' + (elements.inspectorName.value || '陳俊銘 經理'), 55, 210);
+    ctx.fillText('📅 巡檢週期：' + (elements.inspectCycle.value || '＿＿＿＿＿＿') + ' ｜ 陪同模式：' + (elements.accompanyPerson.value || '＿＿＿＿＿＿'), 55, 180);
+    ctx.fillText('👤 承租人：' + (elements.tenantName.value || '承租人') + ' (' + (elements.tenantPhone.value || '無電話') + ') ｜ 巡檢專員：' + (elements.inspectorName.value || '＿＿＿＿＿＿'), 55, 210);
 
     // 六大安全指標清冊
     ctx.fillStyle = '#1a365d';
@@ -734,7 +734,7 @@
 
       ctx.fillStyle = '#4a5568';
       ctx.font = '12px "Noto Sans TC", sans-serif';
-      var noteStr = item.note || '現場巡查正常無異常發現。';
+      var noteStr = item.note || '＿＿＿＿＿＿';
       if (noteStr.length > 28) noteStr = noteStr.slice(0, 28) + '...';
       ctx.fillText(noteStr, 340, rowY + 26);
     });
@@ -752,9 +752,9 @@
 
     ctx.fillStyle = '#744210';
     ctx.font = '13px "Noto Sans TC", sans-serif';
-    ctx.fillText('評定等級：' + (elements.overallRating.value === 'ok' ? '🟢 優良良好（無安全顧慮）' : '🟡 需預防維護') + ' ｜ 方針：' + (elements.actionPlan.value || '下一季例行追蹤'), 55, diagY + 54);
+    ctx.fillText('評定等級：' + (elements.overallRating.value === 'ok' ? '🟢 優良良好（無安全顧慮）' : elements.overallRating.value === 'warn' ? '🟡 需預防維護' : '🔴 重大異常（需盡速派工修繕）') + ' ｜ 方針：' + (elements.actionPlan.value || '＿＿＿＿＿＿'), 55, diagY + 54);
 
-    var defText = elements.defectSummary.value || '屋況維持良好，消防電氣均符合規範。';
+    var defText = elements.defectSummary.value || '＿＿＿＿＿＿';
     if (defText.length > 45) defText = defText.slice(0, 45) + '...';
     ctx.fillText('巡檢備忘：' + defText, 55, diagY + 80);
 
@@ -803,7 +803,7 @@
         ctx.fillText('本報告依《個人資料保護法》本機運算產生・零上傳雲端保證個資隱私安全', 420, 1065);
 
         var link = document.createElement('a');
-        link.download = '港居定期巡檢報告書_' + (elements.reportNo.value || 'IR-20261025-01') + '.png';
+        link.download = '港居定期巡檢報告書_' + (elements.reportNo.value || 'IR') + '.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('已下載 840×1080px 巡檢成果圖卡！', 'success');

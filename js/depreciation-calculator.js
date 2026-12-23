@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
         calculate();
 
         if (window.GanjuTracker) {
-          window.GanjuTracker.trackEvent('deprec_preset_select', { preset_key: key, preset_name: item.name });
+          window.GanjuTracker.track('deprec_preset_select', { preset_key: key, preset_name: item.name });
         }
       }
     });
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
           alert('✅ 設備折舊核定摘要已複製！');
         }
         if (window.GanjuTracker) {
-          window.GanjuTracker.trackEvent('deprec_copy_line', { equip_name: res.equipName, amount: res.finalCompensationVal });
+          window.GanjuTracker.track('deprec_copy_line', { equip_name: res.equipName, amount: res.finalCompensationVal });
         }
       }).catch(err => {
         alert('複製失敗，請手動複製');
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.GanjuUtils.showToast('✅ 設備折舊核定圖卡已成功下載！');
       }
       if (window.GanjuTracker) {
-        window.GanjuTracker.trackEvent('deprec_download_card', { equip_name: res.equipName });
+        window.GanjuTracker.track('deprec_download_card', { equip_name: res.equipName });
       }
     });
   }
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       window.print();
       if (window.GanjuTracker) {
-        window.GanjuTracker.trackEvent('deprec_print', { equip_name: res.equipName });
+        window.GanjuTracker.track('deprec_print', { equip_name: res.equipName });
       }
     });
   }

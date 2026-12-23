@@ -399,11 +399,11 @@
   function renderA4Preview() {
     const tmpl = VIOLATION_TEMPLATES[state.category] || VIOLATION_TEMPLATES['hallway-clutter'];
 
-    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || 'VN-20261025-01';
+    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || '＿＿＿＿＿＿';
     const stripDoc = document.getElementById('stripDocNo');
-    if (stripDoc) stripDoc.textContent = state.docNo || 'VN-20261025-01';
-    if (dom.previewDate) dom.previewDate.textContent = state.date || '2026-10-25';
-    if (dom.previewDeadline) dom.previewDeadline.textContent = state.deadline || '2026-10-28 18:00 前';
+    if (stripDoc) stripDoc.textContent = state.docNo || '＿＿＿＿＿＿';
+    if (dom.previewDate) dom.previewDate.textContent = state.date || '＿＿＿＿＿＿';
+    if (dom.previewDeadline) dom.previewDeadline.textContent = state.deadline || '＿＿＿＿＿＿';
     if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '＿＿＿＿＿＿';
 
     // 承租人
@@ -422,11 +422,11 @@
       dom.previewLandlord.textContent = `${lName}${agent}${lic}`;
     }
 
-    if (dom.previewSource) dom.previewSource.textContent = state.source || '社區大樓管委會正式反映';
+    if (dom.previewSource) dom.previewSource.textContent = state.source || '＿＿＿＿＿＿';
     if (dom.previewStatute) dom.previewStatute.textContent = tmpl.statute;
-    if (dom.previewFacts) dom.previewFacts.textContent = state.facts || tmpl.facts;
-    if (dom.previewAction) dom.previewAction.textContent = state.action || tmpl.action;
-    if (dom.previewConsequence) dom.previewConsequence.textContent = state.consequence || tmpl.consequence;
+    if (dom.previewFacts) dom.previewFacts.textContent = state.facts || '＿＿＿＿＿＿';
+    if (dom.previewAction) dom.previewAction.textContent = state.action || '＿＿＿＿＿＿';
+    if (dom.previewConsequence) dom.previewConsequence.textContent = state.consequence || '＿＿＿＿＿＿';
 
     // 渲染存證照片縮圖
     if (dom.previewPhotosGrid) {
@@ -543,8 +543,8 @@
     ctx.fillStyle = '#fecaca';
     ctx.font = '14px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`發文字號: ${state.docNo || 'VN-20261025-01'}`, canvas.width - 36, 50);
-    ctx.fillText(`發文日期: ${state.date || '2026-10-25'}`, canvas.width - 36, 78);
+    ctx.fillText(`發文字號: ${state.docNo || '＿＿＿＿＿＿'}`, canvas.width - 36, 50);
+    ctx.fillText(`發文日期: ${state.date || '＿＿＿＿＿＿'}`, canvas.width - 36, 78);
     ctx.textAlign = 'left';
 
     // 紅色緊急期限醒目框
@@ -558,7 +558,7 @@
     ctx.fillText('【限期改善截止期限】：', 54, 156);
     ctx.font = 'bold 18px sans-serif';
     ctx.fillStyle = '#b91c1c';
-    ctx.fillText(`${state.deadline || '請於接獲通知後 3 日內完成改善'}`, 230, 156);
+    ctx.fillText(`${state.deadline || '＿＿＿＿＿＿'}`, 230, 156);
 
     ctx.font = '13px sans-serif';
     ctx.fillStyle = '#7f1d1d';
@@ -576,7 +576,7 @@
     ctx.font = '13px sans-serif';
     ctx.fillStyle = '#334155';
     ctx.fillText(`受託代管公司：${state.landlordName}`, 54, 264);
-    ctx.fillText(`違規通報來源：${state.source || '管委會反映'} ｜ 經辦專員: ${state.agentName || '管理員'}`, 54, 288);
+    ctx.fillText(`違規通報來源：${state.source || '＿＿＿＿＿＿'} ｜ 經辦專員: ${state.agentName || '管理員'}`, 54, 288);
 
     // 違規事實區
     let curY = 320;
@@ -592,7 +592,7 @@
 
     ctx.fillStyle = '#1f2937';
     ctx.font = '13px sans-serif';
-    const factText = state.facts || '未輸入具體違規事實';
+    const factText = state.facts || '＿＿＿＿＿＿';
     const factLines = wrapText(ctx, factText, canvas.width - 110);
     let fY = curY + 24;
     factLines.slice(0, 3).forEach(line => {
@@ -614,7 +614,7 @@
 
     ctx.fillStyle = '#0f172a';
     ctx.font = '13px sans-serif';
-    const actionText = state.action || '請即刻恢復原狀';
+    const actionText = state.action || '＿＿＿＿＿＿';
     const actionLines = wrapText(ctx, actionText, canvas.width - 110);
     let aY = curY + 24;
     actionLines.slice(0, 2).forEach(line => {
@@ -636,7 +636,7 @@
 
     ctx.fillStyle = '#991b1b';
     ctx.font = '12px sans-serif';
-    const consText = state.consequence || '屆期仍未改善者將依法終止租約並通報工務局開罰。';
+    const consText = state.consequence || '＿＿＿＿＿＿';
     const consLines = wrapText(ctx, consText, canvas.width - 110);
     let cY = curY + 22;
     consLines.slice(0, 2).forEach(line => {
@@ -745,24 +745,24 @@
 
     const text = `⚠️【港居不動產】租賃住宅住戶違規行為勸導限期改善通知
 ──────────────────────
-📋 發文字號：${state.docNo}
-📅 發文日期：${state.date}
+📋 發文字號：${state.docNo || '＿＿＿＿＿＿'}
+📅 發文日期：${state.date || '＿＿＿＿＿＿'}
 🏠 標的門牌：${state.propertyAddress || '未填寫'}
 👤 受通知人：${state.tenantName || '承租人'} (${state.tenantPhone || '未填寫電話'})
 🏢 受託代管：港居不動產開發（電話 07-791-2288）
 📌 違規類別：${tmpl.title}
 
 🚨【具體違規情節】：
-${state.facts || tmpl.facts}
+${state.facts || '＿＿＿＿＿＿'}
 
 ⏰【限期改善截止期限】：
-➔ ${state.deadline || '請於接獲通知 3 日內完成改善恢復原狀'}
+➔ ${state.deadline || '＿＿＿＿＿＿'}
 
 🛠️【具體改善要求】：
-${state.action || tmpl.action}
+${state.action || '＿＿＿＿＿＿'}
 
 ⚖️【法規依據與後續法律處置】：
-${state.consequence || tmpl.consequence}
+${state.consequence || '＿＿＿＿＿＿'}
 
 （本通知已依《租賃專法》第10條完成送達存證登錄，屆期未改善將正式啟動法律程序）`;
 

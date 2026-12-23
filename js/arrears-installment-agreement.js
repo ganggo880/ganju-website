@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const remainder = netDebt - (baseAmount * count);
 
     const schedule = [];
-    const startDate = new Date(state.firstDueDate || '2026-11-15');
+    const startDate = new Date(state.firstDueDate);
 
     for (let i = 0; i < count; i++) {
       const d = new Date(startDate);
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       schedule.push({
         period: i + 1,
-        dueDate: `${yyyy}-${mm}-${dd}`,
+        dueDate: state.firstDueDate ? `${yyyy}-${mm}-${dd}` : '＿＿＿＿＿＿',
         instAmount: instAmount,
         rentAmount: rentAmount,
         totalDue: instAmount + rentAmount
@@ -345,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('summaryNetDebtChinese', toChineseCurrency(netDebt));
 
     // A4 公文欄位更新
-    setTxt('docLeaseCode', state.leaseCode || 'GJ-202611-ST01');
+    setTxt('docLeaseCode', state.leaseCode || '＿＿＿＿＿＿');
     setTxt('docPropertyAddress', state.propertyAddress);
     setTxt('docLeasePeriod', `${state.leaseStart} 起至 ${state.leaseEnd} 止`);
     setTxt('docLandlordInfo', `${state.landlordName}（電話：${state.landlordPhone}）`);

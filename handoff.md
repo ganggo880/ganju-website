@@ -16,13 +16,15 @@
 - 公司電話與地址統一為 07-791-2288、0968-863-880、中安路 825 號；移除一處營業員證號
 - 欠租催告書、分期清償協議書、存證信函、租金收據：預設的收款銀行與帳號改為空白，留空時文件、圖卡、LINE 文字都印底線；水電分攤結算單同樣改空白，留空時顯示「請洽管理員確認匯款帳戶」
 - 買賣不破租賃通知、合租公約、退租押金結算、提前終止協議書、委託管理契約：屋主／租客／室友的範例銀行資料也改為空白，留空時印底線（押金結算印「現場現金點交或另行提供匯款帳戶」）；舊草稿裡的範例帳號載入時自動清空
-- `sw.js` 升至 `ganju-pwa-v6.10`，房源資料改為優先讀網路，避免顯示已下架房源
+- 18 款文件工具的備援值（假人名、身分證字號、日期、單號、「檢查正常」等結論）改印底線；巡檢圖卡的「重大異常」不再顯示成黃燈；折舊工具追蹤呼叫錯誤已修；通行碼頁未輸入就顯示「不正確」已修；重複 `<h1>` 已清除
+- `sw.js` 升至 `ganju-pwa-v6.12`，房源資料改為優先讀網路，避免顯示已下架房源
 
 ## ➡️ 下一步
 
 1. 向業主確認資安待辦（細節不寫在這份公開檔案）
-2. 5 個頁面有兩個 `<h1>`：arrears-installment、dispute-mediation、household-registration、image-converter、pet-addendum
-3. `output/verify_project_health.py` 只檢查標籤與連結是否存在，**A+ 不代表功能正確**；應補上「填入新值／清空後，文件不得殘留範例值」的檢查
+2. 租賃契約的預設收款帳戶是否保留，待業主確認（留空時也會自動帶出）
+3. 金額欄清空時仍會印預設金額：lease-contract、business-registration、mandate-contract、noise／smoke-free／mold／altar／accessibility／disaster／emergency 等，應改印底線
+4. 改完文件工具後，用本機伺服器開 `output/check_sample_leftovers.html` 檢查範例值殘留（目前只剩第 2 點那一頁）；`verify_project_health.py` 只檢查標籤與連結，**A+ 不代表功能正確**
 
 ## ⚠️ 注意事項
 
@@ -43,4 +45,4 @@
 
 ## 🕐 最後更新
 
-- 2026-12-22，Claude Code (Opus 5.6) @ KEN-NB
+- 2026-12-23，Claude Code (Opus 5.6) @ KEN-NB

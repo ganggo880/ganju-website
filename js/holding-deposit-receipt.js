@@ -308,8 +308,8 @@
     if (elements.capitalAmountDisplay) elements.capitalAmountDisplay.textContent = capStr;
     if (elements.numberAmountDisplay) elements.numberAmountDisplay.textContent = formatMoney(depVal);
 
-    if (elements.prevReceiptNo) elements.prevReceiptNo.textContent = '收據編號：' + (elements.receiptNo.value || 'HD-20261025-01');
-    if (elements.prevReceiptDate) elements.prevReceiptDate.textContent = '收款日期：' + (elements.receiptDate.value || '2026-10-25');
+    if (elements.prevReceiptNo) elements.prevReceiptNo.textContent = '收據編號：' + (elements.receiptNo.value || '＿＿＿＿＿＿');
+    if (elements.prevReceiptDate) elements.prevReceiptDate.textContent = '收款日期：' + (elements.receiptDate.value || '＿＿＿＿＿＿');
     if (elements.prevHoldDeadline) elements.prevHoldDeadline.textContent = '保留截止：' + formatDateTime(elements.holdDeadline.value);
 
     if (elements.prevPropertyAddress) elements.prevPropertyAddress.textContent = elements.propertyAddress.value || '（未輸入地址）';

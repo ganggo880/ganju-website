@@ -260,7 +260,7 @@
   function syncFormToPreview() {
     // 單號與日期
     if (elements.prevCheckInNo) {
-      elements.prevCheckInNo.textContent = elements.checkInNo.value || 'CI-20261025-01';
+      elements.prevCheckInNo.textContent = elements.checkInNo.value || '＿＿＿＿＿＿';
     }
     if (elements.prevCheckInDate) {
       elements.prevCheckInDate.textContent = elements.checkInDate.value || getTodayString();
@@ -511,7 +511,7 @@
 
   // LINE 存證通知複製
   function copyLineText() {
-    var checkInNo = elements.checkInNo.value || 'CI-20261025-01';
+    var checkInNo = elements.checkInNo.value || '＿＿＿＿＿＿';
     var property = elements.propertyAddress.value || '未填寫物業地址';
     var tenant = elements.tenantName.value || '主承租人';
     var phone = elements.tenantPhone.value || '電話';
@@ -601,7 +601,7 @@
 
     ctx.fillStyle = '#2d3748';
     ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
-    ctx.fillText('登記單號：' + (elements.checkInNo.value || 'CI-20261025-01'), 45, 136);
+    ctx.fillText('登記單號：' + (elements.checkInNo.value || '＿＿＿＿＿＿'), 45, 136);
 
     ctx.fillStyle = '#c5a059';
     ctx.font = 'bold 15px "Noto Sans TC", sans-serif';

@@ -579,7 +579,7 @@
         ctx.fillStyle = '#4b5563';
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`授權字號：${state.docNo || 'POA-20261025-01'}`, 60, 140);
+        ctx.fillText(`授權字號：${state.docNo || '＿＿＿＿＿＿'}`, 60, 140);
         ctx.textAlign = 'right';
         ctx.fillText(`授權有效期間：${state.startDate} 至 ${state.endDate}`, 780, 140);
 
@@ -748,7 +748,7 @@
 
         const text = `【港居不動產 租賃住宅授權委託代理備忘】
 ━━━━━━━━━━━━━━━━━━━━
-📄 授權單號：${state.docNo || 'POA-20261025-01'}
+📄 授權單號：${state.docNo || '＿＿＿＿＿＿'}
 📌 授權性質：${isLandlord ? '房東委託代理出租' : '租客委託代理承租'}
 📍 租賃標的：${state.propertyAddress || '指定房屋門牌'}
 📅 有效期間：${state.startDate} 至 ${state.endDate}

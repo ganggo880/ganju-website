@@ -324,11 +324,11 @@
     if (elements.splitFeeCalc) elements.splitFeeCalc.textContent = splitText;
 
     // 更新右側預覽
-    if (elements.previewDocSerial) elements.previewDocSerial.textContent = elements.docSerialNo.value || "GJ-NOTARY-2026";
-    if (elements.previewOffice) elements.previewOffice.textContent = elements.notaryOfficeName.value || "臺灣高雄地方法院所屬民間公證人事務所";
+    if (elements.previewDocSerial) elements.previewDocSerial.textContent = elements.docSerialNo.value || "＿＿＿＿＿＿";
+    if (elements.previewOffice) elements.previewOffice.textContent = elements.notaryOfficeName.value || "＿＿＿＿＿＿";
     if (elements.previewAddress) elements.previewAddress.textContent = elements.propertyAddress.value || "＿＿＿＿＿＿";
     if (elements.previewPeriod) {
-      elements.previewPeriod.textContent = `自民國 ${elements.leaseStartDate.value || "2026-11-01"} 起至民國 ${elements.leaseEndDate.value || "2027-10-31"} 止（計 ${months} 個月）`;
+      elements.previewPeriod.textContent = `自民國 ${elements.leaseStartDate.value || "＿＿＿＿＿＿"} 起至民國 ${elements.leaseEndDate.value || "＿＿＿＿＿＿"} 止（計 ${months} 個月）`;
     }
     if (elements.previewRentWords) elements.previewRentWords.textContent = `新臺幣 ${fmt(monthly)} 元（${toChineseFinancialNumber(monthly)}）`;
     if (elements.previewDepositWords) elements.previewDepositWords.textContent = `新臺幣 ${fmt(deposit)} 元（${toChineseFinancialNumber(deposit)}）`;
@@ -477,7 +477,7 @@
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "14px sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`公證文號: ${elements.docSerialNo.value || "GJ-NOTARY-2026"}`, 800, 82);
+    ctx.fillText(`公證文號: ${elements.docSerialNo.value || "＿＿＿＿＿＿"}`, 800, 82);
     ctx.textAlign = "left";
 
     // 核心內容區
@@ -498,9 +498,9 @@
     ctx.fillStyle = "#334155";
     ctx.font = "14px sans-serif";
     ctx.fillText(`租賃標的：${elements.propertyAddress.value || "＿＿＿＿＿＿"}`, 55, y + 62);
-    ctx.fillText(`租賃期間：自 ${elements.leaseStartDate.value || "2026-11-01"} 起至 ${elements.leaseEndDate.value || "2027-10-31"} 止（計 ${elements.leaseMonths.value || "12"} 個月）`, 55, y + 92);
+    ctx.fillText(`租賃期間：自 ${elements.leaseStartDate.value || "＿＿＿＿＿＿"} 起至 ${elements.leaseEndDate.value || "＿＿＿＿＿＿"} 止（計 ${elements.leaseMonths.value || "12"} 個月）`, 55, y + 92);
     ctx.fillText(`約定月租：新臺幣 ${fmt(elements.monthlyRent.value || 0)} 元 ｜ 押租金：新臺幣 ${fmt(elements.depositAmount.value || 0)} 元`, 55, y + 122);
-    ctx.fillText(`公證處所：${elements.notaryOfficeName.value || "臺灣高雄地方法院所屬民間公證人事務所"}`, 55, y + 152);
+    ctx.fillText(`公證處所：${elements.notaryOfficeName.value || "＿＿＿＿＿＿"}`, 55, y + 152);
     ctx.fillText(`公證規費：${elements.totalFeeCalc ? elements.totalFeeCalc.textContent : "計算中"}（${elements.splitFeeCalc ? elements.splitFeeCalc.textContent : ""}）`, 55, y + 182);
 
     y += 245;
@@ -635,7 +635,7 @@
 
     const lines = [
       "【港居不動產｜住宅租賃租約公證暨強制執行約定備忘】",
-      `📋 公證聲請案號：${elements.docSerialNo.value || "GJ-NOTARY-2026"}`,
+      `📋 公證聲請案號：${elements.docSerialNo.value || "＿＿＿＿＿＿"}`,
       `🏢 公證機構：${elements.notaryOfficeName.value || "民間公證人事務所"}`,
       `📍 租賃地址：${elements.propertyAddress.value || "未填寫"}`,
       `📅 租賃期間：自 ${elements.leaseStartDate.value || ""} 至 ${elements.leaseEndDate.value || ""}（共 ${months} 個月）`,

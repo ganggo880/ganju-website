@@ -328,8 +328,8 @@
     saveToLocalStorage();
 
     // 觸發 MarTech 追蹤
-    if (window.GanjuTracker && typeof window.GanjuTracker.trackEvent === 'function') {
-      window.GanjuTracker.trackEvent('viewing_checklist_calculate', {
+    if (window.GanjuTracker && typeof window.GanjuTracker.track === 'function') {
+      window.GanjuTracker.track('viewing_checklist_calculate', {
         property_name: dom.propertyName ? dom.propertyName.value : '',
         score: finalScore,
         grade: gradeText,

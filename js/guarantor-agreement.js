@@ -241,45 +241,45 @@
   // 即時連動更新預覽合約內容
   function renderPreview() {
     // 房屋與租期
-    var addr = elements.propertyAddress.value.trim() || '高雄市前鎮區中華五路（請填寫租賃住宅完整地址）';
+    var addr = elements.propertyAddress.value.trim() || '＿＿＿＿＿＿';
     elements.prevPropertyAddress.textContent = addr;
 
-    var sDate = elements.leaseStartDate.value || '2026-11-01';
-    var eDate = elements.leaseEndDate.value || '2027-10-31';
-    var mRent = Number(elements.monthlyRent.value) || 25000;
-    elements.prevLeasePeriod.textContent = sDate + ' 起至 ' + eDate + ' 止（約定月租金 NT$ ' + formatMoney(mRent) + ' 元）';
+    var sDate = elements.leaseStartDate.value || '＿＿＿＿＿＿';
+    var eDate = elements.leaseEndDate.value || '＿＿＿＿＿＿';
+    var mRent = Number(elements.monthlyRent.value);
+    elements.prevLeasePeriod.textContent = sDate + ' 起至 ' + eDate + ' 止（約定月租金 NT$ ' + (mRent ? formatMoney(mRent) : '＿＿＿＿＿＿') + ' 元）';
 
     // 出租人
     var lName = elements.landlordName.value.trim() || '港居不動產開發有限公司（受託管理代管方）';
     elements.prevLandlordName.textContent = lName;
 
     // 承租人
-    var tNameVal = elements.tenantName.value.trim() || '王承租';
+    var tNameVal = elements.tenantName.value.trim() || '＿＿＿＿＿＿';
     elements.prevTenantName.textContent = tNameVal;
     var tCell = document.getElementById('prevTenantNameCell');
     if (tCell) tCell.textContent = tNameVal;
-    elements.prevTenantId.textContent = elements.tenantId.value.trim() || 'E123456789';
-    elements.prevTenantPhone.textContent = elements.tenantPhone.value.trim() || '0912-345-678';
+    elements.prevTenantId.textContent = elements.tenantId.value.trim() || '＿＿＿＿＿＿';
+    elements.prevTenantPhone.textContent = elements.tenantPhone.value.trim() || '＿＿＿＿＿＿';
     elements.prevTenantAddress.textContent = elements.tenantAddress.value.trim() || '戶籍地址如雙方租賃契約所載';
 
     // 連帶保證人
-    var gNameVal = elements.guarantorName.value.trim() || '林保證';
+    var gNameVal = elements.guarantorName.value.trim() || '＿＿＿＿＿＿';
     elements.prevGuarantorName.textContent = gNameVal;
     var gCell = document.getElementById('prevGuarantorNameCell');
     if (gCell) gCell.textContent = gNameVal;
-    elements.prevGuarantorId.textContent = elements.guarantorId.value.trim() || 'S223344556';
-    elements.prevGuarantorPhone.textContent = elements.guarantorPhone.value.trim() || '0988-765-432';
-    elements.prevGuarantorRelation.textContent = elements.guarantorRelation.value.trim() || '父子 / 親屬';
-    elements.prevGuarantorEmployer.textContent = elements.guarantorEmployer.value.trim() || '台灣高科技股份有限公司・工程師';
-    elements.prevGuarantorAddress.textContent = elements.guarantorAddress.value.trim() || '高雄市苓雅區四維三路（請填寫保證人戶籍地）';
+    elements.prevGuarantorId.textContent = elements.guarantorId.value.trim() || '＿＿＿＿＿＿';
+    elements.prevGuarantorPhone.textContent = elements.guarantorPhone.value.trim() || '＿＿＿＿＿＿';
+    elements.prevGuarantorRelation.textContent = elements.guarantorRelation.value.trim() || '＿＿＿＿＿＿';
+    elements.prevGuarantorEmployer.textContent = elements.guarantorEmployer.value.trim() || '＿＿＿＿＿＿';
+    elements.prevGuarantorAddress.textContent = elements.guarantorAddress.value.trim() || '＿＿＿＿＿＿';
 
     // 擔保責任上限
     var limitType = elements.guaranteeLimitType.value;
     if (limitType === 'capped') {
-      var limitAmt = Number(elements.guaranteeLimitAmount.value) || 150000;
-      var capitalText = toChineseCapital(limitAmt);
+      var limitAmt = Number(elements.guaranteeLimitAmount.value);
+      var capitalText = limitAmt ? toChineseCapital(limitAmt) : '＿＿＿＿＿＿';
       elements.prevGuaranteeLimitText.innerHTML =
-        '本連帶保證責任以 <strong class="paper-highlight">新臺幣 ' + capitalText + '（NT$ ' + formatMoney(limitAmt) + ' 元）</strong> 為最高清償上限。';
+        '本連帶保證責任以 <strong class="paper-highlight">新臺幣 ' + capitalText + '（NT$ ' + (limitAmt ? formatMoney(limitAmt) : '＿＿＿＿＿＿') + ' 元）</strong> 為最高清償上限。';
     } else {
       elements.prevGuaranteeLimitText.innerHTML =
         '本連帶保證人同意負 <strong class="paper-highlight">完全連帶清償責任，不設責任最高限額</strong>，直至承租人完全履行租賃契約之一切債務為止。';
@@ -437,7 +437,7 @@
     var tName = elements.tenantName.value.trim() || '承租人';
     var addr = elements.propertyAddress.value.trim() || '租賃標的物';
     var limitText = elements.guaranteeLimitType.value === 'capped'
-      ? '最高清償上限 NT$ ' + formatMoney(elements.guaranteeLimitAmount.value) + ' 元'
+      ? '最高清償上限 NT$ ' + (Number(elements.guaranteeLimitAmount.value) ? formatMoney(elements.guaranteeLimitAmount.value) : '＿＿＿＿＿＿') + ' 元'
       : '無最高限額完全連帶清償責任';
 
     var lineMsg =
@@ -445,7 +445,7 @@
       '──────────────────\n' +
       '📍 租賃地址：' + addr + '\n' +
       '👤 承租人：' + tName + '\n' +
-      '🛡️ 連帶保證人：' + gName + '（關係：' + (elements.guarantorRelation.value.trim() || '親屬') + '）\n' +
+      '🛡️ 連帶保證人：' + gName + '（關係：' + (elements.guarantorRelation.value.trim() || '＿＿＿＿＿＿') + '）\n' +
       '💰 擔保責任：' + limitText + '\n' +
       '⚖️ 法律聲明：已明確同意拋棄《民法》第745條先訴抗辯權，願就租金、水電、修繕損害與違約金負完全連帶清償之責。\n' +
       '──────────────────\n' +
@@ -535,9 +535,9 @@
     ctx.fillStyle = '#1E293B';
     ctx.font = 'bold 16px "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText('租賃標的：' + (elements.propertyAddress.value.trim() || '如租賃契約所載'), 90, 275);
-    ctx.fillText('租賃期間：' + (elements.leaseStartDate.value || '2026-11-01') + ' 至 ' + (elements.leaseEndDate.value || '2027-10-31'), 90, 310);
-    ctx.fillText('承 租 人：' + (elements.tenantName.value.trim() || '王承租') + '（身分證：' + (elements.tenantId.value.trim() || 'E123456789') + '）', 90, 345);
-    ctx.fillText('連帶保證人：' + (elements.guarantorName.value.trim() || '林保證') + '（關係：' + (elements.guarantorRelation.value.trim() || '親屬') + '・電話：' + (elements.guarantorPhone.value.trim() || '0988-765-432') + '）', 90, 380);
+    ctx.fillText('租賃期間：' + (elements.leaseStartDate.value || '＿＿＿＿＿＿') + ' 至 ' + (elements.leaseEndDate.value || '＿＿＿＿＿＿'), 90, 310);
+    ctx.fillText('承 租 人：' + (elements.tenantName.value.trim() || '＿＿＿＿＿＿') + '（身分證：' + (elements.tenantId.value.trim() || '＿＿＿＿＿＿') + '）', 90, 345);
+    ctx.fillText('連帶保證人：' + (elements.guarantorName.value.trim() || '＿＿＿＿＿＿') + '（關係：' + (elements.guarantorRelation.value.trim() || '＿＿＿＿＿＿') + '・電話：' + (elements.guarantorPhone.value.trim() || '＿＿＿＿＿＿') + '）', 90, 380);
     ctx.fillText('任職單位：' + (elements.guarantorEmployer.value.trim() || '未揭露'), 90, 415);
 
     // 核心法律保障聲明框
@@ -594,7 +594,7 @@
     // 底部防偽認證章
     ctx.fillStyle = '#64748B';
     ctx.font = '14px "PingFang TC", "Microsoft JhengHei", sans-serif';
-    var signDateStr = elements.prevSignDate.textContent || '中華民國 115 年 10 月 25 日';
+    var signDateStr = elements.prevSignDate.textContent || '＿＿＿＿＿＿';
     ctx.fillText('簽署日期：' + signDateStr + ' ｜ 港居受託管理專章認證存卷', 90, 800);
 
     ctx.fillStyle = '#94A3B8';

@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     setTxt('docDisputeTypeName', disputeMap[state.disputeType] || '租賃爭議');
 
-    setTxt('docLeaseCode', state.leaseCode || 'GJ-202611-DM01');
+    setTxt('docLeaseCode', state.leaseCode || '＿＿＿＿＿＿');
     setTxt('docPropertyAddress', state.propertyAddress);
     setTxt('docLeasePeriod', `${state.leaseStart} 起至 ${state.leaseEnd} 止`);
     setTxt('docRentDepositInfo', `每月租金 NT$ ${Number(state.monthlyRent).toLocaleString()} 元 ｜ 押租保證金 NT$ ${Number(state.depositAmount).toLocaleString()} 元`);

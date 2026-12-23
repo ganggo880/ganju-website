@@ -476,26 +476,26 @@
   function renderA4Preview() {
     const tmpl = ESCALATION_TEMPLATES[state.level] || ESCALATION_TEMPLATES['2'];
 
-    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || 'AN-20261025-01';
+    if (dom.previewDocNo) dom.previewDocNo.textContent = state.docNo || '＿＿＿＿＿＿';
     const stripDoc = document.getElementById('stripDocNo');
-    if (stripDoc) stripDoc.textContent = state.docNo || 'AN-20261025-01';
+    if (stripDoc) stripDoc.textContent = state.docNo || '＿＿＿＿＿＿';
 
-    if (dom.previewDate) dom.previewDate.textContent = state.date || '2026-10-25';
-    if (dom.previewDeadline) dom.previewDeadline.textContent = state.deadline || '2026-10-30 18:00 前';
+    if (dom.previewDate) dom.previewDate.textContent = state.date || '＿＿＿＿＿＿';
+    if (dom.previewDeadline) dom.previewDeadline.textContent = state.deadline || '＿＿＿＿＿＿';
     if (dom.previewTitle) dom.previewTitle.textContent = tmpl.title;
 
-    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '高雄市前鎮區中華五路 1234 號 8 樓之 2（港居敦峰）';
+    if (dom.previewAddress) dom.previewAddress.textContent = state.propertyAddress || '＿＿＿＿＿＿';
 
     // 承租人
     if (dom.previewTenant) {
-      const name = state.tenantName || '林家銘';
+      const name = state.tenantName || '＿＿＿＿＿＿';
       const phone = state.tenantPhone ? ` 聯絡電話: ${state.tenantPhone}` : '';
       dom.previewTenant.textContent = `${name}${phone}`;
     }
 
     // 保證人
     if (dom.previewGuarantor) {
-      dom.previewGuarantor.textContent = state.guarantorName || '林慶祥（父親・連帶保證人，已副知）';
+      dom.previewGuarantor.textContent = state.guarantorName || '＿＿＿＿＿＿';
     }
 
     // 代管單位
@@ -507,9 +507,9 @@
     }
 
     if (dom.previewStatute) dom.previewStatute.textContent = tmpl.statute;
-    if (dom.previewFacts) dom.previewFacts.textContent = state.facts || tmpl.facts;
-    if (dom.previewAction) dom.previewAction.textContent = state.action || tmpl.action;
-    if (dom.previewConsequence) dom.previewConsequence.textContent = state.consequence || tmpl.consequence;
+    if (dom.previewFacts) dom.previewFacts.textContent = state.facts || '＿＿＿＿＿＿';
+    if (dom.previewAction) dom.previewAction.textContent = state.action || '＿＿＿＿＿＿';
+    if (dom.previewConsequence) dom.previewConsequence.textContent = state.consequence || '＿＿＿＿＿＿';
 
     // 渲染 A4 欠繳明細表格
     if (dom.previewArrearsTbody) {
@@ -647,12 +647,12 @@
     // 單號與日期
     ctx.fillStyle = '#64748b';
     ctx.font = '16px sans-serif';
-    ctx.fillText(`發文字號：${state.docNo || 'AN-20261025-01'}`, 40, 155);
-    ctx.fillText(`發文日期：${state.date || '2026-10-25'}`, 320, 155);
+    ctx.fillText(`發文字號：${state.docNo || '＿＿＿＿＿＿'}`, 40, 155);
+    ctx.fillText(`發文日期：${state.date || '＿＿＿＿＿＿'}`, 320, 155);
     
     ctx.fillStyle = '#dc2626';
     ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`限期清償截止：${state.deadline || '2026-10-30 18:00 前'}`, 540, 155);
+    ctx.fillText(`限期清償截止：${state.deadline || '＿＿＿＿＿＿'}`, 540, 155);
 
     // 資訊白底圓角盒
     ctx.fillStyle = '#ffffff';
@@ -665,9 +665,9 @@
 
     ctx.fillStyle = '#1e293b';
     ctx.font = '15px sans-serif';
-    ctx.fillText(`承租物地址：${state.propertyAddress || '高雄市前鎮區中華五路 1234 號 8 樓之 2'}`, 60, 208);
-    ctx.fillText(`受催告人（承租人）：${state.tenantName || '林家銘'} (${state.tenantPhone || '未填'})`, 60, 238);
-    ctx.fillText(`連帶保證人（副知）：${state.guarantorName || '已同步副知連帶保證人'}`, 60, 268);
+    ctx.fillText(`承租物地址：${state.propertyAddress || '＿＿＿＿＿＿'}`, 60, 208);
+    ctx.fillText(`受催告人（承租人）：${state.tenantName || '＿＿＿＿＿＿'} (${state.tenantPhone || '未填'})`, 60, 238);
+    ctx.fillText(`連帶保證人（副知）：${state.guarantorName || '＿＿＿＿＿＿'}`, 60, 268);
     ctx.fillText(`受託代管公司：${state.landlordName || '港居不動產開發有限公司'}`, 60, 295);
 
     // 欠繳明細總表
@@ -728,8 +728,8 @@
     ctx.fillStyle = '#334155';
     ctx.font = '14px sans-serif';
     ctx.fillText(`1. 法規依據：${tmpl.statute}`, 60, 760);
-    ctx.fillText(`2. 改善要求：${state.action || tmpl.action}`, 60, 795, 720);
-    ctx.fillText(`3. 逾期後果：${state.consequence || tmpl.consequence}`, 60, 835, 720);
+    ctx.fillText(`2. 改善要求：${state.action || '＿＿＿＿＿＿'}`, 60, 795, 720);
+    ctx.fillText(`3. 逾期後果：${state.consequence || '＿＿＿＿＿＿'}`, 60, 835, 720);
 
     // 浮水印標記
     ctx.fillStyle = 'rgba(100, 116, 139, 0.2)';
@@ -765,7 +765,7 @@
     const tmpl = ESCALATION_TEMPLATES[state.level] || ESCALATION_TEMPLATES['2'];
 
     const text = `【港居不動產・${tmpl.title}】
-發文字號：${state.docNo || 'AN-20261025-01'}
+發文字號：${state.docNo || '＿＿＿＿＿＿'}
 受通知人：${state.tenantName || '台端'} 您好
 承租門牌：${state.propertyAddress || '承租標的'}
 
@@ -774,16 +774,16 @@ ${itemsText}
 💰 應繳清償總額：NT$ ${grandTotal.toLocaleString()} 元整
 （大寫：${numberToChineseAmount(grandTotal)}）
 
-⚠️ 限期清償截止：${state.deadline || '請儘速完成匯款'}
+⚠️ 限期清償截止：${state.deadline || '＿＿＿＿＿＿'}
 指定受款金融帳號：
   ▪️ 銀行機構：${state.bankName || '＿＿＿＿＿＿'}
   ▪️ 帳戶戶名：${state.bankAccountName}
   ▪️ 匯款帳號：${state.bankAccountNo || '＿＿＿＿＿＿'}
 
 📌 改善作為與法規提醒：
-${state.action || tmpl.action}
+${state.action || '＿＿＿＿＿＿'}
 
-※ 逾期責任：${state.consequence || tmpl.consequence}
+※ 逾期責任：${state.consequence || '＿＿＿＿＿＿'}
 完成匯款後請務必回傳單據或帳號後五碼，以便港居專員為您即時銷帳。感謝您的配合！
 
 港居不動產開發有限公司 敬啟

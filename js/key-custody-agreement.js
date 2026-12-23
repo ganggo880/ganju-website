@@ -323,7 +323,7 @@
   function syncFormToPreview() {
     // 單號
     if (elements.prevCustodyNo) {
-      elements.prevCustodyNo.textContent = elements.custodyNo.value || 'KC-20261025-01';
+      elements.prevCustodyNo.textContent = elements.custodyNo.value || '＿＿＿＿＿＿';
     }
 
     // 類別標籤
@@ -360,7 +360,7 @@
     // 擔保
     var sType = elements.securityType.value;
     var sAmount = parseFloat(elements.securityAmount.value) || 0;
-    var sIdDoc = elements.securityIdDoc.value || '營業員識別證正本';
+    var sIdDoc = elements.securityIdDoc.value || '＿＿＿＿＿＿';
     var securityDesc = '';
 
     if (sType === 'deposit') {
@@ -608,7 +608,7 @@
 
   // 產生 LINE 通知文字
   function copyLineText() {
-    var custodyNo = elements.custodyNo.value || 'KC-20261025-01';
+    var custodyNo = elements.custodyNo.value || '＿＿＿＿＿＿';
     var purposeText = elements.borrowPurpose.options[elements.borrowPurpose.selectedIndex].text;
     var property = elements.propertyAddress.value || '未填寫地址';
     var borrower = elements.borrowerName.value || '借用人';
@@ -697,7 +697,7 @@
 
     ctx.fillStyle = '#2d3748';
     ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
-    ctx.fillText('切結單號：' + (elements.custodyNo.value || 'KC-20261025-01'), 45, 136);
+    ctx.fillText('切結單號：' + (elements.custodyNo.value || '＿＿＿＿＿＿'), 45, 136);
 
     var purposeText = elements.borrowPurpose.options[elements.borrowPurpose.selectedIndex].text;
     ctx.fillStyle = '#c5a059';
@@ -737,7 +737,7 @@
     var sAmount = parseFloat(elements.securityAmount.value) || 0;
     var sDesc = (sType === 'deposit' || sType === 'deposit_and_id') ?
       '保管押金 NT$ ' + formatMoney(sAmount) + ' 元整 (' + toChineseCapital(sAmount) + ')' :
-      '暫留存證件：' + (elements.securityIdDoc.value || '營業員識別證正本');
+      '暫留存證件：' + (elements.securityIdDoc.value || '＿＿＿＿＿＿');
     ctx.fillText(sDesc, 120, 306);
 
     // 借出品項清單
