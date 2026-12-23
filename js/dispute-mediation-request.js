@@ -61,7 +61,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // --- 繁體中文金額大寫轉換 ---
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '新臺幣 零元整';
     num = Math.round(Number(num));
     if (num === 0) return '新臺幣 零元整';
@@ -347,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('docLeaseCode', state.leaseCode || '＿＿＿＿＿＿');
     setTxt('docPropertyAddress', state.propertyAddress);
     setTxt('docLeasePeriod', `${state.leaseStart} 起至 ${state.leaseEnd} 止`);
-    setTxt('docRentDepositInfo', `每月租金 NT$ ${Number(state.monthlyRent).toLocaleString()} 元 ｜ 押租保證金 NT$ ${Number(state.depositAmount).toLocaleString()} 元`);
+    setTxt('docRentDepositInfo', `每月租金 NT$ ${showAmount(state.monthlyRent)} 元 ｜ 押租保證金 NT$ ${showAmount(state.depositAmount)} 元`);
 
     // 當事人
     const roleLabels = { tenant: '承租人', landlord: '出租人', manager: '受託代管業' };
@@ -356,8 +360,8 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('docAgentInfo', state.agentName ? `${state.agentName}（證號：${state.agentLicense}｜電話：${state.agentPhone}）` : '無受任代理人');
 
     // 請求事項與金額
-    const claimAmt = Number(state.claimAmount) || 0;
-    setTxt('docClaimAmount', `${toChineseCurrency(claimAmt)} (NT$ ${claimAmt.toLocaleString()} 元)`);
+    const claimAmt = state.claimAmount;
+    setTxt('docClaimAmount', `${toChineseCurrency(claimAmt)} (NT$ ${showAmount(claimAmt)} 元)`);
     setTxt('docClaimStatement', state.claimStatement);
     setTxt('docFactSummary', state.factSummary);
 
@@ -457,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(`委任代理人：${state.agentName || '無'}（證號：${state.agentLicense || '—'}）`, 56, 282);
     ctx.fillStyle = '#b45309';
     ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
-    ctx.fillText(`聲請調處請求標的金額：${toChineseCurrency(state.claimAmount)} (NT$ ${Number(state.claimAmount).toLocaleString()})`, 56, 312);
+    ctx.fillText(`聲請調處請求標的金額：${toChineseCurrency(state.claimAmount)} (NT$ ${showAmount(state.claimAmount)})`, 56, 312);
 
     // 區塊二：請求調解事項與爭執事實
     drawBox(36, 350, 768, 240, '⚖️ 調解請求事項與爭執事實要旨');
@@ -550,7 +554,7 @@ document.addEventListener('DOMContentLoaded', function () {
       `👥 相對人：${state.respondentName}（電話：${state.respondentPhone}）`,
       `💼 受託代管機構：港居不動產（電話：0968-863-880）`,
       '------------------------',
-      `💰 請求標的金額：${toChineseCurrency(state.claimAmount)} (NT$ ${Number(state.claimAmount).toLocaleString()})`,
+      `💰 請求標的金額：${toChineseCurrency(state.claimAmount)} (NT$ ${showAmount(state.claimAmount)})`,
       '📋 請求事項要旨：',
       state.claimStatement,
       '------------------------',
@@ -633,11 +637,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
       el.addEventListener('change', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
     };

@@ -8,7 +8,11 @@
   'use strict';
 
   // 數字轉繁體中文金融大寫
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCapital(n) {
+    if (!Number.isFinite(toAmount(n))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(n) || n === null || n === '') return '零元整';
     n = Math.floor(Math.abs(Number(n)));
     if (n === 0) return '零元整';
@@ -48,6 +52,7 @@
   }
 
   function formatMoney(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     var val = parseFloat(n) || 0;
     return val.toLocaleString('en-US');
   }
@@ -359,7 +364,7 @@
 
     // 擔保
     var sType = elements.securityType.value;
-    var sAmount = parseFloat(elements.securityAmount.value) || 0;
+    var sAmount = toAmount(elements.securityAmount.value);
     var sIdDoc = elements.securityIdDoc.value || '＿＿＿＿＿＿';
     var securityDesc = '';
 
@@ -734,7 +739,7 @@
     ctx.font = '14px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#c53030';
     var sType = elements.securityType.value;
-    var sAmount = parseFloat(elements.securityAmount.value) || 0;
+    var sAmount = toAmount(elements.securityAmount.value);
     var sDesc = (sType === 'deposit' || sType === 'deposit_and_id') ?
       '保管押金 NT$ ' + formatMoney(sAmount) + ' 元整 (' + toChineseCapital(sAmount) + ')' :
       '暫留存證件：' + (elements.securityIdDoc.value || '＿＿＿＿＿＿');

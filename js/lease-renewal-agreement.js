@@ -45,7 +45,11 @@
   };
 
   // 2. 繁體中文金融大寫金額轉換函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseFinance(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣＿＿＿＿＿＿';
     if (isNaN(num) || num === 0) return '零元整';
     const absNum = Math.abs(Math.round(num));
     const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
@@ -88,8 +92,8 @@
 
   // 3. 租金與押金調幅試算核心邏輯
   function calculateRenewalFinance() {
-    const origRent = parseInt(document.getElementById('input-orig-rent').value, 10) || 0;
-    const origDeposit = parseInt(document.getElementById('input-orig-deposit').value, 10) || 0;
+    const origRent = toAmount(document.getElementById('input-orig-rent').value);
+    const origDeposit = toAmount(document.getElementById('input-orig-deposit').value);
     const mode = state.mode;
 
     let newRent = origRent;
@@ -97,14 +101,14 @@
     if (mode === 'same') {
       newRent = origRent;
     } else if (mode === 'cpi') {
-      const rate = parseFloat(document.getElementById('input-cpi-rate').value) || 0;
+      const rate = toAmount(document.getElementById('input-cpi-rate').value);
       // 以 100 元為單位四捨五入取整數，符合實務便利
       newRent = Math.round((origRent * (1 + rate / 100)) / 100) * 100;
     } else if (mode === 'fixed') {
-      const fixedAmt = parseInt(document.getElementById('input-fixed-adj').value, 10) || 0;
+      const fixedAmt = toAmount(document.getElementById('input-fixed-adj').value);
       newRent = origRent + fixedAmt;
     } else if (mode === 'discount') {
-      const discAmt = parseInt(document.getElementById('input-discount-amt').value, 10) || 0;
+      const discAmt = toAmount(document.getElementById('input-discount-amt').value);
       newRent = Math.max(0, origRent - discAmt);
     }
 
@@ -124,15 +128,18 @@
     state.annualDiff = annualDiff;
 
     // 更新左側精算卡片數值
-    document.getElementById('val-new-rent').textContent = `NT$ ${newRent.toLocaleString()}`;
+    document.getElementById('val-new-rent').textContent = `NT$ ${showAmount(newRent)}`;
     const diffEl = document.getElementById('val-rent-diff');
     const diffVal = newRent - origRent;
     if (diffVal > 0) {
-      diffEl.textContent = `+NT$ ${diffVal.toLocaleString()}`;
+      diffEl.textContent = `+NT$ ${showAmount(diffVal)}`;
       diffEl.className = 'summary-item-val highlight-gold';
     } else if (diffVal < 0) {
-      diffEl.textContent = `-NT$ ${Math.abs(diffVal).toLocaleString()}`;
+      diffEl.textContent = `-NT$ ${showAmount(Math.abs(diffVal))}`;
       diffEl.className = 'summary-item-val highlight-green';
+    } else if (!Number.isFinite(diffVal)) {
+      diffEl.textContent = 'NT$ ＿＿＿＿＿＿';
+      diffEl.className = 'summary-item-val';
     } else {
       diffEl.textContent = '持平 (0%)';
       diffEl.className = 'summary-item-val';
@@ -140,18 +147,22 @@
 
     const depDiffEl = document.getElementById('val-deposit-diff');
     if (depositDiff > 0) {
-      depDiffEl.textContent = `須補繳 NT$ ${depositDiff.toLocaleString()}`;
+      depDiffEl.textContent = `須補繳 NT$ ${showAmount(depositDiff)}`;
     } else if (depositDiff < 0) {
-      depDiffEl.textContent = `應退還 NT$ ${Math.abs(depositDiff).toLocaleString()}`;
+      depDiffEl.textContent = `應退還 NT$ ${showAmount(Math.abs(depositDiff))}`;
+    } else if (!Number.isFinite(depositDiff)) {
+      depDiffEl.textContent = 'NT$ ＿＿＿＿＿＿';
     } else {
       depDiffEl.textContent = '免補退 (原額結轉)';
     }
 
     const annDiffEl = document.getElementById('val-annual-diff');
     if (annualDiff > 0) {
-      annDiffEl.textContent = `+NT$ ${annualDiff.toLocaleString()}`;
+      annDiffEl.textContent = `+NT$ ${showAmount(annualDiff)}`;
     } else if (annualDiff < 0) {
-      annDiffEl.textContent = `-NT$ ${Math.abs(annualDiff).toLocaleString()}`;
+      annDiffEl.textContent = `-NT$ ${showAmount(Math.abs(annualDiff))}`;
+    } else if (!Number.isFinite(annualDiff)) {
+      annDiffEl.textContent = 'NT$ ＿＿＿＿＿＿';
     } else {
       annDiffEl.textContent = 'NT$ 0';
     }
@@ -189,15 +200,15 @@
     document.getElementById('doc-p-orig-term').textContent = `${origStart} 至 ${origEnd}`;
     document.getElementById('doc-p-new-term').textContent = `${newStart} 至 ${newEnd}`;
 
-    document.getElementById('doc-p-new-rent').textContent = `每月新臺幣 ${newRent.toLocaleString()} 元整（${numberToChineseFinance(newRent)}）`;
+    document.getElementById('doc-p-new-rent').textContent = `每月新臺幣 ${showAmount(newRent)} 元整（${numberToChineseFinance(newRent)}）`;
     document.getElementById('doc-p-pay-day').textContent = `每月 ${payDay} 日前`;
 
     // 押金條款
     let depDesc = '';
-    if (depDiff > 0) {
-      depDesc = `原契約押租保證金新臺幣 ${origDeposit.toLocaleString()} 元整全數結轉延用，承租人應於簽署本協議書時補足差額新臺幣 ${depDiff.toLocaleString()} 元整（${numberToChineseFinance(depDiff)}），累計押金總額為新臺幣 ${newDeposit.toLocaleString()} 元整（${numberToChineseFinance(newDeposit)}，符合租賃專法法定 2 個月租金上限）。`;
+    if (!(depDiff <= 0)) {
+      depDesc = `原契約押租保證金新臺幣 ${showAmount(origDeposit)} 元整全數結轉延用，承租人應於簽署本協議書時補足差額新臺幣 ${showAmount(depDiff)} 元整（${numberToChineseFinance(depDiff)}），累計押金總額為新臺幣 ${showAmount(newDeposit)} 元整（${numberToChineseFinance(newDeposit)}，符合租賃專法法定 2 個月租金上限）。`;
     } else {
-      depDesc = `原契約押租保證金新臺幣 ${origDeposit.toLocaleString()} 元整（${numberToChineseFinance(origDeposit)}）全數結轉延用至續約期滿，雙方互毋庸補繳或退還押金差額。`;
+      depDesc = `原契約押租保證金新臺幣 ${showAmount(origDeposit)} 元整（${numberToChineseFinance(origDeposit)}）全數結轉延用至續約期滿，雙方互毋庸補繳或退還押金差額。`;
     }
     document.getElementById('doc-p-deposit-clause').textContent = depDesc;
 
@@ -353,12 +364,12 @@
     const addr = document.getElementById('input-property-address').value || '租賃物件';
     const newStart = document.getElementById('input-renewal-start').value;
     const newEnd = document.getElementById('input-renewal-end').value;
-    const newRent = state.newRent.toLocaleString();
+    const newRent = showAmount(state.newRent);
     const depDiff = state.depositDiff;
 
     let depText = '押金全額結轉續用';
-    if (depDiff > 0) {
-      depText = `押金補繳差額 NT$ ${depDiff.toLocaleString()} 元`;
+    if (!(depDiff <= 0)) {
+      depText = `押金補繳差額 NT$ ${showAmount(depDiff)} 元`;
     }
 
     const text = `【港居不動產・住宅租賃續約協議通知】
@@ -463,8 +474,8 @@ Line ID 諮詢：@ganju880`;
       `立合約人：出租人 ${lName} ／ 承租人 ${tName}`,
       `物件地址：${addr}`,
       `續約租期：${newStart} 至 ${newEnd}（明確定期租約）`,
-      `新月租金：NT$ ${state.newRent.toLocaleString()} 元 / 月（${numberToChineseFinance(state.newRent)}）`,
-      `原保證金：NT$ ${state.origDeposit.toLocaleString()} 元（${state.depositDiff > 0 ? `須補繳差額 NT$ ${state.depositDiff.toLocaleString()}` : '全額結轉延用'}）`,
+      `新月租金：NT$ ${showAmount(state.newRent)} 元 / 月（${numberToChineseFinance(state.newRent)}）`,
+      `原保證金：NT$ ${showAmount(state.origDeposit)} 元（${!(state.depositDiff <= 0) ? `須補繳差額 NT$ ${showAmount(state.depositDiff)}` : '全額結轉延用'}）`,
       `租金支付：每月 ${document.getElementById('input-pay-day').value || '5'} 日前匯入指定帳戶`,
       `法規條款：除租期租金特別變更外，原租約條款全數繼續有效拘束`
     ];
@@ -491,13 +502,13 @@ Line ID 諮詢：@ganju880`;
 
     ctx.fillStyle = '#c5a880';
     ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
-    ctx.fillText(`NT$ ${state.newRent.toLocaleString()}`, 120, 618);
+    ctx.fillText(`NT$ ${showAmount(state.newRent)}`, 120, 618);
 
     ctx.fillStyle = state.annualDiff >= 0 ? '#16a34a' : '#2563eb';
-    ctx.fillText(`${state.annualDiff >= 0 ? '+' : ''}${state.annualDiff.toLocaleString()}`, 340, 618);
+    ctx.fillText(`${state.annualDiff >= 0 ? '+' : ''}${showAmount(state.annualDiff)}`, 340, 618);
 
     ctx.fillStyle = '#0c1a30';
-    ctx.fillText(`NT$ ${state.newDeposit.toLocaleString()}`, 540, 618);
+    ctx.fillText(`NT$ ${showAmount(state.newDeposit)}`, 540, 618);
 
     // 簽名展示區
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
@@ -556,10 +567,8 @@ Line ID 諮詢：@ganju880`;
       mode: state.mode,
       landlordName: document.getElementById('input-landlord-name').value,
       landlordId: document.getElementById('input-landlord-id').value,
-      landlordPhone: document.getElementById('input-landlord-phone').value,
       tenantName: document.getElementById('input-tenant-name').value,
       tenantId: document.getElementById('input-tenant-id').value,
-      tenantPhone: document.getElementById('input-tenant-phone').value,
       propertyAddress: document.getElementById('input-property-address').value,
       origStartDate: document.getElementById('input-orig-start').value,
       origEndDate: document.getElementById('input-orig-end').value,
@@ -593,10 +602,8 @@ Line ID 諮詢：@ganju880`;
       const draft = JSON.parse(raw);
       if (draft.landlordName) document.getElementById('input-landlord-name').value = draft.landlordName;
       if (draft.landlordId) document.getElementById('input-landlord-id').value = draft.landlordId;
-      if (draft.landlordPhone) document.getElementById('input-landlord-phone').value = draft.landlordPhone;
       if (draft.tenantName) document.getElementById('input-tenant-name').value = draft.tenantName;
       if (draft.tenantId) document.getElementById('input-tenant-id').value = draft.tenantId;
-      if (draft.tenantPhone) document.getElementById('input-tenant-phone').value = draft.tenantPhone;
       if (draft.propertyAddress) document.getElementById('input-property-address').value = draft.propertyAddress;
 
       if (draft.origStartDate) document.getElementById('input-orig-start').value = draft.origStartDate;
@@ -604,11 +611,11 @@ Line ID 諮詢：@ganju880`;
       if (draft.renewalStartDate) document.getElementById('input-renewal-start').value = draft.renewalStartDate;
       if (draft.renewalEndDate) document.getElementById('input-renewal-end').value = draft.renewalEndDate;
 
-      if (draft.origRent) document.getElementById('input-orig-rent').value = draft.origRent;
-      if (draft.origDeposit) document.getElementById('input-orig-deposit').value = draft.origDeposit;
-      if (draft.cpiRate) document.getElementById('input-cpi-rate').value = draft.cpiRate;
-      if (draft.fixedAdjAmount) document.getElementById('input-fixed-adj').value = draft.fixedAdjAmount;
-      if (draft.discountAmount) document.getElementById('input-discount-amt').value = draft.discountAmount;
+      if (draft.origRent !== undefined) document.getElementById('input-orig-rent').value = draft.origRent;
+      if (draft.origDeposit !== undefined) document.getElementById('input-orig-deposit').value = draft.origDeposit;
+      if (draft.cpiRate !== undefined) document.getElementById('input-cpi-rate').value = draft.cpiRate;
+      if (draft.fixedAdjAmount !== undefined) document.getElementById('input-fixed-adj').value = draft.fixedAdjAmount;
+      if (draft.discountAmount !== undefined) document.getElementById('input-discount-amt').value = draft.discountAmount;
       if (draft.payDay) document.getElementById('input-pay-day').value = draft.payDay;
       if (draft.customClause) document.getElementById('input-custom-clause').value = draft.customClause;
 

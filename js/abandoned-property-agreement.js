@@ -8,7 +8,11 @@
   'use strict';
 
   // 數字轉繁體中文大寫金額
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '零元整';
     num = Math.round(Math.abs(num));
     if (num === 0) return '零元整';
@@ -323,21 +327,21 @@
 
   // 計算費用結算
   function updateFeeSummary() {
-    const disposal = parseFloat(state.disposalFee) || 0;
-    const labor = parseFloat(state.laborFee) || 0;
-    const storage = parseFloat(state.storageFee) || 0;
+    const disposal = toAmount(state.disposalFee);
+    const labor = toAmount(state.laborFee);
+    const storage = toAmount(state.storageFee);
     const totalCost = disposal + labor + storage;
-    const deposit = parseFloat(state.securityDeposit) || 0;
+    const deposit = toAmount(state.securityDeposit);
     const netBalance = deposit - totalCost;
 
     const summaryEl = document.getElementById('feeSummaryBox');
     if (summaryEl) {
       let balanceHtml = '';
-      if (netBalance >= 0) {
+      if (!(netBalance < 0)) {
         balanceHtml = `
           <div class="fee-row total-refund">
             <span>自原押金抵扣後剩餘（應退還租客）：</span>
-            <span>NT$ ${netBalance.toLocaleString()} 元 (${toChineseCurrency(netBalance)})</span>
+            <span>NT$ ${showAmount(netBalance)} 元 (${toChineseCurrency(netBalance)})</span>
           </div>
         `;
       } else {
@@ -345,7 +349,7 @@
         balanceHtml = `
           <div class="fee-row total-due">
             <span>原押金不足扣抵（承租人應補繳差額）：</span>
-            <span>NT$ ${deficit.toLocaleString()} 元 (${toChineseCurrency(deficit)})</span>
+            <span>NT$ ${showAmount(deficit)} 元 (${toChineseCurrency(deficit)})</span>
           </div>
         `;
       }
@@ -353,23 +357,23 @@
       summaryEl.innerHTML = `
         <div class="fee-row">
           <span>清運及廢棄物處理規費：</span>
-          <span>NT$ ${disposal.toLocaleString()} 元</span>
+          <span>NT$ ${showAmount(disposal)} 元</span>
         </div>
         <div class="fee-row">
           <span>搬運工資與吊掛費用：</span>
-          <span>NT$ ${labor.toLocaleString()} 元</span>
+          <span>NT$ ${showAmount(labor)} 元</span>
         </div>
         <div class="fee-row">
           <span>暫存倉儲保管費：</span>
-          <span>NT$ ${storage.toLocaleString()} 元</span>
+          <span>NT$ ${showAmount(storage)} 元</span>
         </div>
         <div class="fee-row" style="font-weight: 700; color: var(--color-navy);">
           <span>清運處置總費用：</span>
-          <span>NT$ ${totalCost.toLocaleString()} 元</span>
+          <span>NT$ ${showAmount(totalCost)} 元</span>
         </div>
         <div class="fee-row">
           <span>承租人原預繳押金總額：</span>
-          <span>NT$ ${deposit.toLocaleString()} 元</span>
+          <span>NT$ ${showAmount(deposit)} 元</span>
         </div>
         ${balanceHtml}
       `;
@@ -617,22 +621,22 @@
 
     // 費用結算說明
     if (dom.previewFeeText) {
-      const disposal = parseFloat(state.disposalFee) || 0;
-      const labor = parseFloat(state.laborFee) || 0;
-      const storage = parseFloat(state.storageFee) || 0;
+      const disposal = toAmount(state.disposalFee);
+      const labor = toAmount(state.laborFee);
+      const storage = toAmount(state.storageFee);
       const total = disposal + labor + storage;
-      const deposit = parseFloat(state.securityDeposit) || 0;
+      const deposit = toAmount(state.securityDeposit);
       const net = deposit - total;
 
       let netStr = '';
-      if (net >= 0) {
-        netStr = `經由承租人原預繳押金 NT$ ${deposit.toLocaleString()} 元全額扣抵後，剩餘保證金 NT$ ${net.toLocaleString()} 元（${toChineseCurrency(net)}）於點交確認當日無息返還承租人。`;
+      if (!(net < 0)) {
+        netStr = `經由承租人原預繳押金 NT$ ${showAmount(deposit)} 元全額扣抵後，剩餘保證金 NT$ ${showAmount(net)} 元（${toChineseCurrency(net)}）於點交確認當日無息返還承租人。`;
       } else {
         const diff = Math.abs(net);
-        netStr = `承租人原預繳押金 NT$ ${deposit.toLocaleString()} 元全數扣抵後尚不足清運規費，不足額 NT$ ${diff.toLocaleString()} 元（${toChineseCurrency(diff)}）由承租人（切結人）當場補足清償，絕無異議。`;
+        netStr = `承租人原預繳押金 NT$ ${showAmount(deposit)} 元全數扣抵後尚不足清運規費，不足額 NT$ ${showAmount(diff)} 元（${toChineseCurrency(diff)}）由承租人（切結人）當場補足清償，絕無異議。`;
       }
 
-      dom.previewFeeText.textContent = `清運處理與規費總計新臺幣 ${total.toLocaleString()} 元（清運處置規費 NT$ ${disposal.toLocaleString()}、工資吊掛 NT$ ${labor.toLocaleString()}、暫存費 NT$ ${storage.toLocaleString()}）。${netStr}`;
+      dom.previewFeeText.textContent = `清運處理與規費總計新臺幣 ${showAmount(total)} 元（清運處置規費 NT$ ${showAmount(disposal)}、工資吊掛 NT$ ${showAmount(labor)}、暫存費 NT$ ${showAmount(storage)}）。${netStr}`;
     }
 
     // 照片縮圖預覽
@@ -900,22 +904,22 @@
     ctx.strokeStyle = '#cbd5e1';
     ctx.strokeRect(36, curY, canvas.width - 72, 60);
 
-    const disposal = parseFloat(state.disposalFee) || 0;
-    const labor = parseFloat(state.laborFee) || 0;
-    const total = disposal + labor + (parseFloat(state.storageFee) || 0);
-    const deposit = parseFloat(state.securityDeposit) || 0;
+    const disposal = toAmount(state.disposalFee);
+    const labor = toAmount(state.laborFee);
+    const total = disposal + labor + toAmount(state.storageFee);
+    const deposit = toAmount(state.securityDeposit);
     const net = deposit - total;
 
     ctx.fillStyle = '#0a192f';
     ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(`清運處置總規費：NT$ ${total.toLocaleString()} 元（已自押金 NT$ ${deposit.toLocaleString()} 扣抵）`, 54, curY + 26);
+    ctx.fillText(`清運處置總規費：NT$ ${showAmount(total)} 元（已自押金 NT$ ${showAmount(deposit)} 扣抵）`, 54, curY + 26);
     
-    if (net >= 0) {
+    if (!(net < 0)) {
       ctx.fillStyle = '#059669';
-      ctx.fillText(`扣抵後剩餘保證金應退還：NT$ ${net.toLocaleString()} 元整`, 54, curY + 48);
+      ctx.fillText(`扣抵後剩餘保證金應退還：NT$ ${showAmount(net)} 元整`, 54, curY + 48);
     } else {
       ctx.fillStyle = '#dc2626';
-      ctx.fillText(`押金不足扣抵，承租人應補繳差額：NT$ ${Math.abs(net).toLocaleString()} 元整`, 54, curY + 48);
+      ctx.fillText(`押金不足扣抵，承租人應補繳差額：NT$ ${showAmount(Math.abs(net))} 元整`, 54, curY + 48);
     }
 
     // 現場照片縮圖區 (若有)
@@ -998,15 +1002,15 @@
 
   // 複製 LINE 通報文字
   function copyLineText() {
-    const total = (parseFloat(state.disposalFee) || 0) + (parseFloat(state.laborFee) || 0) + (parseFloat(state.storageFee) || 0);
-    const deposit = parseFloat(state.securityDeposit) || 0;
+    const total = toAmount(state.disposalFee) + toAmount(state.laborFee) + toAmount(state.storageFee);
+    const deposit = toAmount(state.securityDeposit);
     const net = deposit - total;
 
     let balanceDesc = '';
-    if (net >= 0) {
-      balanceDesc = `💰 自原押金全數抵扣後，退還剩餘保證金：NT$ ${net.toLocaleString()} 元整`;
+    if (!(net < 0)) {
+      balanceDesc = `💰 自原押金全數抵扣後，退還剩餘保證金：NT$ ${showAmount(net)} 元整`;
     } else {
-      balanceDesc = `⚠️ 押金不足扣抵，承租人應補繳清運差額：NT$ ${Math.abs(net).toLocaleString()} 元整`;
+      balanceDesc = `⚠️ 押金不足扣抵，承租人應補繳清運差額：NT$ ${showAmount(Math.abs(net))} 元整`;
     }
 
     const itemsSummary = state.items.map((it, idx) => `  ${idx + 1}. ${it.category}：${it.name} (${it.qty}${it.unit}) ➔ [${it.action}]`).join('\n');
@@ -1024,8 +1028,8 @@
 ${itemsSummary}
 
 ■ 費用結算與押金抵扣：
-  • 清運及處置總規費：NT$ ${total.toLocaleString()} 元
-  • 承租人原預繳押金：NT$ ${deposit.toLocaleString()} 元
+  • 清運及處置總規費：NT$ ${showAmount(total)} 元
+  • 承租人原預繳押金：NT$ ${showAmount(deposit)} 元
 ${balanceDesc}
 
 ⚖️ 法務具結宣告：

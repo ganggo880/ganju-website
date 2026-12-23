@@ -7,7 +7,11 @@
   'use strict';
 
   // 數字轉繁體中文金融大寫
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCapital(n) {
+    if (!Number.isFinite(toAmount(n))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(n) || n === null || n === '') return '零元整';
     n = Math.floor(Math.abs(Number(n)));
     if (n === 0) return '零元整';
@@ -47,6 +51,7 @@
   }
 
   function formatMoney(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     var val = parseFloat(n) || 0;
     return val.toLocaleString('en-US');
   }
@@ -302,7 +307,7 @@
 
   // 渲染右側 A4 紙張預覽
   function renderPreview() {
-    var depVal = parseFloat(elements.depositAmount.value) || 0;
+    var depVal = toAmount(elements.depositAmount.value);
     var capStr = toChineseCapital(depVal);
 
     if (elements.capitalAmountDisplay) elements.capitalAmountDisplay.textContent = capStr;
@@ -330,8 +335,8 @@
       elements.prevLandlordInfo.innerHTML = '<strong>' + escapeHtml(lName) + '</strong> ｜ 聯絡電話：' + escapeHtml(lPhone) + '<br><span style="color: #718096; font-size: 0.8rem;">支付方式：' + pMethod + '</span>';
     }
 
-    var rentVal = parseFloat(elements.agreedRent.value) || 0;
-    var secDep = parseFloat(elements.agreedDeposit.value) || 0;
+    var rentVal = toAmount(elements.agreedRent.value);
+    var secDep = toAmount(elements.agreedDeposit.value);
     var startD = elements.agreedLeaseStart.value || '—';
     var signD = elements.agreedSignDeadline.value || '—';
 
@@ -463,7 +468,7 @@
   // 複製 LINE 存證回報文字
   function copyLineSummary() {
     var d = getFormData();
-    var depVal = parseFloat(d.depositAmount) || 0;
+    var depVal = toAmount(d.depositAmount);
     var capStr = toChineseCapital(depVal);
 
     var text =
@@ -506,7 +511,7 @@
   // HTML5 Canvas 840×1080px 高畫質圖卡生成
   function downloadCardImage() {
     var d = getFormData();
-    var depVal = parseFloat(d.depositAmount) || 0;
+    var depVal = toAmount(d.depositAmount);
     var capStr = toChineseCapital(depVal);
 
     var cvs = document.createElement('canvas');

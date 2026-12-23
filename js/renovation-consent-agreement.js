@@ -55,7 +55,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // --- 繁體中文金額大寫轉換 ---
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '新臺幣 零元整';
     num = Math.round(Number(num));
     if (num === 0) return '新臺幣 零元整';
@@ -257,9 +261,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // --- 渲染右側 A4 預覽與財務摘要 ---
   function renderPreview() {
-    const budget = Number(state.estimatedBudget) || 0;
-    const deposit = Number(state.restorationDeposit) || 0;
-    const hoaDep = Number(state.hoaDeposit) || 0;
+    const budget = toAmount(state.estimatedBudget);
+    const deposit = toAmount(state.restorationDeposit);
+    const hoaDep = toAmount(state.hoaDeposit);
 
     const setTxt = (id, text) => {
       const el = document.getElementById(id);
@@ -267,9 +271,9 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // 左側金額摘要
-    setTxt('summaryBudget', `NT$ ${budget.toLocaleString()}（承租人全額自費）`);
-    setTxt('summaryHoaDeposit', `NT$ ${hoaDep.toLocaleString()}`);
-    setTxt('summaryRestoreDeposit', `NT$ ${deposit.toLocaleString()}`);
+    setTxt('summaryBudget', `NT$ ${showAmount(budget)}（承租人全額自費）`);
+    setTxt('summaryHoaDeposit', `NT$ ${showAmount(hoaDep)}`);
+    setTxt('summaryRestoreDeposit', `NT$ ${showAmount(deposit)}`);
     setTxt('summaryRestoreDepositChinese', toChineseCurrency(deposit));
 
     // A4 公文渲染
@@ -304,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 費用與復原保證金
     setTxt(
       'docFinancialSummary',
-      `改裝預算 NT$ ${budget.toLocaleString()} 元由承租人全額自理（拋棄民法第431條有益費用償還請求權）｜ 復原履約保證金：${toChineseCurrency(deposit)} (NT$ ${deposit.toLocaleString()}) ｜ 管委會施工保證金：NT$ ${hoaDep.toLocaleString()} 元`
+      `改裝預算 NT$ ${showAmount(budget)} 元由承租人全額自理（拋棄民法第431條有益費用償還請求權）｜ 復原履約保證金：${toChineseCurrency(deposit)} (NT$ ${showAmount(deposit)}) ｜ 管委會施工保證金：NT$ ${showAmount(hoaDep)} 元`
     );
 
     // 守則顯示控制
@@ -403,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
     canvas.width = 840;
     canvas.height = 1080;
     const ctx = canvas.getContext('2d');
-    const deposit = Number(state.restorationDeposit) || 0;
+    const deposit = toAmount(state.restorationDeposit);
 
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, 840, 1080);
@@ -470,10 +474,10 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(`復原標準：${restLine}...`, 56, 464);
     ctx.fillStyle = '#0f766e';
     ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
-    ctx.fillText(`復原履約保證金：${toChineseCurrency(deposit)} (NT$ ${deposit.toLocaleString()})`, 56, 500);
+    ctx.fillText(`復原履約保證金：${toChineseCurrency(deposit)} (NT$ ${showAmount(deposit)})`, 56, 500);
     ctx.fillStyle = '#475569';
     ctx.font = '14px "Noto Sans TC", sans-serif';
-    ctx.fillText(`工程預算 NT$ ${(Number(state.estimatedBudget) || 0).toLocaleString()} 元由承租人自理，拋棄民法第 431 條有益費用請求權`, 56, 530);
+    ctx.fillText(`工程預算 NT$ ${showAmount(state.estimatedBudget)} 元由承租人自理，拋棄民法第 431 條有益費用請求權`, 56, 530);
 
     drawBox(36, 570, 768, 220, '⚖️ 法定建築安全與回復原狀核心切結');
     ctx.fillStyle = '#334155';
@@ -527,7 +531,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // --- 一鍵複製 LINE 格式化摘要 ---
   function copyLineSummary() {
-    const deposit = Number(state.restorationDeposit) || 0;
+    const deposit = toAmount(state.restorationDeposit);
     const text = [
       '🛠️【港居不動產｜住宅租賃室內裝修與設備改裝同意暨回復原狀切結摘要】',
       `📄 切結編號：${state.leaseCode}`,
@@ -541,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function () {
       `📋 核准細項：\n${state.renoItemsDesc}`,
       `🔄 復原標準：${state.restoreSpecDesc}`,
       '------------------------',
-      `💰 復原履約保證金：NT$ ${deposit.toLocaleString()} 元（${toChineseCurrency(deposit)}）`,
+      `💰 復原履約保證金：NT$ ${showAmount(deposit)} 元（${toChineseCurrency(deposit)}）`,
       '⚖️ 法務承諾：嚴禁破壞梁柱承重牆與防水層、改裝費全額自理並拋棄民法第431條有益費用償還請求權、退租前無色差補土復原。',
       '📞 港居不動產代管中心：0968-863-880（陳經理）'
     ].join('\n');
@@ -564,11 +568,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
       el.addEventListener('change', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
     };

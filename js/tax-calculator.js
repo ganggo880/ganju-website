@@ -289,13 +289,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // 高級參數輸入監聽
   if (houseValueInput) {
     houseValueInput.addEventListener('change', (e) => {
-      currentHouseValue = Math.max(0, parseInt(e.target.value, 10) || 600000);
+      // 留空就填回標準值，讓試算用的數字看得到
+      if (e.target.value === '') e.target.value = 600000;
+      currentHouseValue = Math.max(0, parseInt(e.target.value, 10) || 0);
       updateCalculations();
     });
   }
   if (landValueInput) {
     landValueInput.addEventListener('change', (e) => {
-      currentLandValue = Math.max(0, parseInt(e.target.value, 10) || 350000);
+      if (e.target.value === '') e.target.value = 350000;
+      currentLandValue = Math.max(0, parseInt(e.target.value, 10) || 0);
       updateCalculations();
     });
   }

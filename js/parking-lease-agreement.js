@@ -73,7 +73,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // --- 繁體中文金額大寫轉換 ---
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '新臺幣 零元整';
     num = Math.round(Number(num));
     if (num === 0) return '新臺幣 零元整';
@@ -232,10 +236,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // --- 計算每月應繳與首期總額 ---
   function calculateTotals() {
-    const rent = Number(state.monthlyRent) || 0;
-    const clean = state.cleaningFeeMode === 'tenant' ? (Number(state.cleaningFeeAmount) || 0) : 0;
+    const rent = toAmount(state.monthlyRent);
+    const clean = state.cleaningFeeMode === 'tenant' ? toAmount(state.cleaningFeeAmount) : 0;
     const monthlyTotal = rent + clean;
-    const deposit = Number(state.remoteDeposit) || 0;
+    const deposit = toAmount(state.remoteDeposit);
     const firstPaymentTotal = monthlyTotal + deposit;
     return {
       rent,
@@ -323,9 +327,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (el) el.textContent = text;
     };
 
-    setTxt('summaryMonthlyTotal', `NT$ ${totals.monthlyTotal.toLocaleString()}`);
-    setTxt('summaryRemoteDeposit', `NT$ ${totals.deposit.toLocaleString()}`);
-    setTxt('summaryFirstTotal', `NT$ ${totals.firstPaymentTotal.toLocaleString()}`);
+    setTxt('summaryMonthlyTotal', `NT$ ${showAmount(totals.monthlyTotal)}`);
+    setTxt('summaryRemoteDeposit', `NT$ ${showAmount(totals.deposit)}`);
+    setTxt('summaryFirstTotal', `NT$ ${showAmount(totals.firstPaymentTotal)}`);
     setTxt('summaryFirstTotalChinese', toChineseCurrency(totals.firstPaymentTotal));
 
     // A4 公文欄位更新
@@ -344,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const isMech = state.spaceType === 'mech_ramp' || state.spaceType === 'mech_tower';
     const mechText = isMech
-      ? `⚠️ 機械限尺：長≤${state.mechLimitLength}cm、寬≤${state.mechLimitWidth}cm、高≤${state.mechLimitHeight}cm、重≤${state.mechLimitWeight}kg`
+      ? `⚠️ 機械限尺：長≤${showAmount(state.mechLimitLength)}cm、寬≤${showAmount(state.mechLimitWidth)}cm、高≤${showAmount(state.mechLimitHeight)}cm、重≤${showAmount(state.mechLimitWeight)}kg`
       : '標準平面高度限制（依社區車道限高標示為準）';
     setTxt('docMechLimits', mechText);
 
@@ -364,13 +368,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 費用與門禁配件表
     const cleanDesc = state.cleaningFeeMode === 'tenant'
-      ? `每月另計 NT$ ${totals.clean.toLocaleString()} 元（每月合計應繳：${toChineseCurrency(totals.monthlyTotal)}）`
+      ? `每月另計 NT$ ${showAmount(totals.clean)} 元（每月合計應繳：${toChineseCurrency(totals.monthlyTotal)}）`
       : `已含於每月車位租金內（每月應繳：${toChineseCurrency(totals.rent)}）`;
-    setTxt('docRentAndClean', `月租 NT$ ${totals.rent.toLocaleString()} 元 ｜ 清潔保養費：${cleanDesc}（每月 ${state.payDay} 日前繳納）`);
+    setTxt('docRentAndClean', `月租 NT$ ${showAmount(totals.rent)} 元 ｜ 清潔保養費：${cleanDesc}（每月 ${showAmount(state.payDay)} 日前繳納）`);
 
     setTxt(
       'docAccessRemotes',
-      `車道遙控器 ${state.remoteCount} 顆、eTag/感應磁扣 ${state.etagCount} 張、機械車位鑰匙 ${state.mechKeyCount} 支 ｜ 保管押金：${toChineseCurrency(totals.deposit)} (NT$ ${totals.deposit.toLocaleString()})`
+      `車道遙控器 ${showAmount(state.remoteCount)} 顆、eTag/感應磁扣 ${showAmount(state.etagCount)} 張、機械車位鑰匙 ${showAmount(state.mechKeyCount)} 支 ｜ 保管押金：${toChineseCurrency(totals.deposit)} (NT$ ${showAmount(totals.deposit)})`
     );
 
     const evDesc = `${EV_POLICY_LABELS[state.evChargePolicy] || EV_POLICY_LABELS.none}${state.evRateNote ? '（' + state.evRateNote + '）' : ''}`;
@@ -539,20 +543,20 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(`汽車車牌與車型：${state.carPlate} ｜ ${state.carModelColor}`, 56, 412);
     ctx.fillText(`附隨機車位與車牌：${state.scooterSpaceNo || '無'} ｜ ${state.scooterPlate || '無'} (${state.scooterModel || '—'})`, 56, 442);
     ctx.fillStyle = '#b45309';
-    ctx.fillText(`機械車位安全限制：長≤${state.mechLimitLength}cm / 寬≤${state.mechLimitWidth}cm / 高≤${state.mechLimitHeight}cm / 重≤${state.mechLimitWeight}kg`, 56, 472);
+    ctx.fillText(`機械車位安全限制：長≤${showAmount(state.mechLimitLength)}cm / 寬≤${showAmount(state.mechLimitWidth)}cm / 高≤${showAmount(state.mechLimitHeight)}cm / 重≤${showAmount(state.mechLimitWeight)}kg`, 56, 472);
     ctx.fillStyle = '#0f766e';
     ctx.fillText(`電動車充電約定：${EV_POLICY_LABELS[state.evChargePolicy]}`, 56, 502);
     ctx.fillStyle = '#475569';
-    ctx.fillText(`門禁點交：遙控器 ${state.remoteCount} 顆、eTag/磁扣 ${state.etagCount} 張、機械鑰匙 ${state.mechKeyCount} 支`, 56, 530);
+    ctx.fillText(`門禁點交：遙控器 ${showAmount(state.remoteCount)} 顆、eTag/磁扣 ${showAmount(state.etagCount)} 張、機械鑰匙 ${showAmount(state.mechKeyCount)} 支`, 56, 530);
 
     // 區塊三：租金費用與管理承諾
     drawBox(36, 565, 768, 225, '💰 租金費用明細與停車安全管理切結');
     ctx.fillStyle = '#1a365d';
     ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
-    ctx.fillText(`每月應繳車位總額：NT$ ${totals.monthlyTotal.toLocaleString()} 元（${toChineseCurrency(totals.monthlyTotal)}）`, 56, 608);
+    ctx.fillText(`每月應繳車位總額：NT$ ${showAmount(totals.monthlyTotal)} 元（${toChineseCurrency(totals.monthlyTotal)}）`, 56, 608);
     ctx.fillStyle = '#334155';
     ctx.font = '15px "Noto Sans TC", sans-serif';
-    ctx.fillText(`• 門禁遙控器保管押金：NT$ ${totals.deposit.toLocaleString()} 元 ｜ 首期簽約應付總計：NT$ ${totals.firstPaymentTotal.toLocaleString()} 元`, 56, 638);
+    ctx.fillText(`• 門禁遙控器保管押金：NT$ ${showAmount(totals.deposit)} 元 ｜ 首期簽約應付總計：NT$ ${showAmount(totals.firstPaymentTotal)} 元`, 56, 638);
     ctx.fillText('• 專車專用：僅限契約登記車牌停放，嚴禁私自轉租、分租或借予外車停放（民法第443條）。', 56, 670);
     ctx.fillText('• 嚴禁堆放雜物：車位格內嚴禁堆置紙箱、輪胎、腳踏車或雜物（公寓大廈管理條例第16條）。', 56, 698);
     ctx.fillText('• 機械安全與漏油清潔：嚴禁超限停放；若有漏油污染地坪應負除油清潔與損壞賠償全責。', 56, 726);
@@ -617,11 +621,11 @@ document.addEventListener('DOMContentLoaded', function () {
       `🚗 車位規格：${SPACE_TYPE_LABELS[state.spaceType]}`,
       `🔢 車位編號：${state.carSpaceFloor} ${state.carSpaceNo}（機車位：${state.scooterSpaceNo || '無'}）`,
       `🪪 登記車牌：汽車 ${state.carPlate} (${state.carModelColor}) ｜ 機車 ${state.scooterPlate || '無'}`,
-      `📐 機械限尺：長≤${state.mechLimitLength}cm / 寬≤${state.mechLimitWidth}cm / 高≤${state.mechLimitHeight}cm / 重≤${state.mechLimitWeight}kg`,
+      `📐 機械限尺：長≤${showAmount(state.mechLimitLength)}cm / 寬≤${showAmount(state.mechLimitWidth)}cm / 高≤${showAmount(state.mechLimitHeight)}cm / 重≤${showAmount(state.mechLimitWeight)}kg`,
       `⚡ 充電約定：${EV_POLICY_LABELS[state.evChargePolicy]}`,
       '------------------------',
-      `💰 每月應繳總額：NT$ ${totals.monthlyTotal.toLocaleString()} 元（${toChineseCurrency(totals.monthlyTotal)}，每月 ${state.payDay} 日前繳納）`,
-      `🔑 門禁配件：遙控器 ${state.remoteCount} 顆、eTag/磁扣 ${state.etagCount} 張、機械鑰匙 ${state.mechKeyCount} 支（押金 NT$ ${totals.deposit.toLocaleString()} 元）`,
+      `💰 每月應繳總額：NT$ ${showAmount(totals.monthlyTotal)} 元（${toChineseCurrency(totals.monthlyTotal)}，每月 ${showAmount(state.payDay)} 日前繳納）`,
+      `🔑 門禁配件：遙控器 ${showAmount(state.remoteCount)} 顆、eTag/磁扣 ${showAmount(state.etagCount)} 張、機械鑰匙 ${showAmount(state.mechKeyCount)} 支（押金 NT$ ${showAmount(totals.deposit)} 元）`,
       '⚠️ 重點守則：僅限登記車號停放禁轉租、車格內嚴禁堆放雜物、僅供場地租用不負保管責任。',
       '📞 港居不動產代管中心：0968-863-880（陳經理）'
     ].join('\n');
@@ -644,11 +648,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
       el.addEventListener('change', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         renderPreview();
       });
     };

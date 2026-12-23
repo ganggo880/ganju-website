@@ -10,7 +10,11 @@
   'use strict';
 
   // 繁體中文金融大寫金額轉換演算法
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCapital(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     if (isNaN(n) || n === null || n === '') return '零元整';
     n = Math.floor(Math.abs(Number(n)));
     if (n === 0) return '零元整';
@@ -39,6 +43,7 @@
 
   // 格式化千分位
   function formatMoney(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     return Number(num || 0).toLocaleString('zh-TW');
   }
 
@@ -52,7 +57,6 @@
 
     // 出租人（房東／受託代管方）
     landlordName: document.getElementById('landlordName'),
-    landlordPhone: document.getElementById('landlordPhone'),
 
     // 承租人（房客）
     tenantName: document.getElementById('tenantName'),
@@ -325,7 +329,6 @@
       leaseEndDate: elements.leaseEndDate.value,
       monthlyRent: elements.monthlyRent.value,
       landlordName: elements.landlordName.value,
-      landlordPhone: elements.landlordPhone.value,
       tenantName: elements.tenantName.value,
       tenantId: elements.tenantId.value,
       tenantPhone: elements.tenantPhone.value,
@@ -362,7 +365,6 @@
       if (d.leaseEndDate !== undefined) elements.leaseEndDate.value = d.leaseEndDate;
       if (d.monthlyRent !== undefined) elements.monthlyRent.value = d.monthlyRent;
       if (d.landlordName !== undefined) elements.landlordName.value = d.landlordName;
-      if (d.landlordPhone !== undefined) elements.landlordPhone.value = d.landlordPhone;
       if (d.tenantName !== undefined) elements.tenantName.value = d.tenantName;
       if (d.tenantId !== undefined) elements.tenantId.value = d.tenantId;
       if (d.tenantPhone !== undefined) elements.tenantPhone.value = d.tenantPhone;
@@ -394,7 +396,6 @@
     elements.leaseEndDate.value = '2027-10-31';
     elements.monthlyRent.value = '26000';
     elements.landlordName.value = '港居不動產開發有限公司（受託代管方）';
-    elements.landlordPhone.value = '07-791-2288 / 0968-863-880';
     elements.tenantName.value = '陳志遠';
     elements.tenantId.value = 'E124567890';
     elements.tenantPhone.value = '0922-111-222';

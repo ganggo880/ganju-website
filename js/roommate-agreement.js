@@ -78,7 +78,11 @@
     const signaturePads = {};
 
     // 數字格式化
+    // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+    function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+    function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
     function formatCurrency(num) {
+        if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
         return Number(num || 0).toLocaleString("zh-TW");
     }
 
@@ -109,7 +113,7 @@
             if (el) {
                 el.value = state[item.key];
                 el.addEventListener("input", e => {
-                    state[item.key] = item.isNum ? Number(e.target.value) || 0 : e.target.value;
+                    state[item.key] = item.isNum && e.target.value !== '' ? Number(e.target.value) || 0 : e.target.value;
                     checkRentDelta();
                     updatePreview();
                 });
@@ -154,7 +158,7 @@
             if (el) {
                 el.value = state.ruleParams[p.key];
                 el.addEventListener("input", e => {
-                    state.ruleParams[p.key] = p.isNum ? Number(e.target.value) || 0 : e.target.value;
+                    state.ruleParams[p.key] = p.isNum && e.target.value !== '' ? Number(e.target.value) || 0 : e.target.value;
                     updatePreview();
                 });
             }
@@ -241,7 +245,7 @@
                 const key = e.target.dataset.key;
                 const rm = state.roommates.find(r => r.id === id);
                 if (rm) {
-                    rm[key] = (key === "rentShare" || key === "depositShare") ? Number(e.target.value) || 0 : e.target.value;
+                    rm[key] = (key === "rentShare" || key === "depositShare") && e.target.value !== "" ? Number(e.target.value) || 0 : e.target.value;
                     if (key === "name") syncSignatureName(rm);
                     checkRentDelta();
                     updatePreview();
@@ -324,10 +328,10 @@
 
     // 檢查分攤金額防呆與試算
     function checkRentDelta() {
-        const sumRent = state.roommates.reduce((acc, r) => acc + (Number(r.rentShare) || 0), 0);
-        const sumDep = state.roommates.reduce((acc, r) => acc + (Number(r.depositShare) || 0), 0);
+        const sumRent = state.roommates.reduce((acc, r) => acc + toAmount(r.rentShare), 0);
+        const sumDep = state.roommates.reduce((acc, r) => acc + toAmount(r.depositShare), 0);
 
-        const deltaRent = sumRent - state.totalRent;
+        const deltaRent = sumRent - toAmount(state.totalRent);
         const deltaDep = sumDep - state.totalDeposit;
 
         const sumRentEl = document.getElementById("sumRentShare");
@@ -336,7 +340,10 @@
         if (sumRentEl) sumRentEl.textContent = `$${formatCurrency(sumRent)} 元`;
 
         if (deltaRentPill) {
-            if (deltaRent === 0) {
+            if (!Number.isFinite(deltaRent)) {
+                deltaRentPill.className = "share-status-pill mismatch";
+                deltaRentPill.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> 租金尚未填寫完整';
+            } else if (deltaRent === 0) {
                 deltaRentPill.className = "share-status-pill match";
                 deltaRentPill.innerHTML = '<i class="fa-solid fa-circle-check"></i> 租金分攤完全相符 (100%)';
             } else if (deltaRent > 0) {
@@ -502,7 +509,7 @@
         setText("docLeasePeriod", `${state.leaseStart} 至 ${state.leaseEnd}`);
         setText("docTotalRent", `$${formatCurrency(state.totalRent)} 元整`);
         setText("docTotalDeposit", `$${formatCurrency(state.totalDeposit)} 元整`);
-        setText("docRentDueDay", `每月 ${state.rentDueDay} 日前`);
+        setText("docRentDueDay", `每月 ${formatCurrency(state.rentDueDay)} 日前`);
         setText("docPaymentBank", state.paymentBank.trim() || "＿＿＿＿＿＿");
 
         const leadRoommate = state.roommates.find(r => r.isLead) || state.roommates[0];
@@ -516,8 +523,8 @@
             let sumDep = 0;
 
             state.roommates.forEach((rm, i) => {
-                const rent = Number(rm.rentShare) || 0;
-                const dep = Number(rm.depositShare) || 0;
+                const rent = toAmount(rm.rentShare);
+                const dep = toAmount(rm.depositShare);
                 sumRent += rent;
                 sumDep += dep;
 
@@ -539,7 +546,7 @@
                 <td colspan="2" style="text-align: right;">合計金額：</td>
                 <td>$${formatCurrency(sumRent)} 元</td>
                 <td>$${formatCurrency(sumDep)} 元</td>
-                <td>${sumRent === state.totalRent ? "✓ 完全相符" : `<span style="color: #dc2626;">⚠ 差額 $${formatCurrency(Math.abs(sumRent - state.totalRent))}</span>`}</td>
+                <td>${!Number.isFinite(sumRent - toAmount(state.totalRent)) ? "尚未填寫完整" : sumRent === state.totalRent ? "✓ 完全相符" : `<span style="color: #dc2626;">⚠ 差額 $${formatCurrency(Math.abs(sumRent - state.totalRent))}</span>`}</td>
             `;
             sharesTbody.appendChild(totalTr);
         }
@@ -584,7 +591,7 @@
                 key: "guestOvernight",
                 title: "③ 訪客留宿規範",
                 icon: "fa-bed",
-                desc: `非同住親友過夜需提前 24 小時於合租群組報備，每人每月留宿上限 ${state.ruleParams.guestLimit} 晚，逾期每日補貼公水電費 $${formatCurrency(state.ruleParams.guestOvernightFee)} 元。`
+                desc: `非同住親友過夜需提前 24 小時於合租群組報備，每人每月留宿上限 ${formatCurrency(state.ruleParams.guestLimit)} 晚，逾期每日補貼公水電費 $${formatCurrency(state.ruleParams.guestOvernightFee)} 元。`
             },
             {
                 key: "kitchenSafety",
@@ -717,14 +724,14 @@
 
     // 產生 LINE 格式化文字並複製
     function copyLineText() {
-        const sumRent = state.roommates.reduce((acc, r) => acc + (Number(r.rentShare) || 0), 0);
+        const sumRent = state.roommates.reduce((acc, r) => acc + toAmount(r.rentShare), 0);
         const leadRoommate = state.roommates.find(r => r.isLead) || state.roommates[0];
 
         let text = `🏠【港居房屋 住宅合租生活公約與費用分攤速報】\n`;
         text += `───────────────────────\n`;
         text += `📍 承租處所：${state.propertyAddress}\n`;
         text += `📅 租賃期間：${state.leaseStart} ～ ${state.leaseEnd}\n`;
-        text += `💰 總月租金：$${formatCurrency(state.totalRent)} 元 (每月 ${state.rentDueDay} 號前繳交)\n`;
+        text += `💰 總月租金：$${formatCurrency(state.totalRent)} 元 (每月 ${formatCurrency(state.rentDueDay)} 號前繳交)\n`;
         text += `👑 主約代表：${leadRoommate ? leadRoommate.name : "全體協商"} (${leadRoommate ? leadRoommate.phone : ""})\n`;
         text += `🏦 繳費帳戶：${state.paymentBank.trim() || "＿＿＿＿＿＿"}\n\n`;
 
@@ -745,7 +752,7 @@
 
         text += `\n📜【合租生活關鍵三大公約】：\n`;
         text += `1. 寧靜時段：${state.ruleParams.quietStart} ～ ${state.ruleParams.quietEnd} 嚴禁喧嘩洗衣。\n`;
-        text += `2. 訪客留宿：需提前24hr報備，每月上限 ${state.ruleParams.guestLimit} 晚，超額補貼公費 $${state.ruleParams.guestOvernightFee}/天。\n`;
+        text += `2. 訪客留宿：需提前24hr報備，每月上限 ${formatCurrency(state.ruleParams.guestLimit)} 晚，超額補貼公費 $${formatCurrency(state.ruleParams.guestOvernightFee)}/天。\n`;
         text += `3. 嚴禁吸菸：全戶禁菸，違者罰款 $${formatCurrency(state.ruleParams.smokingFine)} 元並負擔清潔全責。\n`;
         text += `───────────────────────\n`;
         text += `⚖️ 本約依民法第272/280條具完全連帶清償與求償效力。\n`;
@@ -817,7 +824,7 @@
         ctx.fillText(`📍 承租標的：${state.propertyAddress}`, 60, 168);
         ctx.font = "14px -apple-system, sans-serif";
         ctx.fillText(`📅 租賃期間：${state.leaseStart} ～ ${state.leaseEnd}`, 60, 196);
-        ctx.fillText(`💰 總額：月租 $${formatCurrency(state.totalRent)} 元 ｜ 押金 $${formatCurrency(state.totalDeposit)} 元 ｜ 每月 ${state.rentDueDay} 號前繳交`, 60, 222);
+        ctx.fillText(`💰 總額：月租 $${formatCurrency(state.totalRent)} 元 ｜ 押金 $${formatCurrency(state.totalDeposit)} 元 ｜ 每月 ${formatCurrency(state.rentDueDay)} 號前繳交`, 60, 222);
 
         // 室友分攤表
         ctx.fillStyle = "#1a365d";
@@ -871,7 +878,7 @@
         ctx.font = "13px -apple-system, sans-serif";
         ctx.fillText("1. 全體合租人向出租人連帶負擔全部租金、水電瓦斯、公用雜費及房屋損壞之清償責任。", 60, legalY + 54);
         ctx.fillText("2. 任一合租人中途搬離，負自覓替補人之責；未完成合法換約前，其租金分擔與連帶責任不消滅。", 60, legalY + 76);
-        ctx.fillText(`3. 寧靜時段 ${state.ruleParams.quietStart}~${state.ruleParams.quietEnd} ｜ 全面禁菸違者罰 $${formatCurrency(state.ruleParams.smokingFine)} ｜ 留宿上限 ${state.ruleParams.guestLimit} 晚。`, 60, legalY + 98);
+        ctx.fillText(`3. 寧靜時段 ${state.ruleParams.quietStart}~${state.ruleParams.quietEnd} ｜ 全面禁菸違者罰 $${formatCurrency(state.ruleParams.smokingFine)} ｜ 留宿上限 ${formatCurrency(state.ruleParams.guestLimit)} 晚。`, 60, legalY + 98);
 
         // 簽章展示區
         const sigY = legalY + 130;

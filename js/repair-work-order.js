@@ -10,7 +10,11 @@
   'use strict';
 
   // 繁體中文金融大寫金額轉換演算法
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCapital(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     if (isNaN(n) || n === null || n === '') return '零元整';
     n = Math.floor(Math.abs(Number(n)));
     if (n === 0) return '零元整';
@@ -38,6 +42,7 @@
 
   // 格式化千分位
   function formatMoney(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     return Number(num || 0).toLocaleString('zh-TW');
   }
 
@@ -245,7 +250,7 @@
         '<td><input type="text" class="item-name" value="' + escapeHtml(item.name) + '" placeholder="維修工程項目"></td>' +
         '<td style="width: 70px;"><input type="number" class="item-qty" value="' + item.qty + '" min="1" step="1"></td>' +
         '<td style="width: 100px;"><input type="number" class="item-price" value="' + item.unitPrice + '" min="0" step="50"></td>' +
-        '<td style="width: 100px; font-weight: 700; color: var(--primary-dark); text-align: right;" class="item-subtotal">NT$ ' + formatMoney(item.qty * item.unitPrice) + '</td>' +
+        '<td style="width: 100px; font-weight: 700; color: var(--primary-dark); text-align: right;" class="item-subtotal">NT$ ' + formatMoney(toAmount(item.qty) * toAmount(item.unitPrice)) + '</td>' +
         '<td><input type="text" class="item-note" value="' + escapeHtml(item.note) + '" placeholder="備註/耗損歸屬"></td>' +
         '<td style="width: 44px; text-align: center;"><button type="button" class="btn-del-item" data-idx="' + idx + '" title="刪除工項"><i class="fa-solid fa-trash-can"></i></button></td>';
 
@@ -284,8 +289,8 @@
     repairItems = [];
     rows.forEach(function (row) {
       var name = row.querySelector('.item-name').value;
-      var qty = parseFloat(row.querySelector('.item-qty').value) || 0;
-      var price = parseFloat(row.querySelector('.item-price').value) || 0;
+      var qty = toAmount(row.querySelector('.item-qty').value);
+      var price = toAmount(row.querySelector('.item-price').value);
       var note = row.querySelector('.item-note').value;
       repairItems.push({ name: name, qty: qty, unitPrice: price, note: note });
       row.querySelector('.item-subtotal').textContent = 'NT$ ' + formatMoney(qty * price);
@@ -296,7 +301,7 @@
   function calculateTotal() {
     var total = 0;
     repairItems.forEach(function (it) {
-      total += (it.qty * it.unitPrice);
+      total += (toAmount(it.qty) * toAmount(it.unitPrice));
     });
 
     if (elements.totalCostDisplay) {
@@ -347,10 +352,10 @@
       elements.prevItemsTableBody.innerHTML = '';
       repairItems.forEach(function (it, i) {
         var tr = document.createElement('tr');
-        var sub = it.qty * it.unitPrice;
+        var sub = toAmount(it.qty) * toAmount(it.unitPrice);
         tr.innerHTML =
           '<td>' + (i + 1) + '. ' + escapeHtml(it.name) + '</td>' +
-          '<td style="text-align: center;">' + it.qty + '</td>' +
+          '<td style="text-align: center;">' + (Number.isFinite(toAmount(it.qty)) ? it.qty : '＿＿＿＿＿＿') + '</td>' +
           '<td class="text-right">$' + formatMoney(it.unitPrice) + '</td>' +
           '<td class="text-right" style="font-weight: 700;">$' + formatMoney(sub) + '</td>' +
           '<td>' + escapeHtml(it.note || '-') + '</td>';

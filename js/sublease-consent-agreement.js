@@ -8,7 +8,11 @@
   'use strict';
 
   // 數字轉繁體中文金融大寫金額
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChinese(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined || num === '') return '零元整';
     num = Math.floor(Math.abs(Number(num)));
     if (num === 0) return '零元整';
@@ -53,6 +57,7 @@
 
   // 格式化千分位
   function formatMoney(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === '') return '0';
     return Number(num).toLocaleString('zh-TW');
   }

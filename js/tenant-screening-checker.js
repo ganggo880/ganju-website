@@ -40,20 +40,29 @@
     evalComment: '承租人為外商科技正職員工，所得充裕（房租所得比僅 30%），司法裁判查驗清白無負債，前房東照會評價極高，強烈建議直接簽約承租！'
   };
 
+  function showRti() { return Number.isFinite(state.rtiRatio) ? state.rtiRatio.toFixed(1) + '%' : '＿＿＿＿＿＿'; }
+
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   // 2. 核心評分計算邏輯
   function calculateScore() {
-    const rent = parseInt(document.getElementById('input-rent-amount').value, 10) || 0;
-    const income = parseInt(document.getElementById('input-income-amount').value, 10) || 1;
+    const rent = toAmount(document.getElementById('input-rent-amount').value);
+    const income = toAmount(document.getElementById('input-income-amount').value);
+    // 月租或月所得沒填（或所得為 0）就算不出房租所得比，不得評定等級
+    const canRate = Number.isFinite(rent) && income > 0;
 
     // 房租所得比 RTI
-    const rti = (rent / income) * 100;
+    const rti = canRate ? (rent / income) * 100 : NaN;
     state.monthlyRent = rent;
     state.monthlyIncome = income;
     state.rtiRatio = rti;
 
     let rtiScore = 0;
     let rtiLabel = '';
-    if (rti < 25) {
+    if (!canRate) {
+      rtiLabel = '尚未填寫月租或月所得';
+    } else if (rti < 25) {
       rtiScore = 15;
       rtiLabel = `${rti.toFixed(1)}% (極優・低於25%)`;
     } else if (rti <= 33.3) {
@@ -121,6 +130,11 @@
       tierClass = 'tier-danger';
       tierName = '🔴 一票否決：建議婉拒承租';
       recDesc = '經查核存在重大違法、身分不實或嚴重償債無力紅旗，強烈建議婉拒承租以保資產安全！';
+    } else if (!canRate) {
+      tier = 'NA';
+      tierClass = 'tier-c';
+      tierName = '⚪ 資料未齊・尚未評定';
+      recDesc = '尚未填寫申請月租或申報月所得，無法計算房租所得比，請補齊後再評定等級。';
     } else if (totalScore >= 90) {
       tier = 'S';
       tierClass = 'tier-s';
@@ -181,9 +195,9 @@
     document.getElementById('doc-t-phone').textContent = tPhone;
     document.getElementById('doc-t-address').textContent = addr;
 
-    document.getElementById('doc-t-rent').textContent = `NT$ ${state.monthlyRent.toLocaleString()} 元/月`;
-    document.getElementById('doc-t-income').textContent = `NT$ ${state.monthlyIncome.toLocaleString()} 元/月`;
-    document.getElementById('doc-t-rti').textContent = `${state.rtiRatio.toFixed(1)}%（${state.rtiScore} 分）`;
+    document.getElementById('doc-t-rent').textContent = `NT$ ${showAmount(state.monthlyRent)} 元/月`;
+    document.getElementById('doc-t-income').textContent = `NT$ ${showAmount(state.monthlyIncome)} 元/月`;
+    document.getElementById('doc-t-rti').textContent = `${showRti()}（${state.rtiScore} 分）`;
 
     // 各項目分數
     document.getElementById('doc-score-rti').textContent = `${state.rtiScore} / 15`;
@@ -212,9 +226,9 @@
   function copyLineSummary() {
     const tName = document.getElementById('input-tenant-name').value || '承租候選人';
     const addr = document.getElementById('input-property-address').value || '出租物件';
-    const rent = state.monthlyRent.toLocaleString();
-    const income = state.monthlyIncome.toLocaleString();
-    const rti = state.rtiRatio.toFixed(1);
+    const rent = showAmount(state.monthlyRent);
+    const income = showAmount(state.monthlyIncome);
+    const rti = showRti();
 
     const text = `【港居不動產・租客承租資格審查與信用診斷報告】
 親愛的屋主您好：
@@ -222,7 +236,7 @@
 
 👤 候選房客：${tName}
 💰 申請租金：NT$ ${rent} 元/月
-💼 申報所得：NT$ ${income} 元/月（房租所得比：${rti}%）
+💼 申報所得：NT$ ${income} 元/月（房租所得比：${rti}）
 📊 租賃信用評分：${state.totalScore} 分（滿分 100 分）
 🏆 審查判定等級：${state.tierName}
 
@@ -329,9 +343,9 @@
     const lines = [
       `審核對象：${tName}`,
       `租賃標的：${addr}`,
-      `月租金金額：NT$ ${state.monthlyRent.toLocaleString()} 元/月`,
-      `申報月所得：NT$ ${state.monthlyIncome.toLocaleString()} 元/月`,
-      `房租所得比：${state.rtiRatio.toFixed(1)}%（${state.rtiRatio <= 33 ? '符合 30% 安全法則' : '負擔稍重'}）`,
+      `月租金金額：NT$ ${showAmount(state.monthlyRent)} 元/月`,
+      `申報月所得：NT$ ${showAmount(state.monthlyIncome)} 元/月`,
+      `房租所得比：${showRti()}（${!Number.isFinite(state.rtiRatio) ? '尚未評定' : state.rtiRatio <= 33 ? '符合 30% 安全法則' : '負擔稍重'}）`,
       `身分真偽：警政署身分證領補換資料吻合（已核驗）`,
       `司法查核：司法院裁判系統與消債專區無不良記錄`,
       `前租約履歷：前房東照會正常、押金如期全退`,
@@ -425,8 +439,8 @@
       if (d.tenantId) document.getElementById('input-tenant-id').value = d.tenantId;
       if (d.tenantPhone) document.getElementById('input-tenant-phone').value = d.tenantPhone;
       if (d.propertyAddress) document.getElementById('input-property-address').value = d.propertyAddress;
-      if (d.monthlyRent) document.getElementById('input-rent-amount').value = d.monthlyRent;
-      if (d.monthlyIncome) document.getElementById('input-income-amount').value = d.monthlyIncome;
+      if (d.monthlyRent !== undefined) document.getElementById('input-rent-amount').value = d.monthlyRent;
+      if (d.monthlyIncome !== undefined) document.getElementById('input-income-amount').value = d.monthlyIncome;
 
       if (d.jobTier) {
         const rad = document.querySelector(`input[name="job-tier"][value="${d.jobTier}"]`);

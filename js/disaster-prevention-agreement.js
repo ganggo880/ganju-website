@@ -8,7 +8,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var digit = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
@@ -270,9 +274,9 @@
         }
       }
 
-      const capVal = parseInt(formFields.negligenceCap.value, 10) || 20000;
+      const capVal = toAmount(formFields.negligenceCap.value);
       if (previewEls.previewCapAmount) {
-        previewEls.previewCapAmount.textContent = capVal.toLocaleString('zh-TW');
+        previewEls.previewCapAmount.textContent = showAmount(capVal);
       }
       if (previewEls.previewCapUppercase) {
         previewEls.previewCapUppercase.textContent = numberToChineseUppercase(capVal);
@@ -429,8 +433,8 @@
         }
         ctx.fillText(modeStr, 60, 314);
 
-        const capVal = parseInt(formFields.negligenceCap.value, 10) || 20000;
-        const capText = `人為疏失（未關窗／落水頭阻塞）致地板裝潢泡水修復賠償基準：新臺幣 ${capVal.toLocaleString()} 元整（${numberToChineseUppercase(capVal)}）`;
+        const capVal = toAmount(formFields.negligenceCap.value);
+        const capText = `人為疏失（未關窗／落水頭阻塞）致地板裝潢泡水修復賠償基準：新臺幣 ${showAmount(capVal)} 元整（${numberToChineseUppercase(capVal)}）`;
         ctx.fillStyle = '#0369a1';
         ctx.font = 'bold 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
         ctx.fillText(capText, 60, 348);
@@ -587,7 +591,7 @@
           modeName = '【模式 C：高樓層景觀戶／頂樓露台戶抗強風豪雨模式】';
         }
 
-        const capVal = parseInt(formFields.negligenceCap.value, 10) || 20000;
+        const capVal = toAmount(formFields.negligenceCap.value);
         const checkedRules = [];
         document.querySelectorAll('.disaster-rule-cb:checked').forEach((cb) => {
           checkedRules.push(`• ${cb.getAttribute('data-title')}`);
@@ -602,7 +606,7 @@
 ☎️ 緊急搶修專線：${formFields.landlordPhone.value.trim() || '0968-863-880'}
 ─────────────────────
 🌪️ 防汛防颱模式：${modeName}
-💰 人為疏失（未關窗／落水頭阻塞）修復賠償基準：NT$ ${capVal.toLocaleString()} 元整（${numberToChineseUppercase(capVal)}）
+💰 人為疏失（未關窗／落水頭阻塞）修復賠償基準：NT$ ${showAmount(capVal)} 元整（${numberToChineseUppercase(capVal)}）
 ─────────────────────
 🛡️ 承租人防颱防汛應變履行要項：
 ${checkedRules.length > 0 ? checkedRules.join('\n') : '• 恪遵民法善良管理人防颱防汛保管義務'}

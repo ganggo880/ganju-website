@@ -12,7 +12,11 @@
   /**
    * 阿拉伯數字轉繁體中文金融大寫金額
    */
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToTaiwanCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     const n = Math.floor(Math.abs(Number(num) || 0));
     if (n === 0) return '零元整';
 
@@ -58,6 +62,7 @@
   }
 
   function formatNumber(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     const val = Math.floor(Math.abs(Number(n) || 0));
     return val.toLocaleString('zh-TW');
   }
@@ -221,7 +226,7 @@
       'equipSpec',
       '前陽台及主臥窗戶：316不鏽鋼隱形鐵窗（鋼索間距5cm，不突出外牆滴水線）；次臥氣密窗：兒童安全開口限制器（限制開度≤10cm）；附火警逃生專用鋼絲剪 2 把掛置於陽台門側高處。'
     );
-    const repairDepositNum = Math.max(0, parseInt(getVal('repairDeposit', '12000'), 10) || 0);
+    const repairDepositNum = toAmount(getVal('repairDeposit'));
     const repairDepositCn = numberToTaiwanCurrency(repairDepositNum);
     const specialNote = getVal(
       'specialNote',
@@ -442,7 +447,7 @@
     ctx.fillText(`• 出租人／代管業：${getVal('landlordName')}（證號/統編：${getVal('landlordId')}｜電話：${getVal('landlordPhone')}）`, 48, 271);
     ctx.fillText(`• 承租人／切結人：${getVal('tenantName')}（身分證號：${getVal('tenantId')}｜電話：${getVal('tenantPhone')}）`, 48, 299);
 
-    const repairNum = Math.max(0, parseInt(getVal('repairDeposit', '12000'), 10) || 0);
+    const repairNum = toAmount(getVal('repairDeposit'));
     ctx.fillStyle = '#b45309';
     ctx.font = 'bold 14.5px sans-serif';
     ctx.fillText(
@@ -554,7 +559,7 @@
   function copyLineText() {
     const mode = getSelectedMode();
     const meta = MODE_META[mode] || MODE_META.mode_a;
-    const repairNum = Math.max(0, parseInt(getVal('repairDeposit', '12000'), 10) || 0);
+    const repairNum = toAmount(getVal('repairDeposit'));
 
     const text = [
       '🛡️【港居不動產｜住宅租賃陽台窗戶防墜安全與隱形鐵窗特約切結摘要】',

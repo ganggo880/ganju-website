@@ -57,7 +57,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // --- 繁體中文金額大寫轉換 ---
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '新臺幣 零元整';
     num = Math.round(Number(num));
     if (num === 0) return '新臺幣 零元整';
@@ -86,9 +90,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // --- 債權計算 ---
   function calculateTotalDebt() {
-    const gross = (Number(state.rentArrears) || 0) +
-                  (Number(state.utilityArrears) || 0) +
-                  (Number(state.managementFeeArrears) || 0);
+    const gross = toAmount(state.rentArrears) +
+                  toAmount(state.utilityArrears) +
+                  toAmount(state.managementFeeArrears);
     const waiver = Number(state.lateFeeWaiver) || 0;
     const netDebt = Math.max(0, gross - waiver);
     return { gross, waiver, netDebt };
@@ -97,7 +101,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // --- 自動生成分期排程 ---
   function generateInstallmentSchedule() {
     const { netDebt } = calculateTotalDebt();
-    const count = Math.max(1, Math.min(12, Number(state.installmentCount) || 4));
+    // 期數留空就不產生排程，避免印出沒約定過的期數
+    const count = state.installmentCount === '' ? 0 : Math.max(1, Math.min(12, Number(state.installmentCount) || 1));
     const baseAmount = Math.floor(netDebt / count);
     const remainder = netDebt - (baseAmount * count);
 
@@ -113,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       // 尾款補足餘額
       const instAmount = (i === count - 1) ? (baseAmount + remainder) : baseAmount;
-      const rentAmount = Number(state.currentMonthlyRent) || 0;
+      const rentAmount = toAmount(state.currentMonthlyRent);
 
       schedule.push({
         period: i + 1,
@@ -142,10 +147,10 @@ document.addEventListener('DOMContentLoaded', function () {
           <input type="date" value="${item.dueDate}" data-idx="${idx}" class="input-due-date" style="padding:8px 8px; font-size:13px; min-height:44px; box-sizing:border-box;">
         </td>
         <td>
-          <input type="number" value="${item.instAmount}" data-idx="${idx}" class="input-inst-amount" style="padding:8px 8px; font-size:13px; min-height:44px; box-sizing:border-box;" min="0" step="500">
+          <input type="number" value="${Number.isFinite(toAmount(item.instAmount)) ? item.instAmount : ''}" data-idx="${idx}" class="input-inst-amount" style="padding:8px 8px; font-size:13px; min-height:44px; box-sizing:border-box;" min="0" step="500">
         </td>
-        <td style="color:#64748b; font-size:12px;">+ NT$ ${item.rentAmount.toLocaleString()}</td>
-        <td style="font-weight: 800; color:#1a365d; font-size:13px;">NT$ ${item.totalDue.toLocaleString()}</td>
+        <td style="color:#64748b; font-size:12px;">+ NT$ ${showAmount(item.rentAmount)}</td>
+        <td style="font-weight: 800; color:#1a365d; font-size:13px;">NT$ ${showAmount(item.totalDue)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -165,9 +170,9 @@ document.addEventListener('DOMContentLoaded', function () {
       input.addEventListener('input', (e) => {
         const i = Number(e.target.getAttribute('data-idx'));
         if (state.installments[i]) {
-          const val = Number(e.target.value) || 0;
+          const val = toAmount(e.target.value);
           state.installments[i].instAmount = val;
-          state.installments[i].totalDue = val + state.installments[i].rentAmount;
+          state.installments[i].totalDue = val + toAmount(state.installments[i].rentAmount);
           renderPreview();
         }
       });
@@ -339,9 +344,9 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // 左側金額摘要更新
-    setTxt('summaryGrossDebt', `NT$ ${gross.toLocaleString()}`);
-    setTxt('summaryWaiver', `- NT$ ${waiver.toLocaleString()}`);
-    setTxt('summaryNetDebt', `NT$ ${netDebt.toLocaleString()}`);
+    setTxt('summaryGrossDebt', `NT$ ${showAmount(gross)}`);
+    setTxt('summaryWaiver', `- NT$ ${showAmount(waiver)}`);
+    setTxt('summaryNetDebt', `NT$ ${showAmount(netDebt)}`);
     setTxt('summaryNetDebtChinese', toChineseCurrency(netDebt));
 
     // A4 公文欄位更新
@@ -354,11 +359,11 @@ document.addEventListener('DOMContentLoaded', function () {
     setTxt('docBankInfo', state.bankInfo || '＿＿＿＿＿＿');
 
     // 債權明細與和解總金額
-    setTxt('docRentArrears', `NT$ ${(Number(state.rentArrears) || 0).toLocaleString()} 元`);
-    setTxt('docUtilityArrears', `NT$ ${(Number(state.utilityArrears) || 0).toLocaleString()} 元`);
-    setTxt('docManagementArrears', `NT$ ${(Number(state.managementFeeArrears) || 0).toLocaleString()} 元`);
-    setTxt('docLateFeeWaiver', waiver > 0 ? `減免 NT$ ${waiver.toLocaleString()} 元（和解讓步）` : '無減免');
-    setTxt('docNetDebtTotal', `${toChineseCurrency(netDebt)} (NT$ ${netDebt.toLocaleString()})`);
+    setTxt('docRentArrears', `NT$ ${showAmount(state.rentArrears)} 元`);
+    setTxt('docUtilityArrears', `NT$ ${showAmount(state.utilityArrears)} 元`);
+    setTxt('docManagementArrears', `NT$ ${showAmount(state.managementFeeArrears)} 元`);
+    setTxt('docLateFeeWaiver', waiver > 0 ? `減免 NT$ ${showAmount(waiver)} 元（和解讓步）` : '無減免');
+    setTxt('docNetDebtTotal', `${toChineseCurrency(netDebt)} (NT$ ${showAmount(netDebt)})`);
 
     // A4 分期清償時程表
     const previewTbody = document.getElementById('docInstallmentScheduleBody');
@@ -369,9 +374,9 @@ document.addEventListener('DOMContentLoaded', function () {
         tr.innerHTML = `
           <td style="font-weight: 700; text-align: center;">第 ${item.period} 期</td>
           <td style="text-align: center;">${item.dueDate} 前</td>
-          <td>NT$ ${item.instAmount.toLocaleString()}</td>
-          <td>NT$ ${item.rentAmount.toLocaleString()}</td>
-          <td style="font-weight: 800; color:#1a365d;">NT$ ${item.totalDue.toLocaleString()}</td>
+          <td>NT$ ${showAmount(item.instAmount)}</td>
+          <td>NT$ ${showAmount(item.rentAmount)}</td>
+          <td style="font-weight: 800; color:#1a365d;">NT$ ${showAmount(item.totalDue)}</td>
         `;
         previewTbody.appendChild(tr);
       });
@@ -486,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(`連帶保證人：${state.guarantorName || '無'}（身分證：${state.guarantorId || '—'}｜電話：${state.guarantorPhone || '—'}）`, 56, 260);
     ctx.fillStyle = '#b45309';
     ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
-    ctx.fillText(`結算確認和解總額：${toChineseCurrency(netDebt)} (NT$ ${netDebt.toLocaleString()})`, 56, 294);
+    ctx.fillText(`結算確認和解總額：${toChineseCurrency(netDebt)} (NT$ ${showAmount(netDebt)})`, 56, 294);
 
     // 區塊二：分期清償排程明細
     drawBox(36, 340, 768, 220, '📅 分期清償排程與繳款期限');
@@ -499,7 +504,7 @@ document.addEventListener('DOMContentLoaded', function () {
     state.installments.slice(0, 4).forEach(item => {
       ctx.fillStyle = '#334155';
       ctx.font = '14px "Noto Sans TC", sans-serif';
-      ctx.fillText(`• 第 ${item.period} 期（${item.dueDate} 前）：分期款 NT$ ${item.instAmount.toLocaleString()} ＋ 當月租金 NT$ ${item.rentAmount.toLocaleString()} ＝ 應繳 NT$ ${item.totalDue.toLocaleString()}`, 56, py);
+      ctx.fillText(`• 第 ${item.period} 期（${item.dueDate} 前）：分期款 NT$ ${showAmount(item.instAmount)} ＋ 當月租金 NT$ ${showAmount(item.rentAmount)} ＝ 應繳 NT$ ${showAmount(item.totalDue)}`, 56, py);
       py += 26;
     });
 
@@ -572,15 +577,15 @@ document.addEventListener('DOMContentLoaded', function () {
       `👤 承租人：${state.tenantName}（電話：${state.tenantPhone}）`,
       `🛡️ 連帶保證人：${state.guarantorName || '無'}（電話：${state.guarantorPhone || '—'}）`,
       '------------------------',
-      `💰 結算和解總額：${toChineseCurrency(netDebt)} (NT$ ${netDebt.toLocaleString()})`,
-      `📅 分期期數：共 ${state.installmentCount} 期（每月與正常租金合併繳納）`,
+      `💰 結算和解總額：${toChineseCurrency(netDebt)} (NT$ ${showAmount(netDebt)})`,
+      `📅 分期期數：共 ${showAmount(state.installmentCount)} 期（每月與正常租金合併繳納）`,
       `🏦 受款帳戶：${state.bankInfo || '＿＿＿＿＿＿'}`,
       '------------------------',
       '📋 前三期還款時程：'
     ];
 
     state.installments.slice(0, 3).forEach(item => {
-      lines.push(`• 第 ${item.period} 期（${item.dueDate} 前）：分期 NT$ ${item.instAmount.toLocaleString()} ＋ 租金 NT$ ${item.rentAmount.toLocaleString()} ＝ 應繳 NT$ ${item.totalDue.toLocaleString()}`);
+      lines.push(`• 第 ${item.period} 期（${item.dueDate} 前）：分期 NT$ ${showAmount(item.instAmount)} ＋ 租金 NT$ ${showAmount(item.rentAmount)} ＝ 應繳 NT$ ${showAmount(item.totalDue)}`);
     });
 
     lines.push('------------------------');
@@ -606,12 +611,12 @@ document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         if (onChangeCb) onChangeCb();
         renderPreview();
       });
       el.addEventListener('change', () => {
-        state[key] = isNum ? (Number(el.value) || 0) : el.value;
+        state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
         if (onChangeCb) onChangeCb();
         renderPreview();
       });

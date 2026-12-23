@@ -200,8 +200,8 @@
     state.propertyAddress = dom.propertyAddress.value.trim();
     state.leaseStartDate = dom.leaseStartDate.value;
     state.leaseEndDate = dom.leaseEndDate.value;
-    state.monthlyRent = parseFloat(dom.monthlyRent.value) || 0;
-    state.securityDeposit = parseFloat(dom.securityDeposit.value) || 0;
+    state.monthlyRent = dom.monthlyRent.value === '' ? '' : Number(dom.monthlyRent.value) || 0;
+    state.securityDeposit = dom.securityDeposit.value === '' ? '' : Number(dom.securityDeposit.value) || 0;
 
     state.landlordName = dom.landlordName.value.trim();
     state.landlordId = dom.landlordId.value.trim();
@@ -216,8 +216,8 @@
     state.compensationAmount = parseFloat(dom.compensationAmount.value) || 0;
     state.specialAgreement = dom.specialAgreement.value.trim();
 
-    state.totalDeposit = parseFloat(dom.totalDeposit.value) || 0;
-    state.deductionTotal = parseFloat(dom.deductionTotal.value) || 0;
+    state.totalDeposit = dom.totalDeposit.value === '' ? '' : Number(dom.totalDeposit.value) || 0;
+    state.deductionTotal = dom.deductionTotal.value === '' ? '' : Number(dom.deductionTotal.value) || 0;
 
     state.bankName = dom.bankName.value.trim();
     state.bankAccount = dom.bankAccount.value.trim();
@@ -234,9 +234,9 @@
 
   // 計算金額淨額
   function calculateFinancials() {
-    state.refundNet = Math.max(0, state.totalDeposit - state.deductionTotal);
+    state.refundNet = Math.max(0, toAmount(state.totalDeposit) - toAmount(state.deductionTotal));
     if (dom.refundNet) {
-      dom.refundNet.value = state.refundNet;
+      dom.refundNet.value = Number.isFinite(state.refundNet) ? state.refundNet : '';
     }
   }
 
@@ -326,7 +326,7 @@
 
     dom.totalDeposit.value = state.totalDeposit;
     dom.deductionTotal.value = state.deductionTotal;
-    dom.refundNet.value = state.refundNet;
+    dom.refundNet.value = Number.isFinite(state.refundNet) ? state.refundNet : '';
     dom.refundMethod.value = state.refundMethod;
     if (dom.bankGroup) {
       dom.bankGroup.style.display = (state.refundMethod === 'bank_transfer') ? 'block' : 'none';
@@ -890,6 +890,7 @@
 
   // 工具函式：千分位數字
   function formatCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     if (isNaN(num)) return '0';
     return Math.round(num).toLocaleString('zh-TW');
   }
@@ -904,7 +905,11 @@
   }
 
   // 工具函式：繁體中文金融大寫金額轉換
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseFinanceAmount(amount) {
+    if (!Number.isFinite(toAmount(amount))) return '新臺幣＿＿＿＿＿＿';
     amount = Math.round(Number(amount));
     if (isNaN(amount) || amount === 0) return '零元整';
     if (amount < 0) return '負' + toChineseFinanceAmount(Math.abs(amount));

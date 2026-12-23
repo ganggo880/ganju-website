@@ -97,7 +97,11 @@ const PRESETS = {
 let state = structuredClone(PRESETS.xiaogangSuite);
 let uploadedPhotoImg = null;
 
+// 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
 function formatMoney(n) {
+  if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
   return Math.round(Number(n) || 0).toLocaleString('zh-TW');
 }
 
@@ -150,7 +154,7 @@ function generateCopyText() {
       `【${state.district}｜${cleanHeadline}】`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `📍 物件社區：${state.district}・${state.communityName}`,
-      `🏠 格局型態：${state.layoutType}｜室內約 ${state.areaPing} 坪`,
+      `🏠 格局型態：${state.layoutType}｜室內約 ${state.areaPing || '＿＿＿＿＿＿'} 坪`,
       `🏢 所在樓層：${state.floorInfo}`,
       `💰 每月租金：NT$ ${formatMoney(state.rentMonthly)} 元／月（押金：${state.depositMonths}）`,
       `🛡️ 服務型態：${state.serviceMode}`,
@@ -166,7 +170,7 @@ function generateCopyText() {
       `  • ${cleanNearby}`,
       ``,
       `💡【相關費用與計收標準（透明公開）】`,
-      `  • 大樓管理／清潔費：${Number(state.mgmtFee) > 0 ? `NT$ ${formatMoney(state.mgmtFee)} 元／月` : '已含於租金內'}`,
+      `  • 大樓管理／清潔費：${!(toAmount(state.mgmtFee) <= 0) ? `NT$ ${formatMoney(state.mgmtFee)} 元／月` : '已含於租金內'}`,
       `  • 車位配置：${state.parkingInfo}`,
       `  • 水電計費：${state.utilityRule}`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
@@ -181,7 +185,7 @@ function generateCopyText() {
       `💰 月租只要 NT$ ${formatMoney(state.rentMonthly)} 元！${state.allowSubsidy ? '（還可申請300億租金補貼🎉）' : ''}`,
       ``,
       `📌 地區社區：${state.district} ${state.communityName}`,
-      `📌 空間格局：${state.layoutType}（約 ${state.areaPing} 坪｜${state.floorInfo}）`,
+      `📌 空間格局：${state.layoutType}（約 ${state.areaPing || '＿＿＿＿＿＿'} 坪｜${state.floorInfo}）`,
       `📌 車位資訊：${state.parkingInfo}`,
       `📌 水電計費：${state.utilityRule}`,
       ``,
@@ -204,8 +208,8 @@ function generateCopyText() {
     `📢【港居精選招租速報｜${state.district}】`,
     `🏠 ${cleanHeadline}`,
     `━━━━━━━━━━━━━━`,
-    `• 格局坪數：${state.layoutType}（${state.areaPing} 坪｜${state.floorInfo}）`,
-    `• 每月租金：NT$ ${formatMoney(state.rentMonthly)} 元（管理費 ${Number(state.mgmtFee) > 0 ? `${formatMoney(state.mgmtFee)} 元` : '內含'}）`,
+    `• 格局坪數：${state.layoutType}（${state.areaPing || '＿＿＿＿＿＿'} 坪｜${state.floorInfo}）`,
+    `• 每月租金：NT$ ${formatMoney(state.rentMonthly)} 元（管理費 ${!(toAmount(state.mgmtFee) <= 0) ? `${formatMoney(state.mgmtFee)} 元` : '內含'}）`,
     `• 專屬福利：${tags.slice(0, 3).join('｜')}`,
     `• 亮點設備：${cleanHighlights}`,
     `• 水電計費：${state.utilityRule}`,
@@ -302,7 +306,7 @@ function renderSocialPosterCanvas() {
   ctx.fillRect(54, 654, 620, 48);
   ctx.fillStyle = '#E2C785';
   ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
-  ctx.fillText(`${state.district}｜${state.layoutType}｜約 ${state.areaPing} 坪｜${state.floorInfo}`, 72, 687);
+  ctx.fillText(`${state.district}｜${state.layoutType}｜約 ${state.areaPing || '＿＿＿＿＿＿'} 坪｜${state.floorInfo}`, 72, 687);
 
   // 大標題（自動截斷保護）
   ctx.fillStyle = '#FFFFFF';
@@ -435,7 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
-      state[key] = isNum ? Number(el.value) || 0 : el.value;
+      state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
       syncUI();
       saveState();
     });

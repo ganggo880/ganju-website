@@ -28,12 +28,16 @@
   };
 
   // 2. 金融繁體中文大寫金額轉換
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (!num || isNaN(num) || num <= 0) return '零元整';
     const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
     const units = ['', '拾', '佰', '仟', '萬', '拾', '佰', '仟', '億'];
     let strNum = Math.floor(num).toString();
-    if (strNum.length > 9) return num.toLocaleString() + ' 元整';
+    if (strNum.length > 9) return showAmount(num) + ' 元整';
 
     let result = '';
     let len = strNum.length;
@@ -228,9 +232,9 @@
 
   // 5. 計算合約與即時連動
   function updateCalculations() {
-    const rent = parseFloat(dom.monthlyRent.value) || 0;
-    const feeRate = parseFloat(dom.feeRate.value) || 0;
-    const authCap = parseFloat(dom.repairAuthCap.value) || 5000;
+    const rent = toAmount(dom.monthlyRent.value);
+    const feeRate = toAmount(dom.feeRate.value);
+    const authCap = toAmount(dom.repairAuthCap.value);
     const years = parseInt(dom.mandateYears.value, 10) || 1;
     const startDateVal = dom.startDate.value || new Date().toISOString().split('T')[0];
 
@@ -251,16 +255,16 @@
       monthlyFee = Math.round(rent * (feeRate / 100));
       netPayout = rent - monthlyFee;
 
-      dom.kpiFeeLabel.textContent = `每月代管服務費 (${feeRate}%)`;
+      dom.kpiFeeLabel.textContent = `每月代管服務費 (${showAmount(feeRate)}%)`;
       dom.kpiPayoutLabel.textContent = '預估每月實匯屋主淨額';
-      dom.kpiFee.textContent = `NT$ ${monthlyFee.toLocaleString()}`;
-      dom.kpiPayout.textContent = `NT$ ${netPayout.toLocaleString()}`;
+      dom.kpiFee.textContent = `NT$ ${showAmount(monthlyFee)}`;
+      dom.kpiPayout.textContent = `NT$ ${showAmount(netPayout)}`;
 
       dom.docContractTitle.textContent = '住宅租賃委託管理契約書';
       dom.docContractSub.textContent = '（符合內政部租賃住宅委託管理定型化契約範本與法規標準）';
-      dom.docRent.textContent = `預定月租金 ${toChineseCurrency(rent)}（NT$ ${rent.toLocaleString()} 元/月）`;
-      dom.docFee.textContent = `每月代管服務報酬按月租金 ${feeRate}% 計收，每月扣取 ${toChineseCurrency(monthlyFee)}（NT$ ${monthlyFee.toLocaleString()} 元）`;
-      dom.docPayout.textContent = `受託人於每月 ${dom.payoutDay.value} 日前，將扣除代管費後之租金淨額 NT$ ${netPayout.toLocaleString()} 元匯入委託人指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
+      dom.docRent.textContent = `預定月租金 ${toChineseCurrency(rent)}（NT$ ${showAmount(rent)} 元/月）`;
+      dom.docFee.textContent = `每月代管服務報酬按月租金 ${showAmount(feeRate)}% 計收，每月扣取 ${toChineseCurrency(monthlyFee)}（NT$ ${showAmount(monthlyFee)} 元）`;
+      dom.docPayout.textContent = `受託人於每月 ${dom.payoutDay.value} 日前，將扣除代管費後之租金淨額 NT$ ${showAmount(netPayout)} 元匯入委託人指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
     } else {
       // 保證包租模式
       monthlyFee = 0;
@@ -269,16 +273,16 @@
       dom.kpiFeeLabel.textContent = '屋主代管費負擔';
       dom.kpiPayoutLabel.textContent = '保證實拿包租租金';
       dom.kpiFee.textContent = 'NT$ 0 (港居全額承擔)';
-      dom.kpiPayout.textContent = `NT$ ${netPayout.toLocaleString()}`;
+      dom.kpiPayout.textContent = `NT$ ${showAmount(netPayout)}`;
 
       dom.docContractTitle.textContent = '租賃住宅包租合約書';
       dom.docContractSub.textContent = '（港居不動產直營保證承租・長期穩定現金流合約）';
-      dom.docRent.textContent = `包租約定租金 ${toChineseCurrency(rent)}（NT$ ${rent.toLocaleString()} 元/月，無論空置皆由港居保證給付）`;
+      dom.docRent.textContent = `包租約定租金 ${toChineseCurrency(rent)}（NT$ ${showAmount(rent)} 元/月，無論空置皆由港居保證給付）`;
       dom.docFee.textContent = '包租期間所有招租、維運、代管成本及租客違約風險全數由港居不動產承擔，屋主免收任何代管手續費。';
-      dom.docPayout.textContent = `港居不動產於每月 ${dom.payoutDay.value} 日前，固定撥付租金 NT$ ${netPayout.toLocaleString()} 元至屋主指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
+      dom.docPayout.textContent = `港居不動產於每月 ${dom.payoutDay.value} 日前，固定撥付租金 NT$ ${showAmount(netPayout)} 元至屋主指定之 ${bankWithBranch()}（帳號：${orBlank(dom.bankAccount.value)}，戶名：${orBlank(dom.bankOwner.value)}）`;
     }
 
-    dom.kpiRent.textContent = `NT$ ${rent.toLocaleString()}`;
+    dom.kpiRent.textContent = `NT$ ${showAmount(rent)}`;
 
     // 更新基本資料
     dom.docOwnerName.textContent = dom.ownerName.value || '未填寫';
@@ -293,14 +297,14 @@
     dom.docPropAddress.textContent = dom.propAddress.value || '未填寫';
     dom.docPropDesc.textContent = `建號/門牌：${dom.propBuildingId.value || '依登記謄本'} ｜ 格局現況：${dom.propLayout.value || '整層住宅'}`;
     dom.docPeriod.textContent = periodText;
-    dom.docRepairAuth.textContent = `單次新台幣 ${toChineseCurrency(authCap)}（NT$ ${authCap.toLocaleString()} 元）以下之突發急迫性修繕，受託人得先行代辦處理並於次期結算，超逾額度需報請委託人同意後施作。`;
+    dom.docRepairAuth.textContent = `單次新台幣 ${toChineseCurrency(authCap)}（NT$ ${showAmount(authCap)} 元）以下之突發急迫性修繕，受託人得先行代辦處理並於次期結算，超逾額度需報請委託人同意後施作。`;
 
     // 更新管理權限清單
     const perms = [];
     if (dom.checkScreening.checked) perms.push('優質租客招募、資格背景審查與租賃信用評鑑 (Tenant Screening)');
     if (dom.checkCheckin.checked) perms.push('住宅交付起租點交、設備現況存證清冊製作與退租點收交還 (Check-in/out)');
     if (dom.checkRentCollect.checked) perms.push('每月租金、水電瓦斯費用代收代繳與專戶明細撥轉 (Rent Collection)');
-    if (dom.checkRepair.checked) perms.push(`附屬設備維修報價、廠商調度代辦（單次授權限額 NT$ ${authCap.toLocaleString()} 元）`);
+    if (dom.checkRepair.checked) perms.push(`附屬設備維修報價、廠商調度代辦（單次授權限額 NT$ ${showAmount(authCap)} 元）`);
     if (dom.checkInspection.checked) perms.push('定期屋況與消防安防設備巡查存證紀錄 (Safety Inspection)');
     if (dom.checkDispute.checked) perms.push('公寓大廈住戶公約監督、違約欠租存證信函催告與糾紛協調 (Legal Notice)');
 
@@ -390,8 +394,8 @@
       dom.propAddress.value = data.propAddress || '';
       dom.propBuildingId.value = data.propBuildingId || '';
       dom.propLayout.value = data.propLayout || '';
-      dom.monthlyRent.value = data.monthlyRent || '25000';
-      dom.feeRate.value = data.feeRate || '10';
+      dom.monthlyRent.value = data.monthlyRent ?? '25000';
+      dom.feeRate.value = data.feeRate ?? '10';
       dom.payoutDay.value = data.payoutDay || '10';
       dom.bankName.value = data.bankName || '';
       dom.bankBranch.value = data.bankBranch || '';
@@ -399,7 +403,7 @@
       dom.bankOwner.value = data.bankOwner || '';
       dom.mandateYears.value = data.mandateYears || '2';
       dom.startDate.value = data.startDate || new Date().toISOString().split('T')[0];
-      dom.repairAuthCap.value = data.repairAuthCap || '5000';
+      dom.repairAuthCap.value = data.repairAuthCap ?? '5000';
 
       updateCalculations();
       showToast('✅ 已成功讀取歷史草稿！');
@@ -410,16 +414,16 @@
 
   // 8. LINE 委託摘要複製
   function copyLineSummary() {
-    const rent = parseFloat(dom.monthlyRent.value) || 0;
+    const rent = toAmount(dom.monthlyRent.value);
     const modeText = currentMode === 'management' ? '【住宅委託代管方案】' : '【長期保證包租方案】';
     const text = `📋 港居不動產・${modeText} 委託契約摘要
 ━━━━━━━━━━━━━━━
 🏠 委託標的：${dom.propAddress.value}
 👤 委託業主：${dom.ownerName.value} 先生/小姐
-💵 約定月租：NT$ ${rent.toLocaleString()} 元/月
-💼 管理模式：${currentMode === 'management' ? `代管服務 (費率 ${dom.feeRate.value}%)` : '全額保證包租 (0代管費)'}
+💵 約定月租：NT$ ${showAmount(rent)} 元/月
+💼 管理模式：${currentMode === 'management' ? `代管服務 (費率 ${showAmount(dom.feeRate.value)}%)` : '全額保證包租 (0代管費)'}
 📅 委託期間：${dom.docPeriod.textContent}
-🔧 修繕授權：單次 NT$ ${parseFloat(dom.repairAuthCap.value || 5000).toLocaleString()} 元免報備快速代辦
+🔧 修繕授權：單次 NT$ ${showAmount(dom.repairAuthCap.value)} 元免報備快速代辦
 🏦 撥付帳戶：${orBlank(dom.bankName.value)}（${orBlank(dom.bankAccount.value)}）
 ━━━━━━━━━━━━━━━
 特許受託機構：港居不動產開發有限公司
@@ -482,12 +486,12 @@
 
     ctx.font = '17px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#334155';
-    const rent = parseFloat(dom.monthlyRent.value) || 0;
-    ctx.fillText(`• 約定月租金額：NT$ ${rent.toLocaleString()} 元/月`, 72, 435);
-    ctx.fillText(`• 受託管理方案：${currentMode === 'management' ? `代管服務方案（每月代管費率 ${dom.feeRate.value}%）` : '保證包租方案（港居保證給付租金，免代管費）'}`, 72, 470);
+    const rent = toAmount(dom.monthlyRent.value);
+    ctx.fillText(`• 約定月租金額：NT$ ${showAmount(rent)} 元/月`, 72, 435);
+    ctx.fillText(`• 受託管理方案：${currentMode === 'management' ? `代管服務方案（每月代管費率 ${showAmount(dom.feeRate.value)}%）` : '保證包租方案（港居保證給付租金，免代管費）'}`, 72, 470);
     ctx.fillText(`• 每月撥款基準：每月 ${dom.payoutDay.value} 日前匯入指定帳戶`, 72, 505);
     ctx.fillText(`• 撥款銀行帳號：${bankWithBranch()}（${orBlank(dom.bankAccount.value)}）`, 72, 540);
-    ctx.fillText(`• 單次修繕授權：新台幣 NT$ ${parseFloat(dom.repairAuthCap.value || 5000).toLocaleString()} 元免報備快速處理`, 72, 575);
+    ctx.fillText(`• 單次修繕授權：新台幣 NT$ ${showAmount(dom.repairAuthCap.value)} 元免報備快速處理`, 72, 575);
 
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 22px "Noto Sans TC", sans-serif';

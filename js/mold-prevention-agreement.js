@@ -7,7 +7,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var fraction = ['角', '分'];
@@ -268,13 +272,13 @@
 
       // 通報時限
       if (previewEls.previewNotifyHours) {
-        previewEls.previewNotifyHours.textContent = formFields.notifyHours.value.trim() || '48';
+        previewEls.previewNotifyHours.textContent = formFields.notifyHours.value.trim() || '＿＿＿＿＿＿';
       }
 
       // 賠償限額
-      const limitVal = Number(formFields.compensationLimit.value) || 5000;
+      const limitVal = toAmount(formFields.compensationLimit.value);
       if (previewEls.previewLimitNum) {
-        previewEls.previewLimitNum.textContent = limitVal.toLocaleString();
+        previewEls.previewLimitNum.textContent = showAmount(limitVal);
       }
       if (previewEls.previewLimitChinese) {
         previewEls.previewLimitChinese.textContent = numberToChineseUppercase(limitVal);
@@ -394,8 +398,8 @@
         const tenant = formFields.tenantName.value.trim() || '（立承諾書人）';
         const tenantId = formFields.tenantIdNo.value.trim() || '—';
         const tenantPhone = formFields.tenantPhone.value.trim() || '—';
-        const notifyH = formFields.notifyHours.value.trim() || '48';
-        const limitVal = Number(formFields.compensationLimit.value) || 5000;
+        const notifyH = formFields.notifyHours.value.trim() || '＿＿＿＿＿＿';
+        const limitVal = toAmount(formFields.compensationLimit.value);
 
         ctx.fillText(`主約編號：${contractNo}`, 64, 182);
         ctx.fillText(`租賃物地址：${address}`, 380, 182);
@@ -448,7 +452,7 @@
         drawClauseTitle('第四條', '家具損害賠償與專業除黴清潔約定');
         drawClauseBody([
           `一、承租人因使用不當致木質家具、床組、壁面發黴毀損，應依折舊殘值照價賠償或負擔除黴費用。`,
-          `二、雙方合意承租人因人為受潮發黴之賠償上限約定為新臺幣 ${limitVal.toLocaleString()} 元整`,
+          `二、雙方合意承租人因人為受潮發黴之賠償上限約定為新臺幣 ${showAmount(limitVal)} 元整`,
           `    （大寫：${numberToChineseUppercase(limitVal)}），退租時由押租保證金優先扣抵清結。`
         ]);
 
@@ -530,8 +534,8 @@
         const tName = formFields.tenantName.value.trim() || '立承諾書人';
         const contractNo = formFields.contractNumber.value.trim() || '主約約定';
         const address = formFields.propertyAddress.value.trim() || '租賃標的現場';
-        const notifyH = formFields.notifyHours.value.trim() || '48';
-        const limitVal = Number(formFields.compensationLimit.value) || 5000;
+        const notifyH = formFields.notifyHours.value.trim() || '＿＿＿＿＿＿';
+        const limitVal = toAmount(formFields.compensationLimit.value);
         const limitChinese = numberToChineseUppercase(limitVal);
         const dateStr = previewEls.previewDate.textContent;
 
@@ -549,7 +553,7 @@
           `3. 空調濾網清洗：冷氣室內機濾網每季定期清水洗滌陰乾，防範出風口滋生黴菌孢子。`,
           `4. 家具保留間隔：木製收納櫃、床架靠牆留設 5~10 公分通風安全間距，杜絕結露悶黴。`,
           `5. 瑕疵及時通報：發現牆面滲水、水痕、壁癌掉漆，承諾於 ${notifyH} 小時內拍照通報（民法第437條）。`,
-          `6. 責任分擔賠償：結構漏水由屋主全額修繕；因個人不良悶濕習慣釀黴，承租人願負擔除黴清潔費（上限 NT$ ${limitVal.toLocaleString()} 元整，${limitChinese}）。`,
+          `6. 責任分擔賠償：結構漏水由屋主全額修繕；因個人不良悶濕習慣釀黴，承租人願負擔除黴清潔費（上限 NT$ ${showAmount(limitVal)} 元整，${limitChinese}）。`,
           `------------------------------`,
           `港居不動產開發有限公司（統編：96797997）`,
           `線上合約查核中心：https://example.com/mold-prevention-agreement.html`
@@ -591,7 +595,7 @@
       try {
         const data = JSON.parse(raw);
         Object.keys(data).forEach((key) => {
-          if (formFields[key] && data[key]) {
+          if (formFields[key] && data[key] !== undefined) {
             formFields[key].value = data[key];
           }
         });

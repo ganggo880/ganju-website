@@ -47,7 +47,11 @@
    * @param {number|string} n 金額數字
    * @returns {string} 中文大寫金額
    */
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseAmount(n) {
+    if (!Number.isFinite(toAmount(n))) return '新台幣＿＿＿＿＿＿';
     const num = Math.floor(Number(n));
     if (isNaN(num) || num <= 0) return '零元整';
     if (num === 0) return '零元整';
@@ -200,23 +204,23 @@
       leaseStartDate: $('#leaseStartDate')?.value || '',
       leaseEndDate: $('#leaseEndDate')?.value || '',
 
-      monthlyRent: $('#monthlyRent')?.value || '15000',
-      rentDueDay: $('#rentDueDay')?.value || '5',
+      monthlyRent: $('#monthlyRent')?.value ?? '',
+      rentDueDay: $('#rentDueDay')?.value ?? '',
       lateFeeMode: $('#lateFeeMode')?.value || 'annual16',
-      depositAmount: $('#depositAmount')?.value || '30000',
+      depositAmount: $('#depositAmount')?.value ?? '',
 
       mgmtFeePayer: $('input[name="mgmtFeePayer"]:checked')?.value || 'tenant',
-      mgmtFeeAmount: $('#mgmtFeeAmount')?.value || '1200',
+      mgmtFeeAmount: $('#mgmtFeeAmount')?.value ?? '',
       mgmtFreeMonths: $('#mgmtFreeMonths')?.value || '0',
 
       utilityType: $('input[name="utilityType"]:checked')?.value || 'submeter',
-      elecPricePerUnit: $('#elecPricePerUnit')?.value || '5.0',
-      waterFeePerPerson: $('#waterFeePerPerson')?.value || '150',
+      elecPricePerUnit: $('#elecPricePerUnit')?.value ?? '',
+      waterFeePerPerson: $('#waterFeePerPerson')?.value ?? '',
 
       chkStrictSmoking: $('#chkStrictSmoking')?.checked ?? true,
       petAllowed: $('input[name="petAllowed"]:checked')?.value || 'yes',
       petDetail: $('#petDetail')?.value || '',
-      petAcCleanFee: $('#petAcCleanFee')?.value || '1250',
+      petAcCleanFee: $('#petAcCleanFee')?.value ?? '',
       chkStigmatized: $('#chkStigmatized')?.checked ?? true,
       chkEmergencyEntry: $('#chkEmergencyEntry')?.checked ?? true,
       chkSevenDayPlumbing: $('#chkSevenDayPlumbing')?.checked ?? true,
@@ -274,10 +278,10 @@
     const data = getFormData();
 
     // 1. 中文大寫租金與押金計算
-    const rentVal = Number(data.monthlyRent) || 0;
-    const rentChinese = numberToChineseAmount(rentVal).replace('新台幣', '').replace('整', '');
-    const depositVal = Number(data.depositAmount) || (rentVal * 2);
-    const depositChinese = numberToChineseAmount(depositVal).replace('新台幣', '').replace('整', '');
+    const rentVal = toAmount(data.monthlyRent);
+    const rentChinese = numberToChineseAmount(rentVal).replace('新台幣', '').replace('元整', '');
+    const depositVal = toAmount(data.depositAmount);
+    const depositChinese = numberToChineseAmount(depositVal).replace('新台幣', '').replace('元整', '');
 
     if ($('#monthlyRentChinese')) $('#monthlyRentChinese').value = numberToChineseAmount(rentVal);
     if ($('#depositAmountChinese')) $('#depositAmountChinese').value = numberToChineseAmount(depositVal);
@@ -326,11 +330,11 @@
     $$('.view-lease-end').forEach(el => el.textContent = toMinguoDateString(data.leaseEndDate));
     $$('.view-lease-duration').forEach(el => el.textContent = leaseDuration);
 
-    $$('.view-monthly-rent').forEach(el => el.textContent = Number(data.monthlyRent || 0).toLocaleString());
+    $$('.view-monthly-rent').forEach(el => el.textContent = showAmount(data.monthlyRent));
     $$('.view-monthly-rent-chinese').forEach(el => el.textContent = rentChinese + '元整');
-    $$('.view-deposit').forEach(el => el.textContent = Number(depositVal).toLocaleString());
+    $$('.view-deposit').forEach(el => el.textContent = showAmount(depositVal));
     $$('.view-deposit-chinese').forEach(el => el.textContent = depositChinese + '元整');
-    $$('.view-rent-due-day').forEach(el => el.textContent = data.rentDueDay || '5');
+    $$('.view-rent-due-day').forEach(el => el.textContent = data.rentDueDay || '＿＿＿＿＿＿');
     const lateFeeCfg = LATE_FEE_MODES[data.lateFeeMode] || LATE_FEE_MODES.annual16;
     $$('.view-late-fee-clause').forEach(el => el.innerHTML = lateFeeCfg.previewHtml);
 
@@ -346,7 +350,7 @@
         el.innerHTML = '大樓管理費由 <strong>甲方（出租人）</strong> 負擔。';
       } else {
         const freeNote = Number(data.mgmtFreeMonths) > 0 ? `（首 ${data.mgmtFreeMonths} 個月享免繳優惠）` : '';
-        el.innerHTML = `每月新台幣 <strong>${Number(data.mgmtFeeAmount || 0).toLocaleString()}</strong> 元整，由 <strong>乙方（承租人）</strong> 負擔並按期繳納${freeNote}。`;
+        el.innerHTML = `每月新台幣 <strong>${showAmount(data.mgmtFeeAmount)}</strong> 元整，由 <strong>乙方（承租人）</strong> 負擔並按期繳納${freeNote}。`;
       }
     });
 
@@ -355,7 +359,7 @@
       if (data.utilityType === 'bills') {
         el.innerHTML = '台水、台電、天然瓦斯費依公用事業出具之獨立帳單，由 <strong>乙方憑單自行按期繳納</strong>。';
       } else {
-        el.innerHTML = `採用獨立分表電度每度新台幣 <strong>${data.elecPricePerUnit}</strong> 元計收；定額水費每人每月新台幣 <strong>${data.waterFeePerPerson}</strong> 元整，每月隨租金一併向甲方結清找補。`;
+        el.innerHTML = `採用獨立分表電度每度新台幣 <strong>${data.elecPricePerUnit || '＿＿＿＿＿＿'}</strong> 元計收；定額水費每人每月新台幣 <strong>${data.waterFeePerPerson || '＿＿＿＿＿＿'}</strong> 元整，每月隨租金一併向甲方結清找補。`;
       }
     });
 
@@ -364,7 +368,7 @@
       if (data.petAllowed === 'no') {
         el.innerHTML = '<strong>全區嚴禁飼養任何寵物</strong>。未經甲方書面同意，私自攜帶或飼養寵物者，處以違約金 <strong>新台幣 10,000 元整</strong>，並須於 24 小時內將寵物帶離租屋處，甲方並得據此立即解除租約。';
       } else {
-        el.innerHTML = `雙方合意同意飼養指定寵物：<strong>${data.petDetail || '指定寵物 1 隻'}</strong>。乙方應嚴格防止寵物製造噪音吠叫、抓咬破壞傢俱裝潢及隨意便溺異味。租期屆滿退租時，除進行全屋無異味深層打掃外，室內冷氣機須進行專業深層清洗，乙方同意負擔每台新台幣 <strong>${Number(data.petAcCleanFee || 1250).toLocaleString()}</strong> 元之冷氣清洗分攤費。`;
+        el.innerHTML = `雙方合意同意飼養指定寵物：<strong>${data.petDetail || '指定寵物 1 隻'}</strong>。乙方應嚴格防止寵物製造噪音吠叫、抓咬破壞傢俱裝潢及隨意便溺異味。租期屆滿退租時，除進行全屋無異味深層打掃外，室內冷氣機須進行專業深層清洗，乙方同意負擔每台新台幣 <strong>${showAmount(data.petAcCleanFee)}</strong> 元之冷氣清洗分攤費。`;
       }
     });
 
@@ -558,9 +562,9 @@
    */
   function downloadMarkdown() {
     const data = getFormData();
-    const rentVal = Number(data.monthlyRent) || 0;
+    const rentVal = toAmount(data.monthlyRent);
     const rentChinese = numberToChineseAmount(rentVal);
-    const depositVal = Number(data.depositAmount) || (rentVal * 2);
+    const depositVal = toAmount(data.depositAmount);
     const depositChinese = numberToChineseAmount(depositVal);
     const movingDays = calculateDaysDiff(data.movingStartDate, data.movingEndDate);
     const leaseDuration = calculateLeaseDuration(data.leaseStartDate, data.leaseEndDate);
@@ -588,23 +592,23 @@
 
     const lateFeeCfg = LATE_FEE_MODES[data.lateFeeMode] || LATE_FEE_MODES.annual16;
     md += `### 第三條：租金約定、繳納方式與違約金\n`;
-    md += `1. **月租金額**：${rentChinese}（NT$ ${rentVal.toLocaleString()} 元），每月 ${data.rentDueDay} 日前繳納。\n`;
+    md += `1. **月租金額**：${rentChinese}（NT$ ${showAmount(rentVal)} 元），每月 ${data.rentDueDay || '＿＿＿＿＿＿'} 日前繳納。\n`;
     md += `2. **指定帳戶**：${data.bankName} ｜ 戶名：${data.landlordRep} ｜ 帳號：\`${data.bankAccount}\`\n`;
     md += `3. **遲延繳納與終止契約法定要件**：${lateFeeCfg.mdText} 依租賃條例第10條及民法第440條，遲付租金總額達二個月之租額經相當期限催告仍未付清，甲方得檢附事證於終止前三十日書面通知終止租約。租約消滅未返還房屋者，甲方明示不以不定期限繼續契約，並依住宅租賃定型化契約應記載事項第15點按房租日額貳倍計收相當月租金額及違約金。\n\n`;
 
     md += `### 第四條：押金（保證金）\n`;
-    md += `押金額度為 ${depositChinese}（NT$ ${depositVal.toLocaleString()} 元），簽約時一次全額交付。\n\n`;
+    md += `押金額度為 ${depositChinese}（NT$ ${showAmount(depositVal)} 元），簽約時一次全額交付。\n\n`;
 
     md += `### 第五條：大樓管理費與公用事業水電\n`;
     if (data.mgmtFeePayer === 'landlord') {
       md += `1. **大樓管理費**：由甲方負擔。\n`;
     } else {
-      md += `1. **大樓管理費**：每月 NT$ ${Number(data.mgmtFeeAmount).toLocaleString()} 元，由乙方按期負擔。\n`;
+      md += `1. **大樓管理費**：每月 NT$ ${showAmount(data.mgmtFeeAmount)} 元，由乙方按期負擔。\n`;
     }
     if (data.utilityType === 'bills') {
       md += `2. **水電費用**：依公用事業獨立帳單由乙方自行繳納。\n\n`;
     } else {
-      md += `2. **水電費用**：獨立電表每度 NT$ ${data.elecPricePerUnit} 元；定額水費每人每月 NT$ ${data.waterFeePerPerson} 元。\n\n`;
+      md += `2. **水電費用**：獨立電表每度 NT$ ${data.elecPricePerUnit || '＿＿＿＿＿＿'} 元；定額水費每人每月 NT$ ${data.waterFeePerPerson || '＿＿＿＿＿＿'} 元。\n\n`;
     }
 
     md += `### 第六條：房屋用途與嚴禁神明廳\n`;
@@ -617,7 +621,7 @@
     if (data.petAllowed === 'no') {
       md += `全區嚴禁飼養任何寵物，違者罰款新台幣 10,000 元並限期帶離。\n\n`;
     } else {
-      md += `同意飼養指定寵物：${data.petDetail}。退租時每台冷氣機須進行專業深層清洗，乙方分擔每台 NT$ ${Number(data.petAcCleanFee).toLocaleString()} 元。\n\n`;
+      md += `同意飼養指定寵物：${data.petDetail}。退租時每台冷氣機須進行專業深層清洗，乙方分擔每台 NT$ ${showAmount(data.petAcCleanFee)} 元。\n\n`;
     }
 
     md += `### 第九條：鑰匙磁扣遺失與到場開門費\n`;
@@ -742,6 +746,7 @@
     const monthlyRentInput = $('#monthlyRent');
     if (monthlyRentInput) {
       monthlyRentInput.addEventListener('change', () => {
+        if (monthlyRentInput.value === '') return renderPreview();
         const val = Number(monthlyRentInput.value) || 0;
         const depositInput = $('#depositAmount');
         if (depositInput && (!depositInput.value || Number(depositInput.value) === 0 || Number(depositInput.value) === val * 2 || confirm('是否將押金額度自動同步為 2 個月租金（NT$ ' + (val * 2).toLocaleString() + '）？'))) {

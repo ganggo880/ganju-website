@@ -24,7 +24,11 @@ function escapeHtml(str) {
 /**
  * 轉換阿拉伯數字為台灣法務正式中文大寫金額
  */
+// 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
 function toChineseCurrency(num) {
+  if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
   const n = Math.abs(Math.round(Number(num) || 0));
   if (n === 0) return '新臺幣 零元整';
 
@@ -128,8 +132,8 @@ function saveState() {
  * 核心結算計算器
  */
 function calculateDeposit() {
-  const monthlyRent = Math.max(0, Number(state.monthlyRent) || 0);
-  const depositHeld = Math.max(0, Number(state.depositHeld) || 0);
+  const monthlyRent = Math.max(0, toAmount(state.monthlyRent));
+  const depositHeld = Math.max(0, toAmount(state.depositHeld));
 
   // 1. 提前終止租約違約金（法定上限：1個月租金）
   const legalMaxPenalty = monthlyRent;
@@ -138,30 +142,30 @@ function calculateDeposit() {
   let isOverLegalPenalty = false;
 
   if (state.terminationType === 'tenant_early') {
-    const rawPenalty = Math.max(0, Number(state.customPenaltyAmount) || 0);
+    const rawPenalty = Math.max(0, toAmount(state.customPenaltyAmount));
     isOverLegalPenalty = rawPenalty > legalMaxPenalty && legalMaxPenalty > 0;
     penaltyDeduction = rawPenalty;
   } else if (state.terminationType === 'landlord_early') {
-    landlordCompensation = Math.max(0, Number(state.customPenaltyAmount) || 0);
+    landlordCompensation = Math.max(0, toAmount(state.customPenaltyAmount));
   }
 
   // 2. 破日租金退補
   const baseDays = Math.max(1, Number(state.baseDays) || 30);
-  const proratedDays = Math.max(0, Number(state.proratedDays) || 0);
+  const proratedDays = Math.max(0, toAmount(state.proratedDays));
   const dailyRent = monthlyRent / baseDays;
-  const proratedAmount = Math.round(dailyRent * proratedDays);
+  const proratedAmount = state.proratedMode === 'none' ? 0 : Math.round(dailyRent * proratedDays);
 
   const rentRefundAdd = state.proratedMode === 'refund' ? proratedAmount : 0;
   const rentUnpaidDeduct = state.proratedMode === 'charge' ? proratedAmount : 0;
 
   // 3. 最後一期水電瓦斯管理費結算
-  const elecPrev = Math.max(0, Number(state.elecPrev) || 0);
-  const elecCurr = Math.max(elecPrev, Number(state.elecCurr) || 0);
+  const elecPrev = Math.max(0, toAmount(state.elecPrev));
+  const elecCurr = Math.max(elecPrev, toAmount(state.elecCurr));
   const elecUsedKwh = Number((elecCurr - elecPrev).toFixed(1));
-  const elecRate = Math.max(0, Number(state.elecRate) || 0);
+  const elecRate = Math.max(0, toAmount(state.elecRate));
   const finalElecFee = Math.round(elecUsedKwh * elecRate);
-  const waterUnpaid = Math.max(0, Number(state.waterUnpaid) || 0);
-  const gasMgmtUnpaid = Math.max(0, Number(state.gasMgmtUnpaid) || 0);
+  const waterUnpaid = Math.max(0, toAmount(state.waterUnpaid));
+  const gasMgmtUnpaid = Math.max(0, toAmount(state.gasMgmtUnpaid));
   const totalUtilityDeduct = finalElecFee + waterUnpaid + gasMgmtUnpaid;
 
   // 4. 自訂加減項（修繕扣款、清潔費、磁扣退費等）
@@ -169,7 +173,7 @@ function calculateDeposit() {
   let customDeductTotal = 0;
 
   state.items.forEach((it) => {
-    const amt = Math.max(0, Number(it.amount) || 0);
+    const amt = Math.max(0, toAmount(it.amount));
     if (it.type === 'add') {
       customAddTotal += amt;
     } else {
@@ -236,7 +240,7 @@ function renderAdjustItems() {
         <input type="text" aria-label="項目說明 ${idx + 1}" data-item-field="title" data-item-id="${escapeHtml(item.id)}" value="${escapeHtml(item.title)}" placeholder="例：退租清潔費 / 磁扣退還">
       </div>
       <div class="deposit-field">
-        <input type="number" aria-label="金額 ${idx + 1}" min="0" step="1" data-item-field="amount" data-item-id="${escapeHtml(item.id)}" value="${Number(item.amount) || 0}">
+        <input type="number" aria-label="金額 ${idx + 1}" min="0" step="1" data-item-field="amount" data-item-id="${escapeHtml(item.id)}" value="${escapeHtml(item.amount)}">
       </div>
       <button type="button" class="adjust-remove-btn" data-remove-item="${escapeHtml(item.id)}" aria-label="刪除項目 ${escapeHtml(item.title)}" title="刪除此項目">
         <i class="fa-solid fa-trash-can"></i>
@@ -266,7 +270,7 @@ function renderConfirmationSheet(calc) {
     if (calc.isOverLegalPenalty) {
       penaltyBanner.classList.add('warning');
       penaltyBanner.innerHTML = `
-        <span><i class="fa-solid fa-triangle-exclamation"></i> ⚠️ 法定上限警示：依內政部住宅租賃定型化契約第14點，提前終止租約最高違約金不得超過「1個月租金 ($${calc.legalMaxPenalty.toLocaleString()})」！</span>
+        <span><i class="fa-solid fa-triangle-exclamation"></i> ⚠️ 法定上限警示：依內政部住宅租賃定型化契約第14點，提前終止租約最高違約金不得超過「1個月租金 ($${showAmount(calc.legalMaxPenalty)})」！</span>
         <button type="button" class="deposit-btn" id="capPenaltyToLegalBtn" style="min-height: 36px; padding: 4px 10px; font-size: 0.78rem;">一鍵改為法定上限</button>
       `;
       const capBtn = document.getElementById('capPenaltyToLegalBtn');
@@ -281,8 +285,8 @@ function renderConfirmationSheet(calc) {
       }
     } else {
       penaltyBanner.classList.remove('warning');
-      penaltyBanner.innerHTML = `
-        <span><i class="fa-solid fa-circle-check"></i> ✅ 符合內政部住宅租賃定型化契約規範（期滿合意退租或違約金未超逾 1 個月租金上限 $${calc.legalMaxPenalty.toLocaleString()}）</span>
+      penaltyBanner.innerHTML = !Number.isFinite(calc.legalMaxPenalty - calc.penaltyDeduction) ? '<span>請先填寫月租金與違約金，才能檢核法定上限</span>' : `
+        <span><i class="fa-solid fa-circle-check"></i> ✅ 符合內政部住宅租賃定型化契約規範（期滿合意退租或違約金未超逾 1 個月租金上限 $${showAmount(calc.legalMaxPenalty)}）</span>
       `;
     }
   }
@@ -303,7 +307,7 @@ function renderConfirmationSheet(calc) {
   setTxt('infoAddress', state.propertyAddress || '—');
   setTxt('infoLandlord', state.landlordName || '—');
   setTxt('infoTenant', state.tenantName || '—');
-  setTxt('infoMonthlyRent', `NT$ ${calc.monthlyRent.toLocaleString()} / 月`);
+  setTxt('infoMonthlyRent', `NT$ ${showAmount(calc.monthlyRent)} / 月`);
 
   // 組裝結算明細列
   const rows = [];
@@ -315,7 +319,7 @@ function renderConfirmationSheet(calc) {
     cls: 'amt-plus'
   });
 
-  if (calc.landlordCompensation > 0) {
+  if (!(calc.landlordCompensation <= 0)) {
     rows.push({
       category: '【加項】出租人提前終止租約補償金',
       detail: '依契約約定由出租人補償承租人',
@@ -325,10 +329,10 @@ function renderConfirmationSheet(calc) {
     });
   }
 
-  if (calc.rentRefundAdd > 0) {
+  if (!(calc.rentRefundAdd <= 0)) {
     rows.push({
       category: '【加項】當期預繳未住滿破日租金退還',
-      detail: `按每月 $${calc.monthlyRent.toLocaleString()} ÷ ${calc.baseDays}日 × 退還 ${calc.proratedDays}日`,
+      detail: `按每月 $${showAmount(calc.monthlyRent)} ÷ ${calc.baseDays}日 × 退還 ${showAmount(calc.proratedDays)}日`,
       sign: '+',
       amount: calc.rentRefundAdd,
       cls: 'amt-plus'
@@ -336,51 +340,51 @@ function renderConfirmationSheet(calc) {
   }
 
   state.items
-    .filter((i) => i.type === 'add' && Number(i.amount) > 0)
+    .filter((i) => i.type === 'add' && !(toAmount(i.amount) <= 0))
     .forEach((i) => {
       rows.push({
         category: `【加項】${i.title || '其他退還項目'}`,
         detail: '退租點交核定加項',
         sign: '+',
-        amount: Number(i.amount) || 0,
+        amount: toAmount(i.amount),
         cls: 'amt-plus'
       });
     });
 
-  if (calc.penaltyDeduction > 0) {
+  if (!(calc.penaltyDeduction <= 0)) {
     rows.push({
       category: '【減項】提前終止租約違約金',
-      detail: `依租賃契約約定扣抵（法定上限1個月 $${calc.legalMaxPenalty.toLocaleString()}）`,
+      detail: `依租賃契約約定扣抵（法定上限1個月 $${showAmount(calc.legalMaxPenalty)}）`,
       sign: '-',
       amount: calc.penaltyDeduction,
       cls: 'amt-minus'
     });
   }
 
-  if (calc.rentUnpaidDeduct > 0) {
+  if (!(calc.rentUnpaidDeduct <= 0)) {
     rows.push({
       category: '【減項】延後退租／未結清破日租金補收',
-      detail: `按每月 $${calc.monthlyRent.toLocaleString()} ÷ ${calc.baseDays}日 × 補收 ${calc.proratedDays}日`,
+      detail: `按每月 $${showAmount(calc.monthlyRent)} ÷ ${calc.baseDays}日 × 補收 ${showAmount(calc.proratedDays)}日`,
       sign: '-',
       amount: calc.rentUnpaidDeduct,
       cls: 'amt-minus'
     });
   }
 
-  if (calc.finalElecFee > 0) {
+  if (!(calc.finalElecFee <= 0)) {
     rows.push({
       category: '【減項】最後一期未結清電費',
-      detail: `電表 ${calc.elecPrev} → ${calc.elecCurr} 度（用電 ${calc.elecUsedKwh} 度 × ${calc.elecRate.toFixed(2)} 元/度）`,
+      detail: `電表 ${showAmount(calc.elecPrev)} → ${showAmount(calc.elecCurr)} 度（用電 ${showAmount(calc.elecUsedKwh)} 度 × ${Number.isFinite(calc.elecRate) ? calc.elecRate.toFixed(2) : '＿＿＿＿＿＿'} 元/度）`,
       sign: '-',
       amount: calc.finalElecFee,
       cls: 'amt-minus'
     });
   }
 
-  if (calc.waterUnpaid > 0 || calc.gasMgmtUnpaid > 0) {
+  if (!(calc.waterUnpaid <= 0) || !(calc.gasMgmtUnpaid <= 0)) {
     rows.push({
       category: '【減項】最後一期未結清水費、瓦斯與管理費',
-      detail: `水費 $${calc.waterUnpaid.toLocaleString()} ＋ 瓦斯/管理費 $${calc.gasMgmtUnpaid.toLocaleString()}`,
+      detail: `水費 $${showAmount(calc.waterUnpaid)} ＋ 瓦斯/管理費 $${showAmount(calc.gasMgmtUnpaid)}`,
       sign: '-',
       amount: calc.waterUnpaid + calc.gasMgmtUnpaid,
       cls: 'amt-minus'
@@ -388,13 +392,13 @@ function renderConfirmationSheet(calc) {
   }
 
   state.items
-    .filter((i) => i.type === 'deduct' && Number(i.amount) > 0)
+    .filter((i) => i.type === 'deduct' && !(toAmount(i.amount) <= 0))
     .forEach((i) => {
       rows.push({
         category: `【減項】${i.title || '設備損壞修繕／清潔扣款'}`,
         detail: '退租點交雙方合意核定扣款',
         sign: '-',
-        amount: Number(i.amount) || 0,
+        amount: toAmount(i.amount),
         cls: 'amt-minus'
       });
     });
@@ -409,7 +413,7 @@ function renderConfirmationSheet(calc) {
           <strong>${escapeHtml(r.category)}</strong>
           <div style="font-size: 0.77rem; color: var(--text-muted); margin-top: 2px;">${escapeHtml(r.detail)}</div>
         </td>
-        <td class="${r.cls}">${r.sign} NT$ ${r.amount.toLocaleString()}</td>
+        <td class="${r.cls}">${r.sign} NT$ ${showAmount(r.amount)}</td>
       </tr>
     `
       )
@@ -423,15 +427,15 @@ function renderConfirmationSheet(calc) {
   const finalNumber = document.getElementById('depFinalNumber');
 
   if (finalBanner && finalLabel && finalChinese && finalNumber) {
-    if (calc.netRefund >= 0) {
+    if (!(calc.netRefund < 0)) {
       finalBanner.classList.remove('shortfall');
       finalLabel.textContent = '✅ 結算後應退還承租人押金淨額（應退總計 － 應扣總計）';
-      finalNumber.textContent = `NT$ ${calc.netRefund.toLocaleString()}`;
+      finalNumber.textContent = `NT$ ${showAmount(calc.netRefund)}`;
       finalChinese.textContent = `大寫金額：${calc.chineseAmount}`;
     } else {
       finalBanner.classList.add('shortfall');
       finalLabel.textContent = '⚠️ 押金不足抵扣，承租人尚須補繳差額';
-      finalNumber.textContent = `尚須補繳 NT$ ${Math.abs(calc.netRefund).toLocaleString()}`;
+      finalNumber.textContent = `尚須補繳 NT$ ${showAmount(Math.abs(calc.netRefund))}`;
       finalChinese.textContent = `大寫金額：${calc.chineseAmount}`;
     }
   }
@@ -531,29 +535,29 @@ function initSignaturePad(canvasId, clearBtnId, stateKey) {
  */
 function buildLineSummaryText(calc) {
   const itemLines = state.items
-    .filter((i) => Number(i.amount) > 0)
-    .map((i) => `• ${i.type === 'add' ? '【加項】' : '【扣項】'}${i.title}：${i.type === 'add' ? '+' : '-'}NT$ ${Number(i.amount).toLocaleString()}`);
+    .filter((i) => !(toAmount(i.amount) <= 0))
+    .map((i) => `• ${i.type === 'add' ? '【加項】' : '【扣項】'}${i.title}：${i.type === 'add' ? '+' : '-'}NT$ ${showAmount(i.amount)}`);
 
   return [
     `【💰 住宅退租押金結算暨返還確認單】`,
     `🏠 租賃標的：${state.propertyAddress}`,
     `👤 承租人：${state.tenantName} ｜ 退租日期：${state.moveOutDate}`,
     `──────────────────`,
-    `📥 應退還加項合計：NT$ ${calc.totalAdditions.toLocaleString()} 元`,
-    `• 原收押金總額：+NT$ ${calc.depositHeld.toLocaleString()}`,
-    calc.rentRefundAdd > 0 ? `• 預繳未滿月租金退還 (${calc.proratedDays}日)：+NT$ ${calc.rentRefundAdd.toLocaleString()}` : null,
-    calc.landlordCompensation > 0 ? `• 出租人提前解約補償：+NT$ ${calc.landlordCompensation.toLocaleString()}` : null,
+    `📥 應退還加項合計：NT$ ${showAmount(calc.totalAdditions)} 元`,
+    `• 原收押金總額：+NT$ ${showAmount(calc.depositHeld)}`,
+    !(calc.rentRefundAdd <= 0) ? `• 預繳未滿月租金退還 (${showAmount(calc.proratedDays)}日)：+NT$ ${showAmount(calc.rentRefundAdd)}` : null,
+    !(calc.landlordCompensation <= 0) ? `• 出租人提前解約補償：+NT$ ${showAmount(calc.landlordCompensation)}` : null,
     `──────────────────`,
-    `📤 應扣除減項合計：-NT$ ${calc.totalDeductions.toLocaleString()} 元`,
-    calc.penaltyDeduction > 0 ? `• 提前終止租約違約金：-NT$ ${calc.penaltyDeduction.toLocaleString()}` : null,
-    calc.rentUnpaidDeduct > 0 ? `• 延後退租補收租金 (${calc.proratedDays}日)：-NT$ ${calc.rentUnpaidDeduct.toLocaleString()}` : null,
-    `• 最後一期電費 (${calc.elecPrev}→${calc.elecCurr}度，共${calc.elecUsedKwh}度)：-NT$ ${calc.finalElecFee.toLocaleString()}`,
-    `• 最後一期水費與瓦斯管理費：-NT$ ${(calc.waterUnpaid + calc.gasMgmtUnpaid).toLocaleString()}`,
+    `📤 應扣除減項合計：-NT$ ${showAmount(calc.totalDeductions)} 元`,
+    !(calc.penaltyDeduction <= 0) ? `• 提前終止租約違約金：-NT$ ${showAmount(calc.penaltyDeduction)}` : null,
+    !(calc.rentUnpaidDeduct <= 0) ? `• 延後退租補收租金 (${showAmount(calc.proratedDays)}日)：-NT$ ${showAmount(calc.rentUnpaidDeduct)}` : null,
+    `• 最後一期電費 (${showAmount(calc.elecPrev)}→${showAmount(calc.elecCurr)}度，共${showAmount(calc.elecUsedKwh)}度)：-NT$ ${showAmount(calc.finalElecFee)}`,
+    `• 最後一期水費與瓦斯管理費：-NT$ ${showAmount(calc.waterUnpaid + calc.gasMgmtUnpaid)}`,
     ...itemLines,
     `──────────────────`,
-    calc.netRefund >= 0
-      ? `✅ 最終應退還押金淨額：NT$ ${calc.netRefund.toLocaleString()} 元（${calc.chineseAmount}）`
-      : `⚠️ 押金不足抵扣，尚須補繳：NT$ ${Math.abs(calc.netRefund).toLocaleString()} 元`,
+    !(calc.netRefund < 0)
+      ? `✅ 最終應退還押金淨額：NT$ ${showAmount(calc.netRefund)} 元（${calc.chineseAmount}）`
+      : `⚠️ 押金不足抵扣，尚須補繳：NT$ ${showAmount(Math.abs(calc.netRefund))} 元`,
     `🏦 退還匯款帳戶：${state.refundBankInfo.trim() || REFUND_BANK_FALLBACK}`,
     `📌 返還方式：${state.settlementMethod}`,
     `（由 港居不動產包租代管數位系統 產出）`
@@ -609,7 +613,7 @@ function downloadSettlementCardImage(calc) {
 
   ctx.fillStyle = '#475569';
   ctx.font = '18px "Noto Sans TC", sans-serif';
-  ctx.fillText(`原約定月租：NT$ ${calc.monthlyRent.toLocaleString()} / 月 ｜ 原收押金：NT$ ${calc.depositHeld.toLocaleString()}`, 64, 270);
+  ctx.fillText(`原約定月租：NT$ ${showAmount(calc.monthlyRent)} / 月 ｜ 原收押金：NT$ ${showAmount(calc.depositHeld)}`, 64, 270);
 
   // 繪製主要加減項摘要盒
   const drawSummaryRow = (y, label, desc, valStr, isMinus) => {
@@ -637,34 +641,34 @@ function downloadSettlementCardImage(calc) {
   drawSummaryRow(
     324,
     '1. 應退還加項總額（含原收押金與退還款項）',
-    `原收押金 $${calc.depositHeld.toLocaleString()} ＋ 破日退租/磁扣等加項 $${(calc.totalAdditions - calc.depositHeld).toLocaleString()}`,
-    `+ NT$ ${calc.totalAdditions.toLocaleString()}`,
+    `原收押金 $${showAmount(calc.depositHeld)} ＋ 破日退租/磁扣等加項 $${showAmount(calc.totalAdditions - calc.depositHeld)}`,
+    `+ NT$ ${showAmount(calc.totalAdditions)}`,
     false
   );
 
   drawSummaryRow(
     402,
     '2. 最後一期水電、瓦斯與管理費結算扣款',
-    `電表 ${calc.elecPrev}→${calc.elecCurr}度 ($${calc.finalElecFee.toLocaleString()}) ＋ 水費/瓦斯管理費 $${(calc.waterUnpaid + calc.gasMgmtUnpaid).toLocaleString()}`,
-    `- NT$ ${calc.totalUtilityDeduct.toLocaleString()}`,
+    `電表 ${showAmount(calc.elecPrev)}→${showAmount(calc.elecCurr)}度 ($${showAmount(calc.finalElecFee)}) ＋ 水費/瓦斯管理費 $${showAmount(calc.waterUnpaid + calc.gasMgmtUnpaid)}`,
+    `- NT$ ${showAmount(calc.totalUtilityDeduct)}`,
     true
   );
 
   drawSummaryRow(
     480,
     '3. 違約金、破日補收與修繕清潔扣款合計',
-    `違約金/破日補收 $${(calc.penaltyDeduction + calc.rentUnpaidDeduct).toLocaleString()} ＋ 修繕清潔扣項 $${calc.customDeductTotal.toLocaleString()}`,
-    `- NT$ ${(calc.penaltyDeduction + calc.rentUnpaidDeduct + calc.customDeductTotal).toLocaleString()}`,
+    `違約金/破日補收 $${showAmount(calc.penaltyDeduction + calc.rentUnpaidDeduct)} ＋ 修繕清潔扣項 $${showAmount(calc.customDeductTotal)}`,
+    `- NT$ ${showAmount(calc.penaltyDeduction + calc.rentUnpaidDeduct + calc.customDeductTotal)}`,
     true
   );
 
   // 最終應退淨額大橫幅
-  ctx.fillStyle = calc.netRefund >= 0 ? '#1A365D' : '#9B2C2C';
+  ctx.fillStyle = !(calc.netRefund < 0) ? '#1A365D' : '#9B2C2C';
   ctx.fillRect(64, 550, 692, 92);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 21px "Noto Sans TC", sans-serif';
-  ctx.fillText(calc.netRefund >= 0 ? '結算後應退還承租人押金淨額' : '押金不足抵扣・承租人尚須補繳', 86, 588);
+  ctx.fillText(!(calc.netRefund < 0) ? '結算後應退還承租人押金淨額' : '押金不足抵扣・承租人尚須補繳', 86, 588);
 
   ctx.fillStyle = '#FBD38D';
   ctx.font = '16px "Noto Sans TC", sans-serif';
@@ -672,7 +676,7 @@ function downloadSettlementCardImage(calc) {
 
   ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(`NT$ ${Math.abs(calc.netRefund).toLocaleString()}`, 734, 608);
+  ctx.fillText(`NT$ ${showAmount(Math.abs(calc.netRefund))}`, 734, 608);
   ctx.textAlign = 'left';
 
   // 匯款資訊與結清聲明
@@ -766,9 +770,9 @@ function bindEvents() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
-      state[key] = isNumber ? Number(el.value) || 0 : el.value;
+      state[key] = isNumber ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
       if (id === 'terminationTypeSelect' && state.terminationType === 'tenant_early' && !state.customPenaltyAmount) {
-        state.customPenaltyAmount = Number(state.monthlyRent) || 0;
+        state.customPenaltyAmount = state.monthlyRent;
         const penEl = document.getElementById('customPenaltyInput');
         if (penEl) penEl.value = state.customPenaltyAmount;
       }
@@ -808,7 +812,7 @@ function bindEvents() {
       if (!item) return;
 
       if (field === 'amount') {
-        item.amount = Number(target.value) || 0;
+        item.amount = target.value === '' ? '' : Number(target.value) || 0;
       } else {
         item[field] = target.value;
       }

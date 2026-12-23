@@ -12,7 +12,11 @@
   var UNITS = ['', '拾', '佰', '仟'];
   var BIG_UNITS = ['', '萬', '億'];
 
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toFinancialChinese(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     num = parseInt(num, 10);
     if (isNaN(num) || num === 0) return '零元整';
     if (num < 0) return '負' + toFinancialChinese(Math.abs(num));
@@ -61,6 +65,7 @@
 
   // 格式化千分位
   function formatMoney(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     var val = parseInt(num, 10);
     if (isNaN(val)) return '0';
     return val.toLocaleString('zh-TW');
@@ -252,9 +257,9 @@
         docNumber: document.getElementById('docNumber').value || '＿＿＿＿＿＿',
         agreementDate: document.getElementById('agreementDate').value || '＿＿＿＿＿＿',
         propertyAddress: document.getElementById('propertyAddress').value || '＿＿＿＿＿＿',
-        monthlyRent: parseInt(document.getElementById('monthlyRent').value, 10) || 28000,
-        houseValue: parseInt(document.getElementById('houseValue').value, 10) || 450000,
-        landValue: parseInt(document.getElementById('landValue').value, 10) || 680000,
+        monthlyRent: toAmount(document.getElementById('monthlyRent').value),
+        houseValue: toAmount(document.getElementById('houseValue').value),
+        landValue: toAmount(document.getElementById('landValue').value),
         landlordName: document.getElementById('landlordName').value || '＿＿＿＿＿＿',
         landlordId: document.getElementById('landlordId').value || '＿＿＿＿＿＿',
         landlordPhone: document.getElementById('landlordPhone').value || '＿＿＿＿＿＿',
@@ -266,8 +271,8 @@
         companyName: document.getElementById('companyName').value || '＿＿＿＿＿＿',
         companyUnifiedId: document.getElementById('companyUnifiedId').value || '＿＿＿＿＿＿',
         businessType: document.getElementById('businessType').value || '＿＿＿＿＿＿',
-        relocationDays: parseInt(document.getElementById('relocationDays').value, 10) || 15,
-        dailyPenaltyRate: parseInt(document.getElementById('dailyPenaltyRate').value, 10) || 2000
+        relocationDays: document.getElementById('relocationDays').value || '＿＿＿＿＿＿',
+        dailyPenaltyRate: toAmount(document.getElementById('dailyPenaltyRate').value)
       };
     },
 

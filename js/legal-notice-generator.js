@@ -104,7 +104,11 @@ const PRESETS = {
 
 let state = structuredClone(PRESETS.rentArrearsNotice);
 
+// 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
 export function toChineseCurrency(num) {
+  if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
   const n = Math.round(Math.abs(Number(num) || 0));
   if (n === 0) return '零元整';
 
@@ -148,6 +152,7 @@ export function toChineseCurrency(num) {
 }
 
 function formatMoney(n) {
+  if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
   return Math.round(Number(n) || 0).toLocaleString('zh-TW');
 }
 
@@ -202,7 +207,7 @@ function composeDefaultLegalBody() {
   const arrearsChinese = toChineseCurrency(state.arrearsTotal);
 
   if (state.templateType === 'rentArrearsNotice') {
-    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，雙方約定每月租金新臺幣（下同）${rentChinese}（NT$${formatMoney(state.monthlyRent)}），應於每月一日按期繳納。詎台端自近月起即未依約繳納租金，迄本函寄發之日止，已累計積欠${state.arrearsPeriodDesc}之租金共計${arrearsChinese}（NT$${formatMoney(state.arrearsTotal)}）。為此，特依民法第四百四十條第一項規定正式以本函催告，請台端務必於函到後${state.graceDays}日內，將上開積欠租金全數匯入指定帳戶（${state.bankAccountInfo || '＿＿＿＿＿＿'}）。倘逾期仍未清償，且遲付租金總額達二個月之租額者，本公司即依法終止租賃契約並請求遷讓返還房屋及賠償一切損害，希勿自誤！`;
+    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，雙方約定每月租金新臺幣（下同）${rentChinese}（NT$${formatMoney(state.monthlyRent)}），應於每月一日按期繳納。詎台端自近月起即未依約繳納租金，迄本函寄發之日止，已累計積欠${state.arrearsPeriodDesc}之租金共計${arrearsChinese}（NT$${formatMoney(state.arrearsTotal)}）。為此，特依民法第四百四十條第一項規定正式以本函催告，請台端務必於函到後${state.graceDays || '＿＿＿＿＿＿'}日內，將上開積欠租金全數匯入指定帳戶（${state.bankAccountInfo || '＿＿＿＿＿＿'}）。倘逾期仍未清償，且遲付租金總額達二個月之租額者，本公司即依法終止租賃契約並請求遷讓返還房屋及賠償一切損害，希勿自誤！`;
   }
 
   if (state.templateType === 'leaseTerminationNotice') {
@@ -210,7 +215,7 @@ function composeDefaultLegalBody() {
   }
 
   if (state.templateType === 'bylawBreachNotice') {
-    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，依雙方租賃契約及住戶公約約定，承租人應以善良管理人之注意使用房屋並遵守社區規約。惟查台端近日有「${state.breachReasonDesc}」之違約情事，已嚴重影響社區居住品質並違反租賃住宅市場發展及管理條例第十條第一項及雙方租約規範。為此，特以本函正式催告台端，請於文到後${state.graceDays}日內立即完成改善並回復原狀；倘逾期仍未改善或再有違反，本公司即依法終止雙方租賃契約，並限期騰空返還租賃標的物，希請切實配合，以免訟累！`;
+    return `敬啟者：緣台端於${state.leaseStartDate}向本公司承租門牌號碼「${state.propertyAddress}」之房屋，依雙方租賃契約及住戶公約約定，承租人應以善良管理人之注意使用房屋並遵守社區規約。惟查台端近日有「${state.breachReasonDesc}」之違約情事，已嚴重影響社區居住品質並違反租賃住宅市場發展及管理條例第十條第一項及雙方租約規範。為此，特以本函正式催告台端，請於文到後${state.graceDays || '＿＿＿＿＿＿'}日內立即完成改善並回復原狀；倘逾期仍未改善或再有違反，本公司即依法終止雙方租賃契約，並限期騰空返還租賃標的物，希請切實配合，以免訟累！`;
   }
 
   // expiryNonRenewalNotice: 租期屆滿不續租通知函（民法第451條防範默示更新）
@@ -272,7 +277,16 @@ function renderStatutoryCheckBanner() {
   const ratio = rent > 0 ? totalArrears / rent : months;
 
   if (state.templateType === 'rentArrearsNotice' || state.templateType === 'leaseTerminationNotice') {
-    if (ratio < 2 && months < 2) {
+    if (![state.monthlyRent, state.arrearsTotal].every((v) => Number.isFinite(toAmount(v)))) {
+      banner.className = 'statutory-alert-banner warning';
+      banner.innerHTML = `
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div>
+          <strong>【尚未填寫金額】</strong><br>
+          請先填寫每月租金與欠租總額，才能檢核是否達二個月租額門檻。
+        </div>
+      `;
+    } else if (ratio < 2 && months < 2) {
       banner.className = 'statutory-alert-banner warning';
       banner.innerHTML = `
         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -287,7 +301,7 @@ function renderStatutoryCheckBanner() {
         <i class="fa-solid fa-shield-check"></i>
         <div>
           <strong>【符合民法第 440 條＆租賃專法第 10 條法定催告／終止要件】</strong><br>
-          累計欠租金額（NT$ ${formatMoney(totalArrears)}）已達二個月租額（NT$ ${formatMoney(rent * 2)}）以上！完成第一階段定相當期限（建議 ${state.graceDays} 日以上）催告後，若房客逾期仍未繳納，即可合法寄發第二階段「終止租賃契約存證信函」。
+          累計欠租金額（NT$ ${formatMoney(totalArrears)}）已達二個月租額（NT$ ${formatMoney(rent * 2)}）以上！完成第一階段定相當期限（建議 ${state.graceDays || '＿＿＿＿＿＿'} 日以上）催告後，若房客逾期仍未繳納，即可合法寄發第二階段「終止租賃契約存證信函」。
         </div>
       `;
     }
@@ -598,10 +612,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
-      state[key] = isNum ? Number(el.value) || 0 : el.value;
+      state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
       // 若調整每月租金或欠租月數，自動連動欠租總額
       if (key === 'monthlyRent' || key === 'arrearsMonths') {
-        state.arrearsTotal = Math.round((Number(state.monthlyRent) || 0) * (Number(state.arrearsMonths) || 0));
+        const total = Math.round(toAmount(state.monthlyRent) * toAmount(state.arrearsMonths));
+        state.arrearsTotal = Number.isFinite(total) ? total : '';
         const totalEl = document.getElementById('arrearsTotalInput');
         if (totalEl) totalEl.value = state.arrearsTotal;
       }

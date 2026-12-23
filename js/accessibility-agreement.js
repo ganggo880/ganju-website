@@ -8,7 +8,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var fraction = ['角', '分'];
@@ -300,12 +304,12 @@
 
       // 設備處置模式更新
       const mode = getSelectedMode();
-      const rDays = formFields.restoreDays.value.trim() || '7';
-      const deductVal = Number(formFields.deductDepositLimit.value) || 8000;
+      const rDays = formFields.restoreDays.value.trim() || '＿＿＿＿＿＿';
+      const deductVal = toAmount(formFields.deductDepositLimit.value);
       const deductCh = numberToChineseUppercase(deductVal);
 
       if (previewEls.previewDeductNum) {
-        previewEls.previewDeductNum.textContent = deductVal.toLocaleString();
+        previewEls.previewDeductNum.textContent = showAmount(deductVal);
       }
       if (previewEls.previewDeductChinese) {
         previewEls.previewDeductChinese.textContent = deductCh;
@@ -320,7 +324,7 @@
         } else if (mode === 'modeB') {
           previewEls.previewDispositionDesc.innerHTML = `<strong>【模式 B：承租人退租自費拆除回復原狀】</strong>涉及個人專用載具或機電導軌（如樓梯升降椅、充電線路等），承租人承諾於租期屆滿或租約終止後 <strong>${rDays} 日內</strong>自費拆卸運離，並妥善補土油漆或矽利康平整填補固定孔洞，回復牆面與樓梯原狀。`;
         } else {
-          previewEls.previewDispositionDesc.innerHTML = `<strong>【模式 C：折價受讓或押金代扣處置】</strong>退租點交時雙方合意依現況殘值折價由出租人受讓；若承租人未依約拆除，同意由受託代管業代雇工班清理拆除，所需工料費由押租保證金優先扣抵，扣抵上限約定為新臺幣 <strong>${deductVal.toLocaleString()} 元整（${deductCh}）</strong>。`;
+          previewEls.previewDispositionDesc.innerHTML = `<strong>【模式 C：折價受讓或押金代扣處置】</strong>退租點交時雙方合意依現況殘值折價由出租人受讓；若承租人未依約拆除，同意由受託代管業代雇工班清理拆除，所需工料費由押租保證金優先扣抵，扣抵上限約定為新臺幣 <strong>${showAmount(deductVal)} 元整（${deductCh}）</strong>。`;
         }
       }
 
@@ -492,8 +496,8 @@
         // 第二條
         drawClauseTitle('第二條、設備處置歸屬與回復原狀約定（民法第431條特約）');
         const mode = getSelectedMode();
-        const rDays = formFields.restoreDays.value.trim() || '7';
-        const deductVal = Number(formFields.deductDepositLimit.value) || 8000;
+        const rDays = formFields.restoreDays.value.trim() || '＿＿＿＿＿＿';
+        const deductVal = toAmount(formFields.deductDepositLimit.value);
         const deductCh = numberToChineseUppercase(deductVal);
 
         if (mode === 'modeA') {
@@ -501,7 +505,7 @@
         } else if (mode === 'modeB') {
           drawClauseText(`一、【模式 B：承租人自費拆除回復】個人載具或機電導軌（如升降椅、充電線路），承租人承諾於租約終止後 ${rDays} 日內自費拆卸運離，並以專業補土油漆平整填補孔洞，回復原狀。`);
         } else {
-          drawClauseText(`一、【模式 C：折價受讓或押金代扣】雙方得於退租時合意折價受讓；承租人未依約拆除時，同意由受託代管業代雇工班清理，費用由押金扣抵，上限為新臺幣 ${deductVal.toLocaleString()} 元整（${deductCh}）。`);
+          drawClauseText(`一、【模式 C：折價受讓或押金代扣】雙方得於退租時合意折價受讓；承租人未依約拆除時，同意由受託代管業代雇工班清理，費用由押金扣抵，上限為新臺幣 ${showAmount(deductVal)} 元整（${deductCh}）。`);
         }
 
         // 第三條
@@ -622,7 +626,7 @@
         const bene = formFields.beneficiaryName.value.trim() || tName;
         const mode = getSelectedMode();
         let modeName = '模式 A（無償留歸免拆）';
-        if (mode === 'modeB') modeName = `模式 B（${formFields.restoreDays.value.trim() || '7'}日內自費拆除回復）`;
+        if (mode === 'modeB') modeName = `模式 B（${formFields.restoreDays.value.trim() || '＿＿＿＿＿＿'}日內自費拆除回復）`;
         if (mode === 'modeC') modeName = '模式 C（折價受讓或押金代扣）';
         const facilities = getCheckedFacilities();
         const facilityStr = facilities.length > 0 ? facilities.join('、') : '衛浴扶手、門檻斜坡板、沐浴折疊椅急救鈴、升降椅裝置、走道照明加寬、輪椅充電迴路';

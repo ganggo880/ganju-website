@@ -7,7 +7,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var fraction = ['角', '分'];
@@ -266,9 +270,9 @@
       }
 
       // 違約金數額
-      const fineVal = Number(formFields.violationFineAmount.value) || 5000;
+      const fineVal = toAmount(formFields.violationFineAmount.value);
       if (previewEls.previewFineNum) {
-        previewEls.previewFineNum.textContent = fineVal.toLocaleString();
+        previewEls.previewFineNum.textContent = showAmount(fineVal);
       }
       if (previewEls.previewFineChinese) {
         previewEls.previewFineChinese.textContent = numberToChineseUppercase(fineVal);
@@ -398,7 +402,7 @@
         const tenant = formFields.tenantName.value.trim() || '（立承諾書人）';
         const tenantId = formFields.tenantIdNo.value.trim() || '—';
         const tenantPhone = formFields.tenantPhone.value.trim() || '—';
-        const fineVal = Number(formFields.violationFineAmount.value) || 5000;
+        const fineVal = toAmount(formFields.violationFineAmount.value);
 
         ctx.fillText(`主約編號：${contractNo}`, 64, 182);
         ctx.fillText(`租賃物地址：${address}`, 380, 182);
@@ -447,7 +451,7 @@
         drawClauseTitle('第三條', '三級違約處置責任與懲罰性違約金');
         drawClauseBody([
           `一、初次違規：經管委會反映、鄰居申訴或留有菸蒂煙味，出租人以書面或 LINE 勸導限期改善。`,
-          `二、再次違規：經查證屬實，承租人同意自願支付懲罰性違約金新臺幣 ${fineVal.toLocaleString()} 元整`,
+          `二、再次違規：經查證屬實，承租人同意自願支付懲罰性違約金新臺幣 ${showAmount(fineVal)} 元整`,
           `    （大寫：${numberToChineseUppercase(fineVal)}），作為社區公衛安寧維護之補償。`,
           `三、三次以上或拒不改善：出租人得依法逕行提前終止租約，限期 7 日內遷出返還，無須給付搬遷補償。`
         ]);
@@ -537,7 +541,7 @@
         const tName = formFields.tenantName.value.trim() || '立承諾書人';
         const contractNo = formFields.contractNumber.value.trim() || '主約約定';
         const address = formFields.propertyAddress.value.trim() || '租賃標的現場';
-        const fineVal = Number(formFields.violationFineAmount.value) || 5000;
+        const fineVal = toAmount(formFields.violationFineAmount.value);
         const fineChinese = numberToChineseUppercase(fineVal);
         const dateStr = previewEls.previewDate.textContent;
 
@@ -553,7 +557,7 @@
           `1. 全無菸標的：承租室內、衛浴抽風孔、陽台露台、大樓共用梯間及窗邊全面禁菸。`,
           `2. 全品項納管：紙菸、電子煙、加熱菸、水煙及各類新興菸草均在嚴禁之列。`,
           `3. 共同拘束：同住人、家屬與來訪親友之一切吸菸行為，承租人負完全連帶責任。`,
-          `4. 違約處置：初次違規勸導；再犯自願支付懲罰性違約金 NT$ ${fineVal.toLocaleString()} 元整（${fineChinese}）；屢勸不聽者依法逕行提前終止租約限期遷讓。`,
+          `4. 違約處置：初次違規勸導；再犯自願支付懲罰性違約金 NT$ ${showAmount(fineVal)} 元整（${fineChinese}）；屢勸不聽者依法逕行提前終止租約限期遷讓。`,
           `5. 復原賠償：若殘留菸味焦油，承租人自願承擔專業臭氧除味燻蒸與得利油漆全室粉刷費用。`,
           `------------------------------`,
           `港居不動產開發有限公司（統編：96797997）`,
@@ -596,7 +600,7 @@
       try {
         const data = JSON.parse(raw);
         Object.keys(data).forEach((key) => {
-          if (formFields[key] && data[key]) {
+          if (formFields[key] && data[key] !== undefined) {
             formFields[key].value = data[key];
           }
         });

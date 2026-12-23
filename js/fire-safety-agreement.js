@@ -12,7 +12,11 @@
   var UNITS = ['', '拾', '佰', '仟'];
   var BIG_UNITS = ['', '萬', '億'];
 
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toFinancialChinese(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     num = parseInt(num, 10);
     if (isNaN(num) || num === 0) return '零元整';
     if (num < 0) return '負' + toFinancialChinese(Math.abs(num));
@@ -54,6 +58,7 @@
   }
 
   function formatMoney(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     var val = parseInt(num, 10);
     if (isNaN(val)) return '0';
     return val.toLocaleString('zh-TW');
@@ -288,8 +293,7 @@
       var insVal = insOpt ? insOpt.value : 'tenant';
 
       var penaltyVal = document.getElementById('firePenaltyAmount');
-      var penaltyNum = penaltyVal ? parseInt(penaltyVal.value, 10) : 300000;
-      if (isNaN(penaltyNum)) penaltyNum = 300000;
+      var penaltyNum = toAmount(penaltyVal && penaltyVal.value);
 
       return {
         docNumber: document.getElementById('docNumber').value || '＿＿＿＿＿＿',

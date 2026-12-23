@@ -8,7 +8,11 @@
   "use strict";
 
   // 金融繁體大寫國字轉換函數
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseFinancialNumber(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return "零元整";
     num = Math.floor(Math.abs(Number(num)));
     if (num === 0) return "零元整";
@@ -271,7 +275,7 @@
 
       const witness = witnessTypeSelect ? witnessTypeSelect.value : "轄區派出所巡邏員警、里長或社區大樓管委會總幹事/保全隊長";
       const missingH = missingHoursSelect ? missingHoursSelect.value : "48";
-      const limitVal = expenseLimitInput ? Number(expenseLimitInput.value) || 5000 : 5000;
+      const limitVal = toAmount(expenseLimitInput?.value);
 
       // 填入預覽公文
       if (pvDocNo) pvDocNo.textContent = docNo;
@@ -291,7 +295,7 @@
       if (pvContactInfo) pvContactInfo.textContent = `${cName}（關係：${cRel}／緊急聯絡電話：${cPhone}）`;
       if (pvWitnessType) pvWitnessType.textContent = witness;
       if (pvMissingHours) pvMissingHours.textContent = missingH;
-      if (pvExpenseLimit) pvExpenseLimit.textContent = limitVal.toLocaleString();
+      if (pvExpenseLimit) pvExpenseLimit.textContent = showAmount(limitVal);
       if (pvExpenseLimitWords) pvExpenseLimitWords.textContent = toChineseFinancialNumber(limitVal);
 
       if (pvSignLandlordName) pvSignLandlordName.textContent = landlord;
@@ -430,7 +434,7 @@
         if (d.emergencyContactPhone && emergencyContactPhoneInput) emergencyContactPhoneInput.value = d.emergencyContactPhone;
         if (d.witnessType && witnessTypeSelect) witnessTypeSelect.value = d.witnessType;
         if (d.missingHours && missingHoursSelect) missingHoursSelect.value = d.missingHours;
-        if (d.expenseLimit && expenseLimitInput) expenseLimitInput.value = d.expenseLimit;
+        if (d.expenseLimit !== undefined && expenseLimitInput) expenseLimitInput.value = d.expenseLimit;
         if (typeof d.scenarioGas === "boolean" && scenarioGas) scenarioGas.checked = d.scenarioGas;
         if (typeof d.scenarioFire === "boolean" && scenarioFire) scenarioFire.checked = d.scenarioFire;
         if (typeof d.scenarioWater === "boolean" && scenarioWater) scenarioWater.checked = d.scenarioWater;
@@ -581,8 +585,8 @@
       curY += 19;
       ctx.fillText("• 嚴禁翻動承租人無關之個人私密抽屜、金庫或私人隱私財物，非危險物品嚴格保持原狀。", 44, curY);
       curY += 19;
-      const limitVal = expenseLimitInput ? Number(expenseLimitInput.value) || 5000 : 5000;
-      ctx.fillText(`• 事後通知與費用: 24小時內LINE通知，破鎖換鎖費用限額 NT$ ${limitVal.toLocaleString()} 元整由責任方負擔。`, 44, curY);
+      const limitVal = toAmount(expenseLimitInput?.value);
+      ctx.fillText(`• 事後通知與費用: 24小時內LINE通知，破鎖換鎖費用限額 NT$ ${showAmount(limitVal)} 元整由責任方負擔。`, 44, curY);
 
       // 免除刑法第306條侵入住宅罪合意宣告
       curY += 26;
@@ -697,7 +701,7 @@
         const cPhone = emergencyContactPhoneInput ? emergencyContactPhoneInput.value : "";
         const witness = witnessTypeSelect ? witnessTypeSelect.value : "轄區員警/里長/管委會總幹事";
         const missingH = missingHoursSelect ? missingHoursSelect.value : "48";
-        const limitVal = expenseLimitInput ? Number(expenseLimitInput.value) || 5000 : 5000;
+        const limitVal = toAmount(expenseLimitInput?.value);
 
         const summaryText = `【港居不動產】住宅租賃緊急避難與安全開門進入授權協議備忘
 ==================================
@@ -722,7 +726,7 @@
 • 全程手機或密錄器錄影錄音存證
 • 嚴禁翻動承租人私密抽屜金庫，僅限排除危險
 • 事後24小時內正式通知承租人並交付換新鎖具
-• 破鎖搶修必要費用額度：NT$ ${limitVal.toLocaleString()} 元整
+• 破鎖搶修必要費用額度：NT$ ${showAmount(limitVal)} 元整
 ==================================
 ※ 本備忘係依刑法第24/306條及民法第150/432條合意簽立，保障人身安全與物業資產。
 官方網站: https://ganggo880.github.io/ganju-website/emergency-entry-agreement.html`;

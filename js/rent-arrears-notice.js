@@ -42,7 +42,11 @@
   };
 
   // 數字轉繁體中文大寫金額
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseAmount(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num <= 0) return '零元整';
     const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
     const units = ['', '拾', '佰', '仟'];
@@ -278,8 +282,8 @@
         <td>
           <input type="number" class="table-input item-penalty" value="${item.penalty}" min="0" step="100" data-idx="${idx}">
         </td>
-        <td style="font-weight: 700; color: #ea580c; text-align: right; padding-right: 10px;">
-          NT$ ${(Number(item.rent) + Number(item.utility) + Number(item.penalty)).toLocaleString()}
+        <td class="item-subtotal" style="font-weight: 700; color: #ea580c; text-align: right; padding-right: 10px;">
+          NT$ ${showAmount(toAmount(item.rent) + toAmount(item.utility) + toAmount(item.penalty))}
         </td>
         <td style="text-align: center;">
           <button type="button" class="btn-del-row" data-idx="${idx}" title="刪除此期" ${state.items.length <= 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
@@ -297,12 +301,15 @@
         if (e.target.classList.contains('item-period')) {
           state.items[idx].period = e.target.value;
         } else if (e.target.classList.contains('item-rent')) {
-          state.items[idx].rent = Number(e.target.value) || 0;
+          state.items[idx].rent = e.target.value === '' ? '' : Number(e.target.value) || 0;
         } else if (e.target.classList.contains('item-utility')) {
-          state.items[idx].utility = Number(e.target.value) || 0;
+          state.items[idx].utility = e.target.value === '' ? '' : Number(e.target.value) || 0;
         } else if (e.target.classList.contains('item-penalty')) {
-          state.items[idx].penalty = Number(e.target.value) || 0;
+          state.items[idx].penalty = e.target.value === '' ? '' : Number(e.target.value) || 0;
         }
+        const row = state.items[idx];
+        const subtotalEl = e.target.closest('tr')?.querySelector('.item-subtotal');
+        if (subtotalEl) subtotalEl.textContent = `NT$ ${showAmount(toAmount(row.rent) + toAmount(row.utility) + toAmount(row.penalty))}`;
         updateTotals();
         renderA4Preview();
       });
@@ -348,18 +355,18 @@
     let totalPenalty = 0;
 
     state.items.forEach(it => {
-      totalRent += Number(it.rent) || 0;
-      totalUtility += Number(it.utility) || 0;
-      totalPenalty += Number(it.penalty) || 0;
+      totalRent += toAmount(it.rent);
+      totalUtility += toAmount(it.utility);
+      totalPenalty += toAmount(it.penalty);
     });
 
     const grandTotal = totalRent + totalUtility + totalPenalty;
     const chinese = numberToChineseAmount(grandTotal);
 
-    if (dom.calcTotalRent) dom.calcTotalRent.textContent = `NT$ ${totalRent.toLocaleString()}`;
-    if (dom.calcTotalUtility) dom.calcTotalUtility.textContent = `NT$ ${totalUtility.toLocaleString()}`;
-    if (dom.calcTotalPenalty) dom.calcTotalPenalty.textContent = `NT$ ${totalPenalty.toLocaleString()}`;
-    if (dom.calcGrandTotal) dom.calcGrandTotal.textContent = `NT$ ${grandTotal.toLocaleString()}`;
+    if (dom.calcTotalRent) dom.calcTotalRent.textContent = `NT$ ${showAmount(totalRent)}`;
+    if (dom.calcTotalUtility) dom.calcTotalUtility.textContent = `NT$ ${showAmount(totalUtility)}`;
+    if (dom.calcTotalPenalty) dom.calcTotalPenalty.textContent = `NT$ ${showAmount(totalPenalty)}`;
+    if (dom.calcGrandTotal) dom.calcGrandTotal.textContent = `NT$ ${showAmount(grandTotal)}`;
     if (dom.calcTotalChinese) dom.calcTotalChinese.textContent = chinese;
   }
 
@@ -519,9 +526,9 @@
       let totalPenalty = 0;
 
       state.items.forEach((it, idx) => {
-        const r = Number(it.rent) || 0;
-        const u = Number(it.utility) || 0;
-        const p = Number(it.penalty) || 0;
+        const r = toAmount(it.rent);
+        const u = toAmount(it.utility);
+        const p = toAmount(it.penalty);
         const sub = r + u + p;
 
         totalRent += r;
@@ -532,10 +539,10 @@
         row.innerHTML = `
           <td style="text-align: center;">${idx + 1}</td>
           <td>${it.period || '當期租金'}</td>
-          <td class="num">NT$ ${r.toLocaleString()}</td>
-          <td class="num">NT$ ${u.toLocaleString()}</td>
-          <td class="num">NT$ ${p.toLocaleString()}</td>
-          <td class="num" style="font-weight: 700;">NT$ ${sub.toLocaleString()}</td>
+          <td class="num">NT$ ${showAmount(r)}</td>
+          <td class="num">NT$ ${showAmount(u)}</td>
+          <td class="num">NT$ ${showAmount(p)}</td>
+          <td class="num" style="font-weight: 700;">NT$ ${showAmount(sub)}</td>
         `;
         dom.previewArrearsTbody.appendChild(row);
       });
@@ -545,14 +552,14 @@
       totalRow.className = 'total-row';
       totalRow.innerHTML = `
         <td colspan="2" style="text-align: right; font-weight: 800;">應清償總金額合計：</td>
-        <td class="num">NT$ ${totalRent.toLocaleString()}</td>
-        <td class="num">NT$ ${totalUtility.toLocaleString()}</td>
-        <td class="num">NT$ ${totalPenalty.toLocaleString()}</td>
-        <td class="num" style="font-size: 10pt; font-weight: 800; color: #c2410c;">NT$ ${grandTotal.toLocaleString()}</td>
+        <td class="num">NT$ ${showAmount(totalRent)}</td>
+        <td class="num">NT$ ${showAmount(totalUtility)}</td>
+        <td class="num">NT$ ${showAmount(totalPenalty)}</td>
+        <td class="num" style="font-size: 10pt; font-weight: 800; color: #c2410c;">NT$ ${showAmount(grandTotal)}</td>
       `;
       dom.previewArrearsTbody.appendChild(totalRow);
 
-      if (dom.previewGrandTotalNum) dom.previewGrandTotalNum.textContent = `NT$ ${grandTotal.toLocaleString()} 元整`;
+      if (dom.previewGrandTotalNum) dom.previewGrandTotalNum.textContent = `NT$ ${showAmount(grandTotal)} 元整`;
       if (dom.previewTotalChinese) dom.previewTotalChinese.textContent = numberToChineseAmount(grandTotal);
     }
 
@@ -689,16 +696,16 @@
 
     state.items.forEach((it, i) => {
       if (y > 480) return;
-      const sub = (Number(it.rent) || 0) + (Number(it.utility) || 0) + (Number(it.penalty) || 0);
+      const sub = toAmount(it.rent) + toAmount(it.utility) + toAmount(it.penalty);
       grandTotal += sub;
-      ctx.fillText(`${i + 1}. ${it.period}: 租金$${Number(it.rent).toLocaleString()} + 水電$${Number(it.utility).toLocaleString()} + 違約金$${Number(it.penalty).toLocaleString()} = 小計 NT$ ${sub.toLocaleString()}`, 60, y);
+      ctx.fillText(`${i + 1}. ${it.period}: 租金$${showAmount(it.rent)} + 水電$${showAmount(it.utility)} + 違約金$${showAmount(it.penalty)} = 小計 NT$ ${showAmount(sub)}`, 60, y);
       y += 28;
     });
 
     // 總金額大字
     ctx.fillStyle = '#c2410c';
     ctx.font = 'bold 22px sans-serif';
-    ctx.fillText(`應繳總額：NT$ ${grandTotal.toLocaleString()} 元整`, 60, 520);
+    ctx.fillText(`應繳總額：NT$ ${showAmount(grandTotal)} 元整`, 60, 520);
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(`（${numberToChineseAmount(grandTotal)}）`, 60, 545);
 
@@ -757,9 +764,9 @@
     let grandTotal = 0;
     let itemsText = '';
     state.items.forEach((it, i) => {
-      const sub = (Number(it.rent) || 0) + (Number(it.utility) || 0) + (Number(it.penalty) || 0);
+      const sub = toAmount(it.rent) + toAmount(it.utility) + toAmount(it.penalty);
       grandTotal += sub;
-      itemsText += `  ▫️ ${it.period}：租金$${Number(it.rent).toLocaleString()} / 水電$${Number(it.utility).toLocaleString()} / 違約金$${Number(it.penalty).toLocaleString()} (小計 NT$ ${sub.toLocaleString()})\n`;
+      itemsText += `  ▫️ ${it.period}：租金$${showAmount(it.rent)} / 水電$${showAmount(it.utility)} / 違約金$${showAmount(it.penalty)} (小計 NT$ ${showAmount(sub)})\n`;
     });
 
     const tmpl = ESCALATION_TEMPLATES[state.level] || ESCALATION_TEMPLATES['2'];
@@ -771,7 +778,7 @@
 
 經查台端承租之上述住宅，截至本日止尚有租金款項未繳，明細如下：
 ${itemsText}
-💰 應繳清償總額：NT$ ${grandTotal.toLocaleString()} 元整
+💰 應繳清償總額：NT$ ${showAmount(grandTotal)} 元整
 （大寫：${numberToChineseAmount(grandTotal)}）
 
 ⚠️ 限期清償截止：${state.deadline || '＿＿＿＿＿＿'}

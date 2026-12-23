@@ -8,7 +8,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var fraction = ['角', '分'];
@@ -294,17 +298,17 @@
       }
 
       if (previewEls.previewNoiseDecibel) {
-        previewEls.previewNoiseDecibel.textContent = formFields.noiseDecibelLimit.value.trim() || '45';
+        previewEls.previewNoiseDecibel.textContent = formFields.noiseDecibelLimit.value.trim() || '＿＿＿＿＿＿';
       }
 
       if (previewEls.previewCureHours) {
-        previewEls.previewCureHours.textContent = formFields.cureHours.value.trim() || '24';
+        previewEls.previewCureHours.textContent = formFields.cureHours.value.trim() || '＿＿＿＿＿＿';
       }
 
       // 懲罰性違約金
-      const penaltyVal = Number(formFields.penaltyAmount.value) || 3000;
+      const penaltyVal = toAmount(formFields.penaltyAmount.value);
       if (previewEls.previewPenaltyNum) {
-        previewEls.previewPenaltyNum.textContent = penaltyVal.toLocaleString();
+        previewEls.previewPenaltyNum.textContent = showAmount(penaltyVal);
       }
       if (previewEls.previewPenaltyChinese) {
         previewEls.previewPenaltyChinese.textContent = numberToChineseUppercase(penaltyVal);
@@ -476,7 +480,7 @@
         const wEnd = formFields.quietWeekdayEnd.value || '08:00';
         const hStart = formFields.quietHolidayStart.value || '22:00';
         const hEnd = formFields.quietHolidayEnd.value || '09:00';
-        const dbLimit = formFields.noiseDecibelLimit.value.trim() || '45';
+        const dbLimit = formFields.noiseDecibelLimit.value.trim() || '＿＿＿＿＿＿';
         drawClauseText(`一、生活安寧時段：平日夜間每日 ${wStart} 至翌日 ${wEnd}；例假日及國定假日夜間 ${hStart} 至翌日 ${hEnd} 及午間 12:30 至 14:00。安寧時段室內活動音量應維持在 ${dbLimit} 分貝（dB(A)）以下，避免聲響侵入周邊鄰舍。`);
         const measures = getCheckedLabels('.measure-checkbox');
         const measuresStr = measures.length > 0 ? measures.join('、') : '視聽影音低頻管制、室內走動與地板衝擊音防制、桌椅靜音腳墊、深夜喧嘩管制、樂器時段練習限制、高噪家電夜間運轉管制';
@@ -488,11 +492,11 @@
 
         // 第三條
         drawClauseTitle('第三條、三級違規處置機制與懲罰性違約金');
-        const cureH = formFields.cureHours.value.trim() || '24';
-        const penaltyVal = Number(formFields.penaltyAmount.value) || 3000;
+        const cureH = formFields.cureHours.value.trim() || '＿＿＿＿＿＿';
+        const penaltyVal = toAmount(formFields.penaltyAmount.value);
         const penaltyCh = numberToChineseUppercase(penaltyVal);
         drawClauseText(`一、第一級（初次勸導）：經鄰舍陳情、管理室通知或員警查訪，出租人/代管業以書面或通訊軟體（LINE）勸導，承租人承諾於 ${cureH} 小時內完成改善。`);
-        drawClauseText(`二、第二級（累犯罰鍰）：經勸導後仍再次接獲投訴查證屬實或遭警方裁罰，承租人同意支付懲罰性違約金新臺幣 ${penaltyVal.toLocaleString()} 元整（${penaltyCh}），作為社區生活安寧補償金。`);
+        drawClauseText(`二、第二級（累犯罰鍰）：經勸導後仍再次接獲投訴查證屬實或遭警方裁罰，承租人同意支付懲罰性違約金新臺幣 ${showAmount(penaltyVal)} 元整（${penaltyCh}），作為社區生活安寧補償金。`);
         drawClauseText('三、第三級（終止租約）：累計投訴達三次以上或遭主管機關開單處分，出租人得依租賃專法提前終止租約，承租人應於 7 日內無條件搬遷返還房屋。');
 
         // 第四條（特約加註）
@@ -610,10 +614,10 @@
         const wEnd = formFields.quietWeekdayEnd.value || '08:00';
         const hStart = formFields.quietHolidayStart.value || '22:00';
         const hEnd = formFields.quietHolidayEnd.value || '09:00';
-        const dbLimit = formFields.noiseDecibelLimit.value.trim() || '45';
-        const penaltyVal = Number(formFields.penaltyAmount.value) || 3000;
+        const dbLimit = formFields.noiseDecibelLimit.value.trim() || '＿＿＿＿＿＿';
+        const penaltyVal = toAmount(formFields.penaltyAmount.value);
         const penaltyCh = numberToChineseUppercase(penaltyVal);
-        const cureH = formFields.cureHours.value.trim() || '24';
+        const cureH = formFields.cureHours.value.trim() || '＿＿＿＿＿＿';
         const measures = getCheckedLabels('.measure-checkbox');
         const measuresStr = measures.length > 0 ? measures.join('、') : '視聽影音低頻管制、室內走動防噪、桌椅靜音腳墊、深夜喧嘩管制、樂器時段練習限制、高噪家電夜間運轉管制';
 
@@ -632,7 +636,7 @@ ${measuresStr}
 
 ⚖️ 違規處置責任約定：
 1. 初次勸導：接獲通知應於 ${cureH} 小時內配合改善。
-2. 累犯罰款：再次違規自願支付違約金 NT$ ${penaltyVal.toLocaleString()} 元整（${penaltyCh}）。
+2. 累犯罰款：再次違規自願支付違約金 NT$ ${showAmount(penaltyVal)} 元整（${penaltyCh}）。
 3. 終止租約：累計違規達 3 次或遭官方開罰，無條件提前終止租約並遷出。
 
 📅 立書日期：${formFields.agreementDate.value || today}

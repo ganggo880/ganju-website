@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saved) {
       const data = JSON.parse(saved);
       if (data.equipName) elEquipName.value = data.equipName;
-      if (data.origPrice) elOrigPrice.value = data.origPrice;
+      if (data.origPrice !== undefined) elOrigPrice.value = data.origPrice;
       if (data.usefulYears) elUsefulYears.value = data.usefulYears;
       if (data.installDate) elInstallDate.value = data.installDate;
       if (data.damageDate) elDamageDate.value = data.damageDate;
@@ -82,9 +82,12 @@ document.addEventListener('DOMContentLoaded', () => {
     console.warn('Draft load failed:', e);
   }
 
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   // 核心計算引擎
   function calculate() {
-    const origPrice = Math.max(0, parseFloat(elOrigPrice.value) || 0);
+    const origPrice = Math.max(0, toAmount(elOrigPrice.value));
     const usefulYears = Math.max(1, parseFloat(elUsefulYears.value) || 5);
     const repairCost = Math.max(0, parseFloat(elRepairCost.value) || 0);
     const faultRatio = (parseFloat(elFaultRatio.value) || 100) / 100;
@@ -131,11 +134,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (repairCost > 0) {
         if (repairCost < depreciatedCurrentVal) {
           baseCompensation = repairCost;
-          principleText = `維修費 ($${repairCost.toLocaleString()}) 低於折舊現值 ($${depreciatedCurrentVal.toLocaleString()})，依【實際修復費用】賠償`;
+          principleText = `維修費 ($${showAmount(repairCost)}) 低於折舊現值 ($${showAmount(depreciatedCurrentVal)})，依【實際修復費用】賠償`;
         } else {
           baseCompensation = depreciatedCurrentVal;
           hasWhicheverLower = true;
-          principleText = `維修費 ($${repairCost.toLocaleString()}) 超過折舊現值 ($${depreciatedCurrentVal.toLocaleString()})，依法院判例【以現值為賠償上限】防超額求償`;
+          principleText = `維修費 ($${showAmount(repairCost)}) 超過折舊現值 ($${showAmount(depreciatedCurrentVal)})，依法院判例【以現值為賠償上限】防超額求償`;
         }
       } else {
         baseCompensation = depreciatedCurrentVal;
@@ -143,16 +146,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    if (!Number.isFinite(origPrice)) {
+      baseCompensation = NaN;
+      hasWhicheverLower = false;
+      principleText = '尚未填寫原購置金額，無法核定賠償額';
+    }
+
     // 7. 最終責任分攤後賠償額
     const finalCompensationVal = Math.round(baseCompensation * faultRatio);
 
     // 畫面更新
-    elFinalComp.textContent = 'NT$ ' + finalCompensationVal.toLocaleString();
-    elLegalResidual.textContent = 'NT$ ' + legalResidualVal.toLocaleString();
-    elDeprecPerYear.textContent = 'NT$ ' + Math.round(annualDeprec).toLocaleString() + ' / 年';
+    elFinalComp.textContent = 'NT$ ' + showAmount(finalCompensationVal);
+    elLegalResidual.textContent = 'NT$ ' + showAmount(legalResidualVal);
+    elDeprecPerYear.textContent = 'NT$ ' + showAmount(Math.round(annualDeprec)) + ' / 年';
     elElapsedMonths.textContent = `${elapsedMonths.toFixed(1)} 個月 (${(elapsedMonths / 12).toFixed(1)} 年)`;
-    elAccumDeprec.textContent = 'NT$ ' + accumDeprec.toLocaleString();
-    elDeprecCurrentVal.textContent = 'NT$ ' + depreciatedCurrentVal.toLocaleString();
+    elAccumDeprec.textContent = 'NT$ ' + showAmount(accumDeprec);
+    elDeprecCurrentVal.textContent = 'NT$ ' + showAmount(depreciatedCurrentVal);
     elCompPrinciple.textContent = principleText;
 
     // 狀態提示
@@ -168,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     elAlertWhicheverLower.style.display = hasWhicheverLower ? 'flex' : 'none';
 
     // 視覺進度條
-    const usedPct = Math.min(100, Math.round((accumDeprec / (origPrice || 1)) * 100));
+    const usedPct = Math.min(100, Math.round(((accumDeprec || 0) / (origPrice || 1)) * 100));
     const residualPct = 100 - usedPct;
     elBarUsed.style.width = usedPct + '%';
     elBarResidual.style.width = residualPct + '%';
@@ -241,16 +250,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const txt = `【港居不動產 設備折舊損耗與殘值賠償核定摘要】
 ━━━━━━━━━━━━━━━━━━
 📌 評估設備：${res.equipName}
-💰 原購置金額：NT$ ${res.origPrice.toLocaleString()}
+💰 原購置金額：NT$ ${showAmount(res.origPrice)}
 📅 法定耐用年數：${res.usefulYears} 年 (依財政部標準)
 ⏳ 已使用期間：${res.elapsedMonths.toFixed(1)} 個月 (${(res.elapsedMonths / 12).toFixed(1)} 年)
-📉 累計折舊額：NT$ ${res.accumDeprec.toLocaleString()}
-🏛️ 法定殘值 (下限)：NT$ ${res.legalResidualVal.toLocaleString()}
-📊 折舊後現值：NT$ ${res.depreciatedCurrentVal.toLocaleString()}
-🔧 實際維修報價：${res.repairCost > 0 ? 'NT$ ' + res.repairCost.toLocaleString() : '報廢無法修復'}
+📉 累計折舊額：NT$ ${showAmount(res.accumDeprec)}
+🏛️ 法定殘值 (下限)：NT$ ${showAmount(res.legalResidualVal)}
+📊 折舊後現值：NT$ ${showAmount(res.depreciatedCurrentVal)}
+🔧 實際維修報價：${res.repairCost > 0 ? 'NT$ ' + showAmount(res.repairCost) : (elIsScrapped.checked ? '報廢無法修復' : '＿＿＿＿＿＿')}
 ⚖️ 承租人責任比例：${Math.round(res.faultRatio * 100)}%
 ━━━━━━━━━━━━━━━━━━
-🎯 最終應負擔賠償額：NT$ ${res.finalCompensationVal.toLocaleString()}
+🎯 最終應負擔賠償額：NT$ ${showAmount(res.finalCompensationVal)}
 💡 認定原則：${res.principleText}
 ━━━━━━━━━━━━━━━━━━
 依據民法第213~216條損害賠償法則與孰低原則，拒絕不合理全新品求償！
@@ -348,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.fillStyle = '#FC8181';
       ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`NT$ ${res.finalCompensationVal.toLocaleString()}`, 65, 380);
+      ctx.fillText(`NT$ ${showAmount(res.finalCompensationVal)}`, 65, 380);
 
       ctx.fillStyle = '#A0AEC0';
       ctx.font = '14px "Noto Sans TC", sans-serif';
@@ -365,14 +374,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 明細清單項目
       const items = [
-        ['原購置成本 (重置成本)', `NT$ ${res.origPrice.toLocaleString()}`],
+        ['原購置成本 (重置成本)', `NT$ ${showAmount(res.origPrice)}`],
         ['法定耐用年數 (財政部)', `${res.usefulYears} 年 (${res.usefulYears * 12} 個月)`],
         ['實際使用月數', `${res.elapsedMonths.toFixed(1)} 個月`],
-        ['每年平均折舊額', `NT$ ${Math.round(res.annualDeprec).toLocaleString()} / 年`],
-        ['累計折舊金額', `NT$ ${res.accumDeprec.toLocaleString()}`],
-        ['法定殘值 (賠償下限標準)', `NT$ ${res.legalResidualVal.toLocaleString()}`],
-        ['折舊後法定現值', `NT$ ${res.depreciatedCurrentVal.toLocaleString()}`],
-        ['實際修復報價費用', res.repairCost > 0 ? `NT$ ${res.repairCost.toLocaleString()}` : '無法修復 (報廢)']
+        ['每年平均折舊額', `NT$ ${showAmount(Math.round(res.annualDeprec))} / 年`],
+        ['累計折舊金額', `NT$ ${showAmount(res.accumDeprec)}`],
+        ['法定殘值 (賠償下限標準)', `NT$ ${showAmount(res.legalResidualVal)}`],
+        ['折舊後法定現值', `NT$ ${showAmount(res.depreciatedCurrentVal)}`],
+        ['實際修復報價費用', res.repairCost > 0 ? `NT$ ${showAmount(res.repairCost)}` : (elIsScrapped.checked ? '無法修復 (報廢)' : '＿＿＿＿＿＿')]
       ];
 
       let rowY = 510;
@@ -440,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
         elPrintDate.textContent = `核定日期：${today.toLocaleDateString('zh-TW')}`;
       }
       if (elPrintParams) {
-        elPrintParams.textContent = `評估設備：${res.equipName} ｜ 原購置金額：$${res.origPrice.toLocaleString()} ｜ 法定耐用年數：${res.usefulYears} 年 ｜ 已使用期間：${res.elapsedMonths.toFixed(1)} 個月`;
+        elPrintParams.textContent = `評估設備：${res.equipName} ｜ 原購置金額：$${showAmount(res.origPrice)} ｜ 法定耐用年數：${res.usefulYears} 年 ｜ 已使用期間：${res.elapsedMonths.toFixed(1)} 個月`;
       }
       window.print();
       if (window.GanjuTracker) {

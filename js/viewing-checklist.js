@@ -322,7 +322,7 @@
       dom.printDate.textContent = '評估日期：' + (dom.inspectionDate ? dom.inspectionDate.value : new Date().toLocaleDateString('zh-TW'));
     }
     if (dom.printParams) {
-      dom.printParams.textContent = `評估標的：${dom.propertyName ? dom.propertyName.value : '示範房源'} ｜ 租金：${dom.propertyRent ? dom.propertyRent.value : '0'} 元/月 ｜ 綜合宜居指數：${finalScore} 分 (${gradeText}) ｜ 合格 ${passCount} 項・普通 ${warnCount} 項・地雷 ${failCount} 項`;
+      dom.printParams.textContent = `評估標的：${dom.propertyName ? dom.propertyName.value : '示範房源'} ｜ 租金：${dom.propertyRent ? dom.propertyRent.value || '＿＿＿＿＿＿' : '＿＿＿＿＿＿'} 元/月 ｜ 綜合宜居指數：${finalScore} 分 (${gradeText}) ｜ 合格 ${passCount} 項・普通 ${warnCount} 項・地雷 ${failCount} 項`;
     }
 
     saveToLocalStorage();
@@ -357,7 +357,7 @@
         const parsed = JSON.parse(saved);
         state = Object.assign({}, state, parsed);
         if (dom.propertyName && state.propertyName) dom.propertyName.value = state.propertyName;
-        if (dom.propertyRent && state.propertyRent) dom.propertyRent.value = state.propertyRent;
+        if (dom.propertyRent && state.propertyRent !== undefined) dom.propertyRent.value = state.propertyRent;
         if (dom.inspectionDate && state.inspectionDate) dom.inspectionDate.value = state.inspectionDate;
       }
     } catch (e) {
@@ -399,7 +399,7 @@
     const text = [
       '【港居不動產｜租客看屋自檢與避坑評估診斷】',
       '🏠 評估房源：' + (dom.propertyName ? dom.propertyName.value : '待租物件'),
-      '💰 房東開價租金：' + (dom.propertyRent ? dom.propertyRent.value : '0') + ' 元/月',
+      '💰 房東開價租金：' + (dom.propertyRent ? dom.propertyRent.value || '＿＿＿＿＿＿' : '＿＿＿＿＿＿') + ' 元/月',
       '📅 現場看屋日期：' + (dom.inspectionDate ? dom.inspectionDate.value : ''),
       '----------------------------------------',
       '⭐ 綜合宜居評分指數：' + score + ' 分 / 100 分',
@@ -495,7 +495,7 @@
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '16px "Noto Sans TC", sans-serif';
     ctx.fillText('房源名稱：' + (dom.propertyName ? dom.propertyName.value : '待租物件'), 85, 250);
-    ctx.fillText('月租金：' + (dom.propertyRent ? dom.propertyRent.value : '0') + ' 元/月 ｜ 評估日期：' + (dom.inspectionDate ? dom.inspectionDate.value : ''), 85, 280);
+    ctx.fillText('月租金：' + (dom.propertyRent ? dom.propertyRent.value || '＿＿＿＿＿＿' : '＿＿＿＿＿＿') + ' 元/月 ｜ 評估日期：' + (dom.inspectionDate ? dom.inspectionDate.value : ''), 85, 280);
 
     // 核心評分圓環區域
     const score = dom.scoreNum ? dom.scoreNum.textContent : '0';

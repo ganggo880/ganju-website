@@ -8,7 +8,11 @@
   'use strict';
 
   // 1. 金融大寫數字轉換公用函式
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function numberToChineseUppercase(n) {
+    if (!Number.isFinite(toAmount(n))) return '＿＿＿＿＿＿';
     n = Math.floor(Number(n));
     if (isNaN(n) || n <= 0) return '零元整';
     var fraction = ['角', '分'];
@@ -285,9 +289,9 @@
       }
 
       // 罰金與油漆賠償上限
-      const fineVal = parseInt(formFields.violationFine.value, 10) || 15000;
+      const fineVal = toAmount(formFields.violationFine.value);
       if (previewEls.previewFineAmount) {
-        previewEls.previewFineAmount.textContent = fineVal.toLocaleString('zh-TW');
+        previewEls.previewFineAmount.textContent = showAmount(fineVal);
       }
       if (previewEls.previewFineUppercase) {
         previewEls.previewFineUppercase.textContent = numberToChineseUppercase(fineVal);
@@ -465,8 +469,8 @@
         ctx.fillText(modeStr, 60, 314);
 
         // 違約金與修復費用
-        const fineVal = parseInt(formFields.violationFine.value, 10) || 15000;
-        const fineText = `違約處置金／全室粉刷除垢賠償上限：新臺幣 ${fineVal.toLocaleString()} 元整（${numberToChineseUppercase(fineVal)}）`;
+        const fineVal = toAmount(formFields.violationFine.value);
+        const fineText = `違約處置金／全室粉刷除垢賠償上限：新臺幣 ${showAmount(fineVal)} 元整（${numberToChineseUppercase(fineVal)}）`;
         ctx.fillStyle = '#b45309';
         ctx.font = 'bold 12px "PingFang TC", "Microsoft JhengHei", sans-serif';
         ctx.fillText(fineText, 60, 348);
@@ -631,7 +635,7 @@
           ? '【模式 A：全面淨空無香煙住宅（嚴禁神桌與室內焚香）】'
           : `【模式 B：特約許可安奉神位（${formFields.deityName.value.trim() || '指定神號'}）】`;
 
-        const fineVal = parseInt(formFields.violationFine.value, 10) || 15000;
+        const fineVal = toAmount(formFields.violationFine.value);
         const checkedRules = [];
         document.querySelectorAll('.altar-rule-cb:checked').forEach((cb) => {
           checkedRules.push(`• ${cb.getAttribute('data-title')}`);
@@ -645,7 +649,7 @@
 👤 承租人：${formFields.tenantName.value.trim() || '—'}（${formFields.tenantPhone.value.trim() || '—'}）
 ─────────────────────
 📜 約定模式：${modeName}
-💰 違約金／全室粉刷除垢賠償上限：NT$ ${fineVal.toLocaleString()} 元整（${numberToChineseUppercase(fineVal)}）
+💰 違約金／全室粉刷除垢賠償上限：NT$ ${showAmount(fineVal)} 元整（${numberToChineseUppercase(fineVal)}）
 ─────────────────────
 🛡️ 承租人安全自律履行要項：
 ${checkedRules.length > 0 ? checkedRules.join('\n') : '• 恪遵民法善良管理人維護義務'}

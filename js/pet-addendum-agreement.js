@@ -56,7 +56,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // --- 繁體中文金額大寫轉換 ---
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseCurrency(num) {
+    if (!Number.isFinite(toAmount(num))) return '新臺幣 ＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return '零元整';
     num = Math.round(Number(num));
     if (num === 0) return '零元整';
@@ -307,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById(f.id);
       if (!el) return;
       el.addEventListener('input', function () {
-        state[f.prop] = f.isNum ? Number(this.value) || 0 : this.value;
+        state[f.prop] = f.isNum ? (this.value === '' ? '' : Number(this.value) || 0) : this.value;
         updateDocPreview();
       });
     });
@@ -502,11 +506,11 @@ document.addEventListener('DOMContentLoaded', function () {
     setText('docRabiesInfo', state.rabiesVaccine ? `${state.rabiesVaccine} (${state.rabiesDate || '施打日期未填'})` : '依規免施打或未填');
 
     // 費用約定
-    const sanitationText = `${toChineseCurrency(state.sanitationFee)} (NT$ ${Number(state.sanitationFee).toLocaleString()})`;
+    const sanitationText = `${toChineseCurrency(state.sanitationFee)} (NT$ ${showAmount(state.sanitationFee)})`;
     setText('docSanitationFee', sanitationText);
 
     const depositText = state.extraDeposit > 0
-      ? `${toChineseCurrency(state.extraDeposit)} (NT$ ${Number(state.extraDeposit).toLocaleString()})`
+      ? `${toChineseCurrency(state.extraDeposit)} (NT$ ${showAmount(state.extraDeposit)})`
       : '免額外加收保證金（由原租約押金擔保）';
     setText('docExtraDeposit', depositText);
 
@@ -604,8 +608,8 @@ document.addEventListener('DOMContentLoaded', function () {
 🏷️ 寵物晶片：${state.chipNumber || '未植入晶片'}
 💉 狂犬疫苗：${state.rabiesVaccine || '免登記'}
 ───────────────────
-🧹 退租深清：NT$ ${Number(state.sanitationFee).toLocaleString()} 元（專業除蚤除臭）
-🛡️ 額外押金：${state.extraDeposit > 0 ? 'NT$ ' + Number(state.extraDeposit).toLocaleString() + ' 元' : '無加收'}
+🧹 退租深清：NT$ ${showAmount(state.sanitationFee)} 元（專業除蚤除臭）
+🛡️ 額外押金：${state.extraDeposit > 0 ? 'NT$ ' + showAmount(state.extraDeposit) + ' 元' : '無加收'}
 ───────────────────
 ⚖️ 核心守則承諾：
 1. 室內抓咬破壞同意全額照價賠償，不折舊扣抵。
@@ -726,7 +730,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     ctx.fillStyle = '#1e293b';
     ctx.font = '14px sans-serif';
-    ctx.fillText(`退租深層消毒除蚤費：NT$ ${Number(state.sanitationFee).toLocaleString()} 元  |  額外押金：${state.extraDeposit > 0 ? 'NT$ ' + Number(state.extraDeposit).toLocaleString() + ' 元' : '無加收'}`, 60, 440);
+    ctx.fillText(`退租深層消毒除蚤費：NT$ ${showAmount(state.sanitationFee)} 元  |  額外押金：${state.extraDeposit > 0 ? 'NT$ ' + showAmount(state.extraDeposit) + ' 元' : '無加收'}`, 60, 440);
 
     // 七大生活公約規範摘要 (Y: 480)
     ctx.fillStyle = '#1a365d';

@@ -81,16 +81,21 @@ function saveState() {
   }
 }
 
+function showRate(v) { return Number.isFinite(v) ? v.toFixed(2) : '＿＿＿＿＿＿'; }
+
+// 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
 /**
  * 核心演算法：計算台電法定當期平均電價、公電分攤、水費分攤與總額防超收檢核
  */
 function calculateSettlement() {
-  const taipowerAmount = Math.max(0, Number(state.taipowerAmount) || 0);
-  const taipowerKwh = Math.max(1, Number(state.taipowerKwh) || 1);
+  const taipowerAmount = Math.max(0, toAmount(state.taipowerAmount));
+  const taipowerKwh = Math.max(1, toAmount(state.taipowerKwh));
 
   // 台電當期每度平均電價 (無條件捨去至小數點後4位計算，顯示2位，確保總收不超過台電帳單)
   const legalAvgRate = Math.floor((taipowerAmount / taipowerKwh) * 10000) / 10000;
-  const customRate = Math.max(0, Number(state.customRate) || 0);
+  const customRate = Math.max(0, toAmount(state.customRate));
 
   const isOverLegalRate = state.rateMode === 'custom' && customRate > legalAvgRate + 0.0001;
   const appliedRate = state.rateMode === 'avg' ? legalAvgRate : customRate;
@@ -101,8 +106,8 @@ function calculateSettlement() {
   const roomCount = Math.max(1, state.rooms.length);
 
   const enrichedRooms = state.rooms.map((room) => {
-    const prev = Math.max(0, Number(room.prevKwh) || 0);
-    const curr = Math.max(prev, Number(room.currKwh) || 0);
+    const prev = Math.max(0, toAmount(room.prevKwh));
+    const curr = Math.max(prev, toAmount(room.currKwh));
     const usedKwh = Math.max(0, Number((curr - prev).toFixed(1)));
     const people = Math.max(1, parseInt(room.people, 10) || 1);
     const days = Math.max(1, parseInt(room.days, 10) || 1);
@@ -128,8 +133,8 @@ function calculateSettlement() {
   const rawPublicKwh = Number((taipowerKwh - totalSubmeterKwh).toFixed(1));
   const publicKwh = Math.max(0, rawPublicKwh);
 
-  const waterAmount = Math.max(0, Number(state.waterAmount) || 0);
-  const extraPublicFee = Math.max(0, Number(state.extraPublicFee) || 0);
+  const waterAmount = Math.max(0, toAmount(state.waterAmount));
+  const extraPublicFee = Math.max(0, toAmount(state.extraPublicFee));
 
   let sumRoomElecFee = 0;
   let sumPublicElecFee = 0;
@@ -237,11 +242,11 @@ function renderRoomInputs(calc) {
         </div>
         <div class="utility-field">
           <label for="roomPrev_${idx}">上期電表度數</label>
-          <input type="number" id="roomPrev_${idx}" step="0.1" min="0" data-room-field="prevKwh" data-room-id="${escapeHtml(r.id)}" value="${r.prev}">
+          <input type="number" id="roomPrev_${idx}" step="0.1" min="0" data-room-field="prevKwh" data-room-id="${escapeHtml(r.id)}" value="${Number.isFinite(r.prev) ? r.prev : ''}">
         </div>
         <div class="utility-field">
           <label for="roomCurr_${idx}">本期電表度數</label>
-          <input type="number" id="roomCurr_${idx}" step="0.1" min="0" data-room-field="currKwh" data-room-id="${escapeHtml(r.id)}" value="${r.curr}">
+          <input type="number" id="roomCurr_${idx}" step="0.1" min="0" data-room-field="currKwh" data-room-id="${escapeHtml(r.id)}" value="${Number.isFinite(r.curr) ? r.curr : ''}">
         </div>
         <div class="utility-field">
           <label for="roomPeople_${idx}">居住人數 (人)</label>
@@ -258,8 +263,8 @@ function renderRoomInputs(calc) {
       </div>
 
       <div class="room-quick-summary">
-        <span>獨立用電：<strong>${r.usedKwh.toLocaleString()} 度</strong> ($${r.subElecFee.toLocaleString()}) ｜ 公電分攤：<strong>${r.sharePublicKwh} 度</strong> ($${r.pubElecFee.toLocaleString()}) ｜ 水雜費：<strong>$${r.waterFee.toLocaleString()}</strong></span>
-        <span class="room-quick-total">應繳：NT$ ${r.totalDue.toLocaleString()}</span>
+        <span>獨立用電：<strong>${showAmount(r.usedKwh)} 度</strong> ($${showAmount(r.subElecFee)}) ｜ 公電分攤：<strong>${showAmount(r.sharePublicKwh)} 度</strong> ($${showAmount(r.pubElecFee)}) ｜ 水雜費：<strong>$${showAmount(r.waterFee)}</strong></span>
+        <span class="room-quick-total">應繳：NT$ ${showAmount(r.totalDue)}</span>
       </div>
     </div>
   `
@@ -286,8 +291,11 @@ function renderSettlementView(calc) {
       banner.classList.add('warning');
       statusEl.innerHTML = `
         <i class="fa-solid fa-triangle-exclamation"></i>
-        <span>⚠️ 法規超收警示：目前設定單價 (${calc.appliedRate.toFixed(2)} 元/度) 高於台電當期每度平均電價上限 (${calc.legalAvgRate.toFixed(2)} 元/度)！</span>
+        <span>⚠️ 法規超收警示：目前設定單價 (${showRate(calc.appliedRate)} 元/度) 高於台電當期每度平均電價上限 (${showRate(calc.legalAvgRate)} 元/度)！</span>
       `;
+    } else if (!Number.isFinite(calc.appliedRate + calc.legalAvgRate)) {
+      banner.classList.add('warning');
+      statusEl.innerHTML = '<span>請先填寫台電帳單總金額、總度數與計收單價，才能檢核法定電價上限</span>';
     } else {
       banner.classList.remove('warning');
       statusEl.innerHTML = `
@@ -297,10 +305,10 @@ function renderSettlementView(calc) {
     }
 
     numbersEl.innerHTML = `
-      <span>台電當期平均電價上限：<strong>${calc.legalAvgRate.toFixed(2)} 元/度</strong></span>
-      <span>本次實際計收單價：<strong>${calc.appliedRate.toFixed(2)} 元/度</strong></span>
-      <span>全棟分表合計：<strong>${calc.totalSubmeterKwh.toLocaleString()} 度</strong></span>
-      <span>推算公電度數：<strong>${calc.publicKwh.toLocaleString()} 度</strong></span>
+      <span>台電當期平均電價上限：<strong>${showRate(calc.legalAvgRate)} 元/度</strong></span>
+      <span>本次實際計收單價：<strong>${showRate(calc.appliedRate)} 元/度</strong></span>
+      <span>全棟分表合計：<strong>${showAmount(calc.totalSubmeterKwh)} 度</strong></span>
+      <span>推算公電度數：<strong>${showAmount(calc.publicKwh)} 度</strong></span>
     `;
   }
 
@@ -314,13 +322,13 @@ function renderSettlementView(calc) {
   setTxt('sheetPeriodText', `計費期間：${state.billingPeriod || '本期'}`);
   setTxt('sheetDueDateText', `繳費期限：${state.dueDate || '見通知'}`);
 
-  setTxt('kpiTaipowerBill', `$${calc.taipowerAmount.toLocaleString()}`);
-  setTxt('kpiTaipowerKwhSub', `總用電 ${calc.taipowerKwh.toLocaleString()} 度`);
+  setTxt('kpiTaipowerBill', `$${showAmount(calc.taipowerAmount)}`);
+  setTxt('kpiTaipowerKwhSub', `總用電 ${showAmount(calc.taipowerKwh)} 度`);
 
-  setTxt('kpiAvgRate', `${calc.appliedRate.toFixed(2)} 元/度`);
-  setTxt('kpiAvgRateSub', `法定上限 ${calc.legalAvgRate.toFixed(2)} 元`);
+  setTxt('kpiAvgRate', `${showRate(calc.appliedRate)} 元/度`);
+  setTxt('kpiAvgRateSub', `法定上限 ${showRate(calc.legalAvgRate)} 元`);
 
-  setTxt('kpiPublicKwh', `${calc.publicKwh.toLocaleString()} 度`);
+  setTxt('kpiPublicKwh', `${showAmount(calc.publicKwh)} 度`);
   const methodMap = {
     weighted: '依人數×天數分攤',
     equal: '按戶均攤',
@@ -329,7 +337,7 @@ function renderSettlementView(calc) {
   };
   setTxt('kpiPublicSub', methodMap[state.publicElecMethod] || '公電分攤');
 
-  setTxt('kpiWaterTotal', `$${(calc.waterAmount + calc.extraPublicFee).toLocaleString()}`);
+  setTxt('kpiWaterTotal', `$${showAmount(calc.waterAmount + calc.extraPublicFee)}`);
   setTxt('kpiWaterSub', state.waterMethod === 'weighted' ? '依人數×天數分攤' : '按戶均攤');
 
   // 3. 渲染 A4 明細表格
@@ -345,12 +353,12 @@ function renderSettlementView(calc) {
           <strong>${escapeHtml(r.name)}</strong>
           <div style="font-size: 0.74rem; color: var(--text-muted);">${r.people}人・${r.days}日</div>
         </td>
-        <td>${r.prev.toLocaleString()} → ${r.curr.toLocaleString()}</td>
-        <td><strong>${r.usedKwh.toLocaleString()}</strong> 度</td>
-        <td>$${r.subElecFee.toLocaleString()}</td>
-        <td>${r.sharePublicKwh} 度 ($${r.pubElecFee.toLocaleString()})</td>
-        <td>$${(r.waterFee + r.otherFee).toLocaleString()}</td>
-        <td style="font-weight: 900; color: var(--primary-navy);">NT$ ${r.totalDue.toLocaleString()}</td>
+        <td>${showAmount(r.prev)} → ${showAmount(r.curr)}</td>
+        <td><strong>${showAmount(r.usedKwh)}</strong> 度</td>
+        <td>$${showAmount(r.subElecFee)}</td>
+        <td>${showAmount(r.sharePublicKwh)} 度 ($${showAmount(r.pubElecFee)})</td>
+        <td>$${showAmount(r.waterFee + r.otherFee)}</td>
+        <td style="font-weight: 900; color: var(--primary-navy);">NT$ ${showAmount(r.totalDue)}</td>
       </tr>
     `
       )
@@ -362,11 +370,11 @@ function renderSettlementView(calc) {
       <tr>
         <td>合計 (${calc.results.length} 戶)</td>
         <td>—</td>
-        <td>${calc.totalSubmeterKwh.toLocaleString()} 度</td>
-        <td>$${calc.sumRoomElecFee.toLocaleString()}</td>
-        <td>${calc.publicKwh} 度 ($${calc.sumPublicElecFee.toLocaleString()})</td>
-        <td>$${(calc.sumWaterFee + calc.results.reduce((a, b) => a + b.otherFee, 0)).toLocaleString()}</td>
-        <td>NT$ ${calc.sumGrandTotal.toLocaleString()}</td>
+        <td>${showAmount(calc.totalSubmeterKwh)} 度</td>
+        <td>$${showAmount(calc.sumRoomElecFee)}</td>
+        <td>${showAmount(calc.publicKwh)} 度 ($${showAmount(calc.sumPublicElecFee)})</td>
+        <td>$${showAmount(calc.sumWaterFee + calc.results.reduce((a, b) => a + b.otherFee, 0))}</td>
+        <td>NT$ ${showAmount(calc.sumGrandTotal)}</td>
       </tr>
     `;
   }
@@ -384,11 +392,11 @@ function renderSettlementView(calc) {
         <div>
           <div class="tenant-notice-head">
             <span class="tenant-room-name"><i class="fa-solid fa-user-check"></i> ${escapeHtml(r.name)}</span>
-            <span class="tenant-amount-tag">NT$ ${r.totalDue.toLocaleString()}</span>
+            <span class="tenant-amount-tag">NT$ ${showAmount(r.totalDue)}</span>
           </div>
           <div class="tenant-notice-lines">
-            • 分表度數：${r.prev} → ${r.curr}（用電 <strong>${r.usedKwh} 度</strong> × ${calc.appliedRate.toFixed(2)}元 = $${r.subElecFee.toLocaleString()}）<br>
-            • 公電分攤：${r.sharePublicKwh} 度（$${r.pubElecFee.toLocaleString()}）｜ 水費與雜項：$${(r.waterFee + r.otherFee).toLocaleString()}
+            • 分表度數：${showAmount(r.prev)} → ${showAmount(r.curr)}（用電 <strong>${showAmount(r.usedKwh)} 度</strong> × ${showRate(calc.appliedRate)}元 = $${showAmount(r.subElecFee)}）<br>
+            • 公電分攤：${showAmount(r.sharePublicKwh)} 度（$${showAmount(r.pubElecFee)}）｜ 水費與雜項：$${showAmount(r.waterFee + r.otherFee)}
           </div>
         </div>
         <div class="tenant-notice-actions">
@@ -417,17 +425,17 @@ function buildLineTextForRoom(roomResult, calc) {
     `📅 計費期間：${state.billingPeriod}`,
     `──────────────────`,
     `📊 台電帳單法定揭露（符合113.07.15電費新制）：`,
-    `• 台電當期總金額：NT$ ${calc.taipowerAmount.toLocaleString()} 元`,
-    `• 台電當期總度數：${calc.taipowerKwh.toLocaleString()} 度`,
-    `• 當期每度平均電價：${calc.legalAvgRate.toFixed(2)} 元/度（本次計收：${calc.appliedRate.toFixed(2)} 元/度）`,
+    `• 台電當期總金額：NT$ ${showAmount(calc.taipowerAmount)} 元`,
+    `• 台電當期總度數：${showAmount(calc.taipowerKwh)} 度`,
+    `• 當期每度平均電價：${showRate(calc.legalAvgRate)} 元/度（本次計收：${showRate(calc.appliedRate)} 元/度）`,
     `──────────────────`,
     `🔌 本期您的費用明細：`,
-    `1. 獨立分表電費：上期 ${roomResult.prev} 度 → 本期 ${roomResult.curr} 度（用電 ${roomResult.usedKwh} 度）＝ NT$ ${roomResult.subElecFee.toLocaleString()} 元`,
-    `2. 公共電費分攤：分攤 ${roomResult.sharePublicKwh} 度 ＝ NT$ ${roomResult.pubElecFee.toLocaleString()} 元`,
-    `3. 自來水費分攤：NT$ ${roomResult.waterFee.toLocaleString()} 元`,
-    roomResult.otherFee !== 0 ? `4. 其他加減項目：NT$ ${roomResult.otherFee.toLocaleString()} 元` : null,
+    `1. 獨立分表電費：上期 ${showAmount(roomResult.prev)} 度 → 本期 ${showAmount(roomResult.curr)} 度（用電 ${showAmount(roomResult.usedKwh)} 度）＝ NT$ ${showAmount(roomResult.subElecFee)} 元`,
+    `2. 公共電費分攤：分攤 ${showAmount(roomResult.sharePublicKwh)} 度 ＝ NT$ ${showAmount(roomResult.pubElecFee)} 元`,
+    `3. 自來水費分攤：NT$ ${showAmount(roomResult.waterFee)} 元`,
+    roomResult.otherFee !== 0 ? `4. 其他加減項目：NT$ ${showAmount(roomResult.otherFee)} 元` : null,
     `──────────────────`,
-    `💰 本期應繳總計：NT$ ${roomResult.totalDue.toLocaleString()} 元`,
+    `💰 本期應繳總計：NT$ ${showAmount(roomResult.totalDue)} 元`,
     `⏰ 繳費期限：${state.dueDate}`,
     `🏦 匯款資訊：${state.bankInfo || BANK_INFO_FALLBACK}`,
     `📌 備註：${state.managerNote}`,
@@ -504,7 +512,7 @@ function downloadRoomNoticeCardImage(roomResult, calc) {
   ctx.fillText('✅ 符合內政部 113.07.15 租賃電費新制（按台電當期每度平均電價計收）', 80, 372);
   ctx.font = '17px "Noto Sans TC", sans-serif';
   ctx.fillText(
-    `台電總額：$${calc.taipowerAmount.toLocaleString()} ｜ 總度數：${calc.taipowerKwh.toLocaleString()} 度 ｜ 當期平均單價：${calc.appliedRate.toFixed(2)} 元/度`,
+    `台電總額：$${showAmount(calc.taipowerAmount)} ｜ 總度數：${showAmount(calc.taipowerKwh)} 度 ｜ 當期平均單價：${showRate(calc.appliedRate)} 元/度`,
     80,
     404
   );
@@ -536,22 +544,22 @@ function downloadRoomNoticeCardImage(roomResult, calc) {
   drawRow(
     464,
     '1. 室內獨立分表電費',
-    `上期 ${roomResult.prev} 度 → 本期 ${roomResult.curr} 度（用電 ${roomResult.usedKwh} 度 × ${calc.appliedRate.toFixed(2)} 元）`,
-    `NT$ ${roomResult.subElecFee.toLocaleString()}`
+    `上期 ${showAmount(roomResult.prev)} 度 → 本期 ${showAmount(roomResult.curr)} 度（用電 ${showAmount(roomResult.usedKwh)} 度 × ${showRate(calc.appliedRate)} 元）`,
+    `NT$ ${showAmount(roomResult.subElecFee)}`
   );
 
   drawRow(
     546,
     '2. 公共區域電費分攤 (公電)',
-    `全棟公電 ${calc.publicKwh} 度，本戶依比例分攤 ${roomResult.sharePublicKwh} 度`,
-    `NT$ ${roomResult.pubElecFee.toLocaleString()}`
+    `全棟公電 ${showAmount(calc.publicKwh)} 度，本戶依比例分攤 ${showAmount(roomResult.sharePublicKwh)} 度`,
+    `NT$ ${showAmount(roomResult.pubElecFee)}`
   );
 
   drawRow(
     628,
     '3. 自來水費暨其他費用',
-    `水費分攤 $${roomResult.waterFee.toLocaleString()} ＋ 其他加減項 $${roomResult.otherFee.toLocaleString()}`,
-    `NT$ ${(roomResult.waterFee + roomResult.otherFee).toLocaleString()}`
+    `水費分攤 $${showAmount(roomResult.waterFee)} ＋ 其他加減項 $${showAmount(roomResult.otherFee)}`,
+    `NT$ ${showAmount(roomResult.waterFee + roomResult.otherFee)}`
   );
 
   // 應繳總額強調區塊
@@ -565,7 +573,7 @@ function downloadRoomNoticeCardImage(roomResult, calc) {
   ctx.fillStyle = '#FCD34D';
   ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(`NT$ ${roomResult.totalDue.toLocaleString()}`, 718, 751);
+  ctx.fillText(`NT$ ${showAmount(roomResult.totalDue)}`, 718, 751);
   ctx.textAlign = 'left';
 
   // 匯款資訊與證照頁尾
@@ -614,8 +622,8 @@ function syncAndRender(shouldRebuildRoomList = false) {
       const summaryEl = card.querySelector('.room-quick-summary');
       if (summaryEl) {
         summaryEl.innerHTML = `
-          <span>獨立用電：<strong>${r.usedKwh.toLocaleString()} 度</strong> ($${r.subElecFee.toLocaleString()}) ｜ 公電分攤：<strong>${r.sharePublicKwh} 度</strong> ($${r.pubElecFee.toLocaleString()}) ｜ 水雜費：<strong>$${r.waterFee.toLocaleString()}</strong></span>
-          <span class="room-quick-total">應繳：NT$ ${r.totalDue.toLocaleString()}</span>
+          <span>獨立用電：<strong>${showAmount(r.usedKwh)} 度</strong> ($${showAmount(r.subElecFee)}) ｜ 公電分攤：<strong>${showAmount(r.sharePublicKwh)} 度</strong> ($${showAmount(r.pubElecFee)}) ｜ 水雜費：<strong>$${showAmount(r.waterFee)}</strong></span>
+          <span class="room-quick-total">應繳：NT$ ${showAmount(r.totalDue)}</span>
         `;
       }
     });
@@ -629,7 +637,7 @@ function bindEvents() {
     if (!el) return;
     el.value = state[key];
     el.addEventListener('input', () => {
-      state[key] = isNumber ? Number(el.value) || 0 : el.value;
+      state[key] = isNumber ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
       syncAndRender(false);
     });
   };
@@ -663,7 +671,7 @@ function bindEvents() {
       if (field === 'name') {
         room.name = target.value;
       } else {
-        room[field] = Number(target.value) || 0;
+        room[field] = target.value === '' ? '' : Number(target.value) || 0;
       }
       syncAndRender(false);
     });

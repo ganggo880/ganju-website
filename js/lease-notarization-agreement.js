@@ -8,7 +8,11 @@
   "use strict";
 
   // 金融繁體大寫國字轉換函數
+  // 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+  function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+  function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
   function toChineseFinancialNumber(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     if (isNaN(num) || num === null || num === undefined) return "零元整";
     num = Math.floor(Math.abs(Number(num)));
     if (num === 0) return "零元整";
@@ -52,6 +56,7 @@
 
   // 司法院公證費用計費標準（依公證法與司法院標準）
   function calculateJudicialNotaryFee(baseAmount, hasEnforcement) {
+    if (!Number.isFinite(baseAmount)) return NaN;
     let fee = 1000;
     if (baseAmount <= 200000) {
       fee = 1000;
@@ -270,13 +275,12 @@
 
   // 取得數值工具
   function getNum(elem) {
-    if (!elem) return 0;
-    const v = parseFloat(elem.value);
-    return isNaN(v) ? 0 : v;
+    return toAmount(elem?.value);
   }
 
   // 格式化千分位
   function fmt(num) {
+    if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
     return Number(num || 0).toLocaleString("zh-TW");
   }
 
@@ -314,7 +318,7 @@
     // 更新計算箱
     if (elements.totalRentCalc) elements.totalRentCalc.textContent = `NT$ ${fmt(totalRent)}`;
     if (elements.higherValCalc) {
-      const compLabel = totalRent >= houseVal ? "（租金總額較高）" : "（房屋現值較高）";
+      const compLabel = !Number.isFinite(baseValue) ? "" : totalRent >= houseVal ? "（租金總額較高）" : "（房屋現值較高）";
       elements.higherValCalc.textContent = `NT$ ${fmt(baseValue)} ${compLabel}`;
     }
     if (elements.enforceExtraCalc) {
@@ -328,7 +332,7 @@
     if (elements.previewOffice) elements.previewOffice.textContent = elements.notaryOfficeName.value || "＿＿＿＿＿＿";
     if (elements.previewAddress) elements.previewAddress.textContent = elements.propertyAddress.value || "＿＿＿＿＿＿";
     if (elements.previewPeriod) {
-      elements.previewPeriod.textContent = `自民國 ${elements.leaseStartDate.value || "＿＿＿＿＿＿"} 起至民國 ${elements.leaseEndDate.value || "＿＿＿＿＿＿"} 止（計 ${months} 個月）`;
+      elements.previewPeriod.textContent = `自民國 ${elements.leaseStartDate.value || "＿＿＿＿＿＿"} 起至民國 ${elements.leaseEndDate.value || "＿＿＿＿＿＿"} 止（計 ${fmt(months)} 個月）`;
     }
     if (elements.previewRentWords) elements.previewRentWords.textContent = `新臺幣 ${fmt(monthly)} 元（${toChineseFinancialNumber(monthly)}）`;
     if (elements.previewDepositWords) elements.previewDepositWords.textContent = `新臺幣 ${fmt(deposit)} 元（${toChineseFinancialNumber(deposit)}）`;
@@ -499,7 +503,7 @@
     ctx.font = "14px sans-serif";
     ctx.fillText(`租賃標的：${elements.propertyAddress.value || "＿＿＿＿＿＿"}`, 55, y + 62);
     ctx.fillText(`租賃期間：自 ${elements.leaseStartDate.value || "＿＿＿＿＿＿"} 起至 ${elements.leaseEndDate.value || "＿＿＿＿＿＿"} 止（計 ${elements.leaseMonths.value || "12"} 個月）`, 55, y + 92);
-    ctx.fillText(`約定月租：新臺幣 ${fmt(elements.monthlyRent.value || 0)} 元 ｜ 押租金：新臺幣 ${fmt(elements.depositAmount.value || 0)} 元`, 55, y + 122);
+    ctx.fillText(`約定月租：新臺幣 ${fmt(elements.monthlyRent.value)} 元 ｜ 押租金：新臺幣 ${fmt(elements.depositAmount.value)} 元`, 55, y + 122);
     ctx.fillText(`公證處所：${elements.notaryOfficeName.value || "＿＿＿＿＿＿"}`, 55, y + 152);
     ctx.fillText(`公證規費：${elements.totalFeeCalc ? elements.totalFeeCalc.textContent : "計算中"}（${elements.splitFeeCalc ? elements.splitFeeCalc.textContent : ""}）`, 55, y + 182);
 
@@ -638,9 +642,9 @@
       `📋 公證聲請案號：${elements.docSerialNo.value || "＿＿＿＿＿＿"}`,
       `🏢 公證機構：${elements.notaryOfficeName.value || "民間公證人事務所"}`,
       `📍 租賃地址：${elements.propertyAddress.value || "未填寫"}`,
-      `📅 租賃期間：自 ${elements.leaseStartDate.value || ""} 至 ${elements.leaseEndDate.value || ""}（共 ${months} 個月）`,
+      `📅 租賃期間：自 ${elements.leaseStartDate.value || ""} 至 ${elements.leaseEndDate.value || ""}（共 ${fmt(months)} 個月）`,
       `💰 月租金額：NT$ ${fmt(monthly)} 元（總額 NT$ ${fmt(totalRent)} 元）`,
-      `💵 押租保證金：NT$ ${fmt(elements.depositAmount.value || 0)} 元`,
+      `💵 押租保證金：NT$ ${fmt(elements.depositAmount.value)} 元`,
       "--------------------------",
       "⚖️ 【司法院法定公證規費精算】",
       `• 公證規費總計：${totalFee}`,

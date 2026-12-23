@@ -96,7 +96,11 @@ let issuerSigDataUrl = '';
 let counterpartySigDataUrl = '';
 
 // 數字轉繁體中文大寫金額
+// 金額留空時印底線，不補預設值；沒有這筆金額請填 0
+function toAmount(v) { return v === null || v === undefined || String(v).trim() === '' ? NaN : Number(v); }
+function showAmount(v) { const n = toAmount(v); return Number.isFinite(n) ? n.toLocaleString('zh-TW') : '＿＿＿＿＿＿'; }
 export function toChineseCurrency(num) {
+  if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
   const n = Math.round(Math.abs(Number(num) || 0));
   if (n === 0) return '零元整';
 
@@ -140,6 +144,7 @@ export function toChineseCurrency(num) {
 }
 
 function formatMoney(num) {
+  if (!Number.isFinite(toAmount(num))) return '＿＿＿＿＿＿';
   const n = Math.round(Number(num) || 0);
   return n.toLocaleString('zh-TW');
 }
@@ -155,7 +160,7 @@ function escapeHtml(str) {
 
 // 計算應收、應扣與最終金額
 function calculateTotals() {
-  const rent = Number(state.rentAmount) || 0;
+  const rent = toAmount(state.rentAmount);
   const mgmt = Number(state.mgmtFee) || 0;
   const utility = Number(state.utilityFee) || 0;
   const parking = Number(state.parkingFee) || 0;
@@ -186,7 +191,7 @@ function calculateTotals() {
   } else {
     // 屋主代管月結對帳單模式
     const grossTotal = rent + mgmt + utility + parking + customAdd;
-    const rate = Math.max(0, Number(state.serviceFeeRate) || 0);
+    const rate = Math.max(0, toAmount(state.serviceFeeRate));
     const serviceFeeAmount = Math.round((rent + parking) * (rate / 100));
     const repair = Number(state.repairDeduction) || 0;
     const otherDed = Number(state.otherDeduction) || 0;
@@ -359,13 +364,13 @@ function renderVoucherPreview() {
 
   // 建立明細表格列
   const rows = [];
-  const rent = Number(state.rentAmount) || 0;
+  const rent = toAmount(state.rentAmount);
   const mgmt = Number(state.mgmtFee) || 0;
   const utility = Number(state.utilityFee) || 0;
   const parking = Number(state.parkingFee) || 0;
   const discount = Number(state.discountAmount) || 0;
 
-  if (rent > 0) {
+  if (!(rent <= 0)) {
     rows.push({
       title: isTenantMode ? '本期房屋租金' : '代收本期房屋租金',
       desc: `${state.periodStart || ''} 至 ${state.periodEnd || ''}`,
@@ -400,9 +405,9 @@ function renderVoucherPreview() {
 
   if (!isTenantMode) {
     // 屋主對帳單：顯示代管服務費與代墊修繕扣款
-    if (totals.serviceFeeAmount > 0) {
+    if (!(totals.serviceFeeAmount <= 0)) {
       rows.push({
-        title: `代管服務費 (${state.serviceFeeRate}%)`,
+        title: `代管服務費 (${formatMoney(state.serviceFeeRate)}%)`,
         desc: '港居專業租務管理與催收服務費',
         amount: `- NT$ ${formatMoney(totals.serviceFeeAmount)}`,
         isDeduct: true
@@ -669,7 +674,7 @@ function copyLineSummary() {
         `━━━━━━━━━━━━━━`,
         `➕ 代收本期租金：NT$ ${formatMoney(state.rentAmount)}`,
         Number(state.parkingFee) > 0 ? `➕ 代收車位費用：NT$ ${formatMoney(state.parkingFee)}` : null,
-        `➖ 代管服務費 (${state.serviceFeeRate}%)：- NT$ ${formatMoney(totals.serviceFeeAmount)}`,
+        `➖ 代管服務費 (${formatMoney(state.serviceFeeRate)}%)：- NT$ ${formatMoney(totals.serviceFeeAmount)}`,
         Number(state.repairDeduction) > 0 ? `➖ 代墊修繕費用：- NT$ ${formatMoney(state.repairDeduction)}` : null,
         Number(state.otherDeduction) > 0 ? `➖ 其他代扣項目：- NT$ ${formatMoney(state.otherDeduction)}` : null,
         `━━━━━━━━━━━━━━`,
@@ -785,7 +790,7 @@ function downloadPngCard() {
     ctx.fillText(amtText, 680, y);
   };
 
-  if (Number(state.rentAmount) > 0) {
+  if (!(toAmount(state.rentAmount) <= 0)) {
     drawItemRow(isTenant ? '本期房屋租金' : '代收本期房屋租金', `NT$ ${formatMoney(state.rentAmount)}`);
   }
   if (Number(state.mgmtFee) > 0) {
@@ -797,8 +802,8 @@ function downloadPngCard() {
   if (Number(state.parkingFee) > 0) {
     drawItemRow('車位租金／其他固定加項', `NT$ ${formatMoney(state.parkingFee)}`);
   }
-  if (!isTenant && totals.serviceFeeAmount > 0) {
-    drawItemRow(`代管服務費 (${state.serviceFeeRate}%)`, `- NT$ ${formatMoney(totals.serviceFeeAmount)}`, true);
+  if (!isTenant && !(totals.serviceFeeAmount <= 0)) {
+    drawItemRow(`代管服務費 (${formatMoney(state.serviceFeeRate)}%)`, `- NT$ ${formatMoney(totals.serviceFeeAmount)}`, true);
   }
   if (!isTenant && Number(state.repairDeduction) > 0) {
     drawItemRow('本期代墊修繕與耗材費', `- NT$ ${formatMoney(state.repairDeduction)}`, true);
@@ -896,7 +901,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
-      state[key] = isNum ? Number(el.value) || 0 : el.value;
+      state[key] = isNum ? (el.value === '' ? '' : Number(el.value) || 0) : el.value;
       renderVoucherPreview();
       saveState();
     });
