@@ -25,7 +25,7 @@ const GANJU_STATUTORY_BLOCK = [
 const PRESETS = {
   xiaogangSuite: {
     platform: '591',
-    serviceMode: '包租轉租（免收仲介服務費）',
+    serviceMode: '包租轉租（免收服務費）',
     district: '高雄市小港區',
     communityName: '中安路陽光電梯精品寓所',
     headline: '近捷運草衙／小港站・獨洗獨曬陽台美套房・可申請300億租補',
@@ -71,7 +71,7 @@ const PRESETS = {
   },
   qianzhen2Room: {
     platform: 'fb',
-    serviceMode: '包租轉租（免收仲介服務費）',
+    serviceMode: '包租轉租（免收服務費）',
     district: '高雄市前鎮區',
     communityName: '三多商圈亞灣輕奢寓所',
     headline: '三多捷運步行5分鐘・北歐風質感兩房・可養貓可申請300億租補',
@@ -125,6 +125,8 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
       state = { ...structuredClone(PRESETS.xiaogangSuite), ...parsed };
+      // 舊草稿存的是改名前的選項，換成現在的文字，否則選單會變空白
+      if (state.serviceMode === '包租轉租（免收仲介服務費）') state.serviceMode = '包租轉租（免收服務費）';
     }
   } catch (e) {
     // 忽略損壞快取
@@ -319,7 +321,7 @@ function renderSocialPosterCanvas() {
     state.allowSubsidy ? '✔ 可申請租金補貼' : '✔ 屋況優質免整理',
     state.allowHousehold ? '✔ 可入籍／報稅' : '✔ 專人修繕管理',
     state.includeUtilityNewLaw ? '✔ 符合2024電費新制' : '✔ 設備齊全拎包入住',
-    state.allowPet ? '✔ 寵物友善空間' : `✔ ${state.serviceMode.slice(0, 8)}`
+    state.allowPet ? '✔ 寵物友善空間' : `✔ ${state.serviceMode.split('（')[0].slice(0, 8)}`
   ];
   ctx.fillStyle = '#CBD5E0';
   ctx.font = 'bold 23px "Noto Sans TC", sans-serif';

@@ -598,7 +598,7 @@
       <div class="term-doc-sign-grid">
         <div class="term-doc-sign-col">
           <strong>出租人（甲方）：</strong>${escapeHTML(state.landlordName)}<br>
-          <strong>代表人／經紀人：</strong>陳俊銘 (特許字號：112登字013739號)<br>
+          <strong>代表人／租賃住宅管理人員：</strong>陳俊銘 ((112)登字第013739號)<br>
           <strong>統一編號／身分證：</strong>${escapeHTML(state.landlordId)}<br>
           <strong>聯絡電話：</strong>${escapeHTML(state.landlordPhone)}<br>
           <strong>簽署日期：</strong>中華民國 ${toRocDate(state.agreementDate)}<br>

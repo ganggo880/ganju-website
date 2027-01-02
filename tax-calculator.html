@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <title>房東節稅與包租代管實質淨收益試算神器｜租賃專法第17條・囤房稅2.0・三方案淨得對比｜港居不動產</title>
-  <meta name="description" content="專為房東打造之節稅與收益試算神器！依據《租賃住宅市場發展及管理條例》第17條與2024囤房稅2.0新制，精算每月1.5萬免稅額、60%必要費用率、房屋稅1.2%與地價稅0.2%減徵，對比自租、代管與全包租三大方案實質全年度淨得！">
+  <meta name="description" content="專為房東打造之節稅與收益試算神器！依據《租賃住宅市場發展及管理條例》第17條與高雄市房屋稅率，試算租金免稅額、必要費用率與房屋稅，對比自租、代管與全包租三大方案實質全年度淨得！">
 
   <link rel="canonical" href="https://ganggo880.github.io/ganju-website/tax-calculator.html">
   <meta name="theme-color" content="#1A365D">
@@ -50,7 +50,7 @@
     "operatingSystem": "All",
     "browserRequirements": "Requires JavaScript.",
     "inLanguage": "zh-Hant-TW",
-    "description": "提供房東精準試算依據租賃專法第17條所得稅免稅額、費用率60%、房屋稅1.2%與地價稅0.2%減徵，並對比自租與包租代管之全年實質淨得。",
+    "description": "提供房東精準試算依據租賃條例第17條所得稅免稅額、必要費用率與高雄市房屋稅率計算的節稅金額，並對比自租與包租代管之全年實質淨得。",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -234,7 +234,7 @@
         </div>
         <h1 class="tax-title">房東節稅效益與包租代管實質淨收益試算</h1>
         <p class="tax-desc">
-          委託港居包租代管，讓您的物業享有法定每月 1.5 萬元免稅額、60% 必要費用率，房屋稅比照自住 1.2% 與地價稅 0.2% 減徵。立即試算自租 vs 代管 vs 全包租實質全年度淨收益！
+          個人房東委託包租代管，契約一年以上，每屋每月租金 6,000 元以下免稅，6,000 元到 2 萬元的部分必要費用率 53%；高雄市房屋稅適用單一稅率 1.5% 或 2%。立即試算自租 vs 代管 vs 全包租實質全年度淨收益！
         </p>
       </header>
 
@@ -260,7 +260,7 @@
             </div>
             <!-- 快速租金晶片 -->
             <div class="tax-quick-chips">
-              <button type="button" class="tax-chip" data-rent="15000">1.5 萬 (免稅上限)</button>
+              <button type="button" class="tax-chip" data-rent="15000">1.5 萬 (套房)</button>
               <button type="button" class="tax-chip active" data-rent="28000">2.8 萬 (高雄兩房)</button>
               <button type="button" class="tax-chip" data-rent="38000">3.8 萬 (三房平車)</button>
               <button type="button" class="tax-chip" data-rent="50000">5.0 萬 (景觀大宅)</button>
@@ -337,12 +337,19 @@
 
             <!-- 自租非自住房屋稅率 -->
             <div class="tax-form-group">
-              <label for="selfTaxRateSelect" class="tax-label">自租非自住房屋稅率 (囤房稅 2.0)</label>
+              <label for="selfTaxRateSelect" class="tax-label">自租房屋稅率 (高雄市，依全國持有戶數)</label>
               <select id="selfTaxRateSelect" class="form-control">
-                <option value="0.015">1.5% (申報租賃達標準最優)</option>
-                <option value="0.024" selected>2.4% (一般申報出租平均稅率)</option>
-                <option value="0.032">3.2% (持有 2~3 戶非自住標準)</option>
-                <option value="0.048">4.8% (多戶囤房最高上限稅率)</option>
+                <optgroup label="申報租賃所得達當地一般租金標準">
+                  <option value="0.015" data-managed-rate="0.015" selected>1.5% (4 戶以內)</option>
+                  <option value="0.02" data-managed-rate="0.015">2.0% (5~6 戶)</option>
+                  <option value="0.024" data-managed-rate="0.015">2.4% (7 戶以上)</option>
+                </optgroup>
+                <optgroup label="未達標準或未申報">
+                  <option value="0.032" data-managed-rate="0.02">3.2% (2 戶以內)</option>
+                  <option value="0.038" data-managed-rate="0.02">3.8% (3~4 戶)</option>
+                  <option value="0.042" data-managed-rate="0.02">4.2% (5~6 戶)</option>
+                  <option value="0.048" data-managed-rate="0.02">4.8% (7 戶以上)</option>
+                </optgroup>
               </select>
             </div>
 
@@ -369,11 +376,11 @@
             </div>
             <div class="tax-banner-title">委託港居每年預估為您省下稅金總額</div>
             <div class="tax-banner-amount-row">
-              <div class="tax-banner-amount" id="grandTaxSavings">NT$ 25,984</div>
+              <div class="tax-banner-amount" id="grandTaxSavings">NT$ 5,025</div>
               <span style="font-size: 1.1rem; color: #FFE8B8; font-weight: 700;">／ 年</span>
             </div>
             <div class="tax-banner-sub" id="bannerSubDetail">
-              合法享有租賃專法 1.5 萬免稅額＋60% 費用率，比照自住房屋稅 1.2% 與地價稅 0.2%，每年實質多留下一筆可觀財富！
+              依租賃條例第 17 條與高雄市房屋稅率估算，實際稅額以國稅局與稅捐處核定為準。
             </div>
           </div>
 
@@ -385,15 +392,15 @@
               <div>
                 <div class="tax-metric-header">
                   <div class="tax-metric-name"><i class="fa-solid fa-file-invoice-dollar"></i> 綜合所得稅</div>
-                  <span class="tax-metric-save-tag" id="incomeTaxSave">省 NT$ 15,984</span>
+                  <span class="tax-metric-save-tag" id="incomeTaxSave">省 NT$ 5,025</span>
                 </div>
                 <div class="tax-metric-diff-row">
-                  <div>自租預估稅額：<strong id="incomeTaxSelf">NT$ 24,624</strong></div>
-                  <div>代管減徵後：<strong id="incomeTaxManaged" style="color: var(--accent-gold);">NT$ 8,640</strong></div>
+                  <div>自租預估稅額：<strong id="incomeTaxSelf">NT$ 21,067</strong></div>
+                  <div>代管減徵後：<strong id="incomeTaxManaged" style="color: var(--accent-gold);">NT$ 16,042</strong></div>
                 </div>
               </div>
               <div class="tax-metric-rule">
-                <strong>《租賃條例》第17條</strong>：月免稅額 1.5 萬，逾額以 60% 費用率扣除（自租僅43%）。
+                <strong>《租賃條例》第17條</strong>：每月 6,000 元以下免稅，6,000 元到 2 萬元的部分費用率 53%，其餘 43%（自租全部 43%）。
               </div>
             </div>
 
@@ -402,15 +409,15 @@
               <div>
                 <div class="tax-metric-header">
                   <div class="tax-metric-name"><i class="fa-solid fa-house-chimney"></i> 房屋稅 (囤房2.0)</div>
-                  <span class="tax-metric-save-tag" id="houseTaxSave">省 NT$ 7,200</span>
+                  <span class="tax-metric-save-tag" id="houseTaxSave">省 NT$ 0</span>
                 </div>
                 <div class="tax-metric-diff-row">
-                  <div>自租非自住稅：<strong id="houseTaxSelf">NT$ 14,400</strong></div>
-                  <div>代管比照自住：<strong id="houseTaxManaged" style="color: var(--accent-gold);">NT$ 7,200</strong></div>
+                  <div>自租非自住稅：<strong id="houseTaxSelf">NT$ 9,000</strong></div>
+                  <div>代管單一稅率：<strong id="houseTaxManaged" style="color: var(--accent-gold);">NT$ 9,000</strong></div>
                 </div>
               </div>
               <div class="tax-metric-rule">
-                <strong>地方減徵自治條例</strong>：非自住 2.4% 降至自住 <strong>1.2%</strong>，直接省下一半！
+                <strong>高雄市房屋稅徵收自治條例第4條</strong>：一般包租代管申報達租金標準 <strong>1.5%</strong>，未達標準或未申報 <strong>2%</strong>，不看持有戶數。
               </div>
             </div>
 
@@ -419,15 +426,15 @@
               <div>
                 <div class="tax-metric-header">
                   <div class="tax-metric-name"><i class="fa-solid fa-map-location-dot"></i> 地價稅</div>
-                  <span class="tax-metric-save-tag" id="landTaxSave">省 NT$ 2,800</span>
+                  <span class="tax-metric-save-tag" id="landTaxSave">省 NT$ 0</span>
                 </div>
                 <div class="tax-metric-diff-row">
                   <div>自租一般稅率：<strong id="landTaxSelf">NT$ 3,500</strong></div>
-                  <div>代管優惠稅率：<strong id="landTaxManaged" style="color: var(--accent-gold);">NT$ 700</strong></div>
+                  <div>代管一般稅率：<strong id="landTaxManaged" style="color: var(--accent-gold);">NT$ 3,500</strong></div>
                 </div>
               </div>
               <div class="tax-metric-rule">
-                <strong>減徵 80%</strong>：一般用地千分之 10 降為自用住宅千分之 <strong>2</strong>！
+                <strong>兩邊相同</strong>：都按一般用地千分之 10 估算。減徵 80% 是社會住宅包租代管的規定。
               </div>
             </div>
 
@@ -447,9 +454,9 @@
               <div class="tax-plan-box">
                 <div>
                   <div class="tax-plan-title">房東自行出租</div>
-                  <div class="tax-plan-tagline">自行帶看、修繕、催收，自擔空置期與非自住重稅。</div>
+                  <div class="tax-plan-tagline">自行帶看、修繕、催收，自擔空置期。</div>
                   <div class="tax-plan-net-label">全年實質淨得</div>
-                  <div class="tax-plan-net-amount" id="netPlanSelf">NT$ 265,476</div>
+                  <div class="tax-plan-net-amount" id="netPlanSelf">NT$ 274,433</div>
                 </div>
                 <ul class="tax-breakdown-list">
                   <li class="tax-breakdown-item">
@@ -458,7 +465,7 @@
                   </li>
                   <li class="tax-breakdown-item deduct">
                     <span>各項稅負合計</span>
-                    <strong id="breakdownSelfTax">- NT$ 42,524</strong>
+                    <strong id="breakdownSelfTax">- NT$ 33,567</strong>
                   </li>
                   <li class="tax-breakdown-item" style="color: var(--text-muted);">
                     <span>空置招租期</span>
@@ -467,14 +474,14 @@
                 </ul>
               </div>
 
-              <!-- 方案 2：精緻代管 (推薦首選) -->
+              <!-- 方案 2：精緻代管 -->
               <div class="tax-plan-box recommended">
-                <span class="tax-plan-badge"><i class="fa-solid fa-star"></i> 收益極大首選</span>
+                <span class="tax-plan-badge"><i class="fa-solid fa-star"></i> 專人管理</span>
                 <div>
                   <div class="tax-plan-title">港居精緻代管</div>
-                  <div class="tax-plan-tagline">專業嚴格審客、租約公約保護、合法節稅三大優惠。</div>
+                  <div class="tax-plan-tagline">專業嚴格審客、租約公約保護，適用租賃條例第 17 條減稅。</div>
                   <div class="tax-plan-net-label">全年實質淨得</div>
-                  <div class="tax-plan-net-amount" id="netPlanManaged">NT$ 279,080</div>
+                  <div class="tax-plan-net-amount" id="netPlanManaged">NT$ 267,138</div>
                 </div>
                 <ul class="tax-breakdown-list">
                   <li class="tax-breakdown-item">
@@ -486,11 +493,11 @@
                     <strong id="breakdownManagedFee">- NT$ 40,320</strong>
                   </li>
                   <li class="tax-breakdown-item deduct">
-                    <span>優惠後稅負</span>
-                    <strong id="breakdownManagedTax">- NT$ 16,600</strong>
+                    <span>各項稅負合計</span>
+                    <strong id="breakdownManagedTax">- NT$ 28,542</strong>
                   </li>
-                  <li class="tax-breakdown-item benefit">
-                    <span id="diffPlanManaged">比自租多賺 ＋NT$ 13,604</span>
+                  <li class="tax-breakdown-item deduct">
+                    <span id="diffPlanManaged">比自租少 NT$ 7,295</span>
                   </li>
                 </ul>
               </div>
@@ -501,7 +508,7 @@
                   <div class="tax-plan-title">港居住宅全包租</div>
                   <div class="tax-plan-tagline">港居承租承擔空置，每月保證定額撥款，極致省心。</div>
                   <div class="tax-plan-net-label">全年實質淨得</div>
-                  <div class="tax-plan-net-amount" id="netPlanMaster">NT$ 281,416</div>
+                  <div class="tax-plan-net-amount" id="netPlanMaster">NT$ 269,896</div>
                 </div>
                 <ul class="tax-breakdown-list">
                   <li class="tax-breakdown-item">
@@ -509,15 +516,15 @@
                     <strong id="breakdownMasterGross">NT$ 295,680</strong>
                   </li>
                   <li class="tax-breakdown-item deduct">
-                    <span>優惠後稅負</span>
-                    <strong id="breakdownMasterTax">- NT$ 14,264</strong>
+                    <span>各項稅負合計</span>
+                    <strong id="breakdownMasterTax">- NT$ 25,784</strong>
                   </li>
                   <li class="tax-breakdown-item" style="color: #2B6CB0; font-weight: 600;">
                     <span>空置修繕風險</span>
                     <span>100% 港居全額承擔</span>
                   </li>
-                  <li class="tax-breakdown-item benefit">
-                    <span id="diffPlanMaster">比自租多賺 ＋NT$ 15,940</span>
+                  <li class="tax-breakdown-item deduct">
+                    <span id="diffPlanMaster">比自租少 NT$ 4,537</span>
                   </li>
                 </ul>
               </div>
@@ -528,8 +535,8 @@
             <div class="tax-visual-bars">
               <div class="tax-bar-row">
                 <div class="tax-bar-meta">
-                  <span>房東自行出租（扣除空置損失與重稅）</span>
-                  <span id="barSelfLabel">NT$ 265,476</span>
+                  <span>房東自行出租（扣除空置損失與稅費）</span>
+                  <span id="barSelfLabel">NT$ 274,433</span>
                 </div>
                 <div class="tax-bar-track">
                   <div class="tax-bar-fill bar-self" id="barSelf" style="width: 85%;"></div>
@@ -538,8 +545,8 @@
 
               <div class="tax-bar-row">
                 <div class="tax-bar-meta">
-                  <span style="color: var(--accent-gold-hover); font-weight: 700;">港居精緻代管（收益極大化＋合法節稅）</span>
-                  <span id="barManagedLabel" style="color: var(--accent-gold-hover); font-weight: 700;">NT$ 279,080</span>
+                  <span style="color: var(--accent-gold-hover); font-weight: 700;">港居精緻代管（扣除代管費與稅費）</span>
+                  <span id="barManagedLabel" style="color: var(--accent-gold-hover); font-weight: 700;">NT$ 267,138</span>
                 </div>
                 <div class="tax-bar-track">
                   <div class="tax-bar-fill bar-managed" id="barManaged" style="width: 95%;"></div>
@@ -549,7 +556,7 @@
               <div class="tax-bar-row">
                 <div class="tax-bar-meta">
                   <span style="color: #3182CE; font-weight: 700;">港居全包租（保證月月定額撥款＋零空置期風險）</span>
-                  <span id="barMasterLabel" style="color: #3182CE; font-weight: 700;">NT$ 281,416</span>
+                  <span id="barMasterLabel" style="color: #3182CE; font-weight: 700;">NT$ 269,896</span>
                 </div>
                 <div class="tax-bar-track">
                   <div class="tax-bar-fill bar-master" id="barMaster" style="width: 98%;"></div>
@@ -586,19 +593,19 @@
           <div class="tax-faq-card">
             <div class="tax-faq-q"><i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i> 房客申請 300 億租金補貼，房東會被查稅嗎？</div>
             <div class="tax-faq-a">
-              依照現行法規，租金補貼申請資料會由內政部自動勾稽送交稅捐稽徵處。房東自租若未誠實申報，可能面臨追溯 5~7 年補稅加罰；但若<strong>委託合格包租代管業者（如港居）</strong>或成為公益出租人，依法每屋每月享有 1.5 萬免稅額與 60% 費用率，反而享有極大節稅保護！
+              《住宅法》第 15 條規定，公益出租人的租賃契約資料，除了用來辦理這項減稅，<strong>不得作為查核租賃所得的依據</strong>。房東成為公益出租人後，每屋每月租金 15,000 元以下免納綜合所得稅，高雄市房屋稅率 1.2%。租賃所得仍要依法申報。
             </div>
           </div>
           <div class="tax-faq-card">
-            <div class="tax-faq-q"><i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i> 為什麼委託港居代管，實質淨得常常「比自租還高」？</div>
+            <div class="tax-faq-q"><i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i> 委託代管或包租，實質淨得會比自租高嗎？</div>
             <div class="tax-faq-a">
-              自租常有三大隱形成本：① 平均 1~2 個月空置招租期無收入；② 囤房稅 2.0 高達 2.4%~4.8% 與一般地價稅 1.0%；③ 綜所稅無 1.5 萬免稅額且費用率僅 43%。港居透過<strong>專業快速招租降低空置期</strong>，加上三大稅賦減徵，省下來的稅負與空置往往直接補貼了代管服務費還有剩！
+              主要看空置期。代管要付服務費，包租是以折數收租；換來的是所得稅較低、不用自己帶看和催收，包租還不用承擔空置。以月租 28,000 元、綜所稅率 12%、代管費 12%、代管全年滿租試算，<strong>自租一年空置超過約 1.3 個月，代管的淨得才會比自租高</strong>。請用上方工具輸入您的條件。
             </div>
           </div>
           <div class="tax-faq-card">
             <div class="tax-faq-q"><i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i> 什麼條件可以享有《租賃條例》第 17 條減稅？</div>
             <div class="tax-faq-a">
-              個人住宅所有權人，將住宅委託依法特許登記之<strong>租賃住宅包租業或代管業（如港居不動產）</strong>，契約約定供居住使用 1 年以上，即可依法享有租金所得稅每月 1.5 萬元免稅額、超過部分 60% 必要費用率，並享有地方自治條例之房屋稅與地價稅比照自住減徵。
+              個人住宅所有權人，將住宅委託依法特許登記之<strong>租賃住宅代管業管理，或出租給包租業轉租（如港居不動產）</strong>，契約約定供居住使用 1 年以上，即可適用：每屋每月租金 6,000 元以下免稅，6,000 元到 2 萬元的部分必要費用率 53%，超過 2 萬元的部分 43%。公司名下的房屋不適用。這項優惠目前實施到民國 117 年 6 月 26 日。
             </div>
           </div>
           <div class="tax-faq-card">

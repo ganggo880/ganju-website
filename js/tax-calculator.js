@@ -2,7 +2,7 @@
  * ==========================================================================
  * 港居不動產 房東節稅與包租代管實質淨收益試算神器核心模組
  * Landlord Tax & Net Yield Calculator Engine
- * 依據《租賃住宅市場發展及管理條例》第17條與囤房稅 2.0 新制精算法規公式
+ * 依據《租賃住宅市場發展及管理條例》第17條與《高雄市房屋稅徵收自治條例》第4條
  * ==========================================================================
  */
 
@@ -87,10 +87,26 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentVacancyMonths = 1.0;
   let currentFeeRate = 0.12; // 代管費 12%
   let currentMasterRate = 0.88; // 全包租折數 88%
-  let currentSelfHouseRate = 0.024; // 自租囤房稅非自住 2.4%
+  let currentSelfHouseRate = 0.015; // 自租房屋稅率（高雄市，預設 4 戶以內且申報達租金標準）
+  let currentManagedHouseRate = 0.015; // 一般包租代管單一稅率：達標 1.5%，未達標或未申報 2%
 
   // 3. 貨幣格式化輔助函式
   const fmt = (num) => `NT$ ${Math.round(num).toLocaleString('zh-TW')}`;
+
+  // 一般包租代管的每月課稅所得（租賃條例第 17 條）：6,000 元以下免稅，
+  // 6,000～20,000 元費用率 53%，超過 20,000 元費用率 43%。
+  // 1.5 萬元免稅、費用率 60% 是《住宅法》第 23 條社會住宅包租代管的規定，不能用在這裡。
+  const managedTaxableRent = (monthlyRent) =>
+    Math.max(0, Math.min(monthlyRent, 20000) - 6000) * (1 - 0.53) +
+    Math.max(0, monthlyRent - 20000) * (1 - 0.43);
+
+  // 和自租的差額，多或少都照實顯示
+  const showDiff = (el, diff) => {
+    if (!el) return;
+    el.textContent = diff >= 0 ? `比自租多 ${fmt(diff)}` : `比自租少 ${fmt(-diff)}`;
+    el.parentElement.classList.toggle('benefit', diff >= 0);
+    el.parentElement.classList.toggle('deduct', diff < 0);
+  };
 
   // 4. 核心算式引擎
   function updateCalculations() {
@@ -100,34 +116,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const selfTaxableRentalIncome = selfAnnualRent * (1 - 0.43);
     const taxSelfIncome = Math.round(selfTaxableRentalIncome * currentTaxRate);
 
-    // 港居代管：每屋每月最高 15,000 元免稅；超過部分必要費用率 60%
-    const monthlyExemption = 15000;
-    const managedExcessMonthly = Math.max(0, currentRent - monthlyExemption);
-    const managedTaxableMonthly = managedExcessMonthly * (1 - 0.60);
-    const managedAnnualTaxable = managedTaxableMonthly * 12;
-    const taxManagedIncome = Math.round(managedAnnualTaxable * currentTaxRate);
+    // 港居代管：租賃條例第 17 條
+    const taxManagedIncome = Math.round(managedTaxableRent(currentRent) * 12 * currentTaxRate);
 
     const incomeTaxSavings = Math.max(0, taxSelfIncome - taxManagedIncome);
 
     // 全包租所得稅：以全包租實撥金額計算
     const masterMonthlyRent = currentRent * currentMasterRate;
-    const masterExcessMonthly = Math.max(0, masterMonthlyRent - monthlyExemption);
-    const masterTaxableMonthly = masterExcessMonthly * (1 - 0.60);
-    const masterAnnualTaxable = masterTaxableMonthly * 12;
-    const taxMasterIncome = Math.round(masterAnnualTaxable * currentTaxRate);
+    const taxMasterIncome = Math.round(managedTaxableRent(masterMonthlyRent) * 12 * currentTaxRate);
 
-    // B. 房屋稅（囤房稅 2.0 新制）
-    // 自租：適用非自住申報稅率（如 2.4%）
+    // B. 房屋稅（高雄市）
+    // 自租：依全國持有戶數與是否申報達租金標準
     const taxSelfHouse = Math.round(currentHouseValue * currentSelfHouseRate);
-    // 包租代管：地方自治條例減徵比照自住稅率 1.2%
-    const taxManagedHouse = Math.round(currentHouseValue * 0.012);
+    // 一般包租代管：單一稅率，不計入全國持有戶數
+    const taxManagedHouse = Math.round(currentHouseValue * currentManagedHouseRate);
     const houseTaxSavings = Math.max(0, taxSelfHouse - taxManagedHouse);
 
     // C. 地價稅
     // 自租：適用一般用地基本稅率 10‰ (1.0%)
     const taxSelfLand = Math.round(currentLandValue * 0.010);
-    // 包租代管：地方自治條例減徵比照自用住宅稅率 2‰ (0.2%)
-    const taxManagedLand = Math.round(currentLandValue * 0.002);
+    // 一般包租代管：沒有查到高雄市的減徵規定，和自租相同
+    const taxManagedLand = taxSelfLand;
     const landTaxSavings = Math.max(0, taxSelfLand - taxManagedLand);
 
     // D. 全年度總省稅額
@@ -161,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Banner 總省稅額
     if (grandTaxSavings) grandTaxSavings.textContent = fmt(totalTaxSavings);
     if (bannerSubDetail) {
-      bannerSubDetail.textContent = `委託港居合法享有租賃專法 1.5 萬免稅額＋60% 費用率，比照自住房屋稅 1.2% 與地價稅 0.2%，每年實質多留下一筆可觀財富！`;
+      bannerSubDetail.textContent = '依租賃條例第 17 條與高雄市房屋稅率估算，實際稅額以國稅局與稅捐處核定為準。';
     }
 
     // 三大稅負減免卡片
@@ -182,12 +191,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (netPlanManaged) netPlanManaged.textContent = fmt(netCashManaged);
     if (netPlanMaster) netPlanMaster.textContent = fmt(netCashMaster);
 
-    if (diffPlanManaged) {
-      diffPlanManaged.textContent = diffManaged >= 0 ? `比自租多賺 ＋${fmt(diffManaged)}` : `差額 ${fmt(diffManaged)}`;
-    }
-    if (diffPlanMaster) {
-      diffPlanMaster.textContent = diffMaster >= 0 ? `比自租多賺 ＋${fmt(diffMaster)}` : `差額 ${fmt(diffMaster)}`;
-    }
+    showDiff(diffPlanManaged, diffManaged);
+    showDiff(diffPlanMaster, diffMaster);
 
     // 明細清單
     if (breakdownSelfGross) breakdownSelfGross.textContent = fmt(selfAnnualRent);
@@ -304,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (vacancySelect) {
     vacancySelect.addEventListener('change', (e) => {
-      currentVacancyMonths = parseFloat(e.target.value) || 1.0;
+      currentVacancyMonths = parseFloat(e.target.value); // 選單固定有值，0 個月就是 0
       updateCalculations();
     });
   }
@@ -316,7 +321,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (selfTaxRateSelect) {
     selfTaxRateSelect.addEventListener('change', (e) => {
-      currentSelfHouseRate = parseFloat(e.target.value) || 0.024;
+      currentSelfHouseRate = parseFloat(e.target.value);
+      currentManagedHouseRate = parseFloat(e.target.selectedOptions[0].dataset.managedRate);
       updateCalculations();
     });
   }
@@ -342,8 +348,8 @@ document.addEventListener('DOMContentLoaded', () => {
 • 全年度三大稅負總節稅額：${grandSaveText}
 ------------------------------------
 【三方案實質年度總淨得 PK】
-1. 房東自租（扣除空置期與重稅）：${netSelfText}
-2. 港居精緻代管（合法節稅＋收益極大化）：${netManagedText}
+1. 房東自租（扣除空置期與稅費）：${netSelfText}
+2. 港居精緻代管（扣除代管費與稅費）：${netManagedText}
 3. 港居全包租（零空置保證撥款）：${netMasterText}
 ------------------------------------
 港居不動產開發有限公司（統編 96797997）

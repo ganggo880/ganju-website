@@ -331,7 +331,7 @@ function downloadSubsidyCardImage(calc) {
   ctx.fillText('🏛️ 房東同步享有《住宅法》公益出租人與《租賃專法》節稅優惠！', 80, 672);
   ctx.font = '16px "Noto Sans TC", sans-serif';
   ctx.fillText('• 房客申請租補，屋主自動享每屋每月 1.5 萬元免稅額 ＋ 房屋稅比照自住 1.2%', 80, 704);
-  ctx.fillText('• 委託港居包租代管，超過 1.5 萬部分再享最高 60% 必要費用減除！', 80, 732);
+  ctx.fillText('• 委託港居包租代管：每月 6,000 元以下免稅，2 萬元以內費用率 53%', 80, 732);
 
   ctx.fillStyle = '#64748B';
   ctx.font = '14px "Noto Sans TC", sans-serif';

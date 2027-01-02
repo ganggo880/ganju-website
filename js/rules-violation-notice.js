@@ -64,7 +64,7 @@
     tenantPhone: '',
     tenantId: '',
     landlordName: '港居不動產開發有限公司（受託代管公司）',
-    agentName: '陳志峰（租賃住宅管理人員）',
+    agentName: '陳俊銘（租賃住宅管理人員）',
     agentLicense: '(112)登字第013739號',
     source: '社區大樓管委會正式反映',
     facts: '',

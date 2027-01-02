@@ -94,6 +94,19 @@
     return (num / 10000).toFixed(1) + ' 萬';
   }
 
+  // 一般包租代管的每月課稅所得（租賃條例第 17 條）：6,000 元以下免稅，
+  // 6,000～20,000 元費用率 53%，超過 20,000 元費用率 43%
+  function managedTaxableRent(monthlyRent) {
+    return Math.max(0, Math.min(monthlyRent, 20000) - 6000) * (1 - 0.53) +
+      Math.max(0, monthlyRent - 20000) * (1 - 0.43);
+  }
+
+  // 填 0 就用 0 計算；空白或不是數字才用預設值
+  function numberOr(input, fallback) {
+    const value = parseFloat(input.value);
+    return Number.isFinite(value) ? value : fallback;
+  }
+
   // 房貸月付金計算公式 (PMT)
   function calculateMortgage(principal, annualRate, termYears, graceYears) {
     if (principal <= 0) {
@@ -110,7 +123,10 @@
     const remMonths = totalMonths - graceMonths;
     let amortPayment = 0;
     if (remMonths > 0) {
-      amortPayment = principal * (r * Math.pow(1 + r, remMonths)) / (Math.pow(1 + r, remMonths) - 1);
+      // 利率 0% 時公式會除以 0，改成本金平均攤還
+      amortPayment = r === 0
+        ? principal / remMonths
+        : principal * (r * Math.pow(1 + r, remMonths)) / (Math.pow(1 + r, remMonths) - 1);
     } else {
       amortPayment = gracePayment;
     }
@@ -134,13 +150,13 @@
     state.furnitureCost = parseFloat(dom.furnitureCost.value) || 0;
     state.closingCosts = parseFloat(dom.closingCosts.value) || 0;
 
-    state.ltv = parseFloat(dom.ltvSlider.value) || 70;
-    state.loanRate = parseFloat(dom.loanRate.value) || 2.185;
+    state.ltv = numberOr(dom.ltvSlider, 70);
+    state.loanRate = numberOr(dom.loanRate, 2.185);
 
     state.monthlyRent = parseFloat(dom.monthlyRent.value) || 0;
     state.propertyTax = parseFloat(dom.propertyTax.value) || 0;
     state.monthlyHoaFee = parseFloat(dom.monthlyHoaFee.value) || 0;
-    state.maintenanceRate = parseFloat(dom.maintenanceRate.value) || 5;
+    state.maintenanceRate = numberOr(dom.maintenanceRate, 5);
     state.annualInsurance = parseFloat(dom.annualInsurance.value) || 0;
 
     // 1. 總投資成本 (Total Project Cost)
@@ -186,12 +202,11 @@
     const selfNetYear = effectiveGrossIncome - totalOpEx - selfIncomeTax - mortgage.annualDebt;
     const selfMonthly = Math.round(selfNetYear / 12);
 
-    // 方案 B: 港居代管 (10% 代管服務費，享專法1.5萬免稅+60%費用率減免，空屋縮短為 0.5 個月)
+    // 方案 B: 港居代管 (10% 代管服務費，適用租賃條例第 17 條，空屋縮短為 0.5 個月)
     const manageVacancyLoss = Math.round(state.monthlyRent * 0.5);
     const manageEGI = Math.max(0, grossPotentialRent - manageVacancyLoss);
     const manageFee = Math.round(manageEGI * 0.10);
-    // 專法節稅: 18萬免稅，超過減60%
-    const taxableRentManage = Math.max(0, grossPotentialRent - 180000) * 0.40;
+    const taxableRentManage = managedTaxableRent(state.monthlyRent) * 12;
     const manageIncomeTax = Math.round(taxableRentManage * 0.12);
     const manageNetYear = manageEGI - totalOpEx - manageFee - manageIncomeTax - mortgage.annualDebt;
     const manageMonthly = Math.round(manageNetYear / 12);
@@ -199,7 +214,7 @@
     // 方案 C: 港居全包租保證收益 (3~5年保證撥款，0% 空屋風險，免負擔維護修繕)
     const masterGrossRent = Math.round(grossPotentialRent * 0.88); // 88% 市場租金保證實付
     const masterOpEx = state.propertyTax + state.annualInsurance; // 大樓公費及修繕多由港居協調或吸收
-    const taxableRentMaster = Math.max(0, masterGrossRent - 180000) * 0.40;
+    const taxableRentMaster = managedTaxableRent(masterGrossRent / 12) * 12;
     const masterIncomeTax = Math.round(taxableRentMaster * 0.12);
     const masterNetYear = masterGrossRent - masterOpEx - masterIncomeTax - mortgage.annualDebt;
     const masterMonthly = Math.round(masterNetYear / 12);
@@ -347,7 +362,7 @@
       '• 扣除房貸後每月淨現金流：' + (dom.kpiMonthlyCashFlow ? dom.kpiMonthlyCashFlow.textContent : '') + ' 元/月',
       '----------------------------------------',
       '✨ 港居包租代管三大優勢：',
-      '1. 享《租賃條例》第17條每月1.5萬免稅額＋60%必要費用率',
+      '1. 適用《租賃條例》第17條：每月6,000元以下免稅，2萬元以內費用率53%',
       '2. 港居嚴選外商優質租客，降低空屋損失至最低',
       '3. 提供全包租保證收益，3~5年穩定撥款、0%空屋風險！',
       '',
@@ -521,7 +536,7 @@
     ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(dom.pkManageAmount ? dom.pkManageAmount.textContent : '0', 325, 760);
     ctx.font = '13px "Noto Sans TC", sans-serif';
-    ctx.fillText('享1.5萬免稅+60%費用減免', 325, 795);
+    ctx.fillText('適用租賃條例第17條減稅', 325, 795);
 
     // 方案 C
     ctx.fillStyle = 'rgba(197, 160, 89, 0.15)';

@@ -513,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ctx.fillText(`聲請人（具狀人）親簽：${state.applicantName}`, 66, 888);
 
     ctx.strokeRect(436, 865, 340, 110);
-    ctx.fillText(`受託代管專業經紀人員簽署：`, 446, 888);
+    ctx.fillText(`受託代管業租賃住宅管理人員簽署：`, 446, 888);
     ctx.font = '13px "Noto Sans TC", sans-serif';
     ctx.fillText(`港居不動產開發有限公司（統編：96797997）`, 446, 920);
     ctx.fillText(`租賃住宅管理人員：(112)登字第013739號`, 446, 946);
