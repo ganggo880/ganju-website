@@ -125,8 +125,10 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') {
       state = { ...structuredClone(PRESETS.xiaogangSuite), ...parsed };
-      // 舊草稿存的是改名前的選項，換成現在的文字，否則選單會變空白
-      if (state.serviceMode === '包租轉租（免收仲介服務費）') state.serviceMode = '包租轉租（免收服務費）';
+      // 舊草稿可能存著改名或已移除的選項，換成現有的選項，否則選單會變空白
+      if (['包租轉租（免收仲介服務費）', '社會住宅包租代管專案'].includes(state.serviceMode)) {
+        state.serviceMode = '包租轉租（免收服務費）';
+      }
     }
   } catch (e) {
     // 忽略損壞快取

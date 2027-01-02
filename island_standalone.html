@@ -31,7 +31,7 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "All",
         "inLanguage": "zh-TW",
-        "description": "港居不動產 3D 微縮智慧營運島，以 WebGL 數位孿生技術視覺化呈現 12 座六角營運島、48 項專業服務矩陣與 10 條智慧協作流。",
+        "description": "港居不動產 3D 微縮智慧營運島，以 WebGL 數位孿生技術視覺化呈現 12 座六角營運島、47 項專業服務矩陣與 10 條智慧協作流。",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -1551,7 +1551,7 @@ html, body {
         <span class="brand-stat-label">營運六角島</span>
       </div>
       <div class="brand-stat-item">
-        <span class="brand-stat-val">48 項</span>
+        <span class="brand-stat-val">47 項</span>
         <span class="brand-stat-label">專業服務矩陣</span>
       </div>
       <div class="brand-stat-item">
@@ -1588,14 +1588,14 @@ html, body {
       
       <div id="detail-facts-section">
         <div class="detail-section-title">
-          <span>📊</span> 關鍵營運實績數據
+          <span>📊</span> <span id="detail-facts-title">關鍵營運實績數據</span>
         </div>
         <div id="detail-facts-grid" class="facts-grid"></div>
       </div>
 
       <div id="detail-items-section">
         <div class="detail-section-title">
-          <span>📦</span> 核心業務與模組細項 (4項)
+          <span>📦</span> <span id="detail-items-title">核心業務與模組細項</span>
         </div>
         <div id="detail-items-list" class="items-list"></div>
       </div>
@@ -2118,7 +2118,7 @@ const DATA = {
     {
       id: "06",
       num: "06",
-      name: "06 稅賦減免與社宅補助島",
+      name: "06 稅賦減免與補助島",
       shortName: "稅賦減免補助",
       summary: "協助屋主了解租賃條例第 17 條減稅、高雄市房屋稅申報與各項補助。",
       q: -2,
@@ -2127,9 +2127,11 @@ const DATA = {
       treeType: "sakura",
       color: "#db2777",
       badgeIcon: "💰",
+      factLabel: "規定重點",
       items: [
         {
           id: "06-1",
+          factLabel: "規定重點",
           name: "房屋稅適用包租代管單一稅率",
           desc: "一般包租代管的住宅，高雄市房屋稅適用單一稅率：申報租賃所得達當地一般租金標準 1.5%，未達標準或未申報 2%。",
           facts: [
@@ -2142,6 +2144,7 @@ const DATA = {
         },
         {
           id: "06-2",
+          factLabel: "規定重點",
           name: "綜所稅每屋每月 6,000 元免稅額",
           desc: "個人房東委託代管或出租給包租業，契約一年以上，每屋每月租金 6,000 元以下免稅，超過部分再依 53% 或 43% 扣除必要費用。",
           facts: [
@@ -2154,18 +2157,6 @@ const DATA = {
         },
         {
           id: "06-3",
-          name: "每年最高1萬元修繕費補助協辦",
-          desc: "協助社會住宅包租代管物件檢附工單與修繕發票，向主管機關申領全額補助。",
-          facts: [
-            "累計協助小港屋主申領修繕補助達 185 萬元",
-            "修繕單據合規申報核銷通過率 98.5%",
-            "市府專案審查撥款週期平均 21 工作天"
-          ],
-          stage: "即時維運期",
-          model: "repair_depot"
-        },
-        {
-          id: "06-4",
           name: "公證費補助與300億租金補貼申請",
           desc: "協辦公證費最高 3,000 元補助，並輔導房客無縫申請中央 300 億租金補貼。",
           facts: [
@@ -2648,6 +2639,7 @@ const DATA = {
       },
       level: "official",
       desc: "06 稅賦減免島協助屋主向稅捐處申報房屋稅單一稅率，並整理租賃條例第 17 條減稅資料，回傳 03 建檔存檔。",
+      throughputLabel: "📅 申報期限",
       throughput: "3 月 22 日以前申報"
     },
     {
@@ -4543,7 +4535,7 @@ class KangjuIslandApp {
       this.updateLoadingProgress(45, '正在雕塑環狀港灣山嶺地形與漂浮雲朵群...');
       this.initDistantBasinAndClouds();
 
-      this.updateLoadingProgress(60, '正在生成 12 座六角營運島與 48 座立體微縮建物...');
+      this.updateLoadingProgress(60, '正在生成 12 座六角營運島與 47 座立體微縮建物...');
       this.initHexIslands();
       this.initAllBuildingsAndProps();
       this.initInterIslandBridges();
@@ -5049,7 +5041,7 @@ class KangjuIslandApp {
   }
 
   // ---------------------------------------------------------------------------
-  // 6.6 48 個細項立體模型與造景配置
+  // 6.6 47 個細項立體模型與造景配置
   // ---------------------------------------------------------------------------
   initAllBuildingsAndProps() {
     DATA.islands.forEach(island => {
@@ -5669,6 +5661,9 @@ class KangjuIslandApp {
     document.getElementById('detail-title').textContent = island.name;
     document.getElementById('detail-summary').textContent = island.summary;
 
+    // facts 預設標成實績；內容是法規說明時，用 factLabel 換掉標籤
+    document.getElementById('detail-facts-title').textContent = island.factLabel || '關鍵營運實績數據';
+    document.getElementById('detail-items-title').textContent = `核心業務與模組細項 (${island.items.length}項)`;
     const factsGrid = document.getElementById('detail-facts-grid');
     factsGrid.innerHTML = '';
     const sampleFacts = island.items.flatMap(it => it.facts).slice(0, 3);
@@ -5676,7 +5671,7 @@ class KangjuIslandApp {
       const card = document.createElement('div');
       card.className = 'fact-card';
       card.style.borderLeftColor = island.color;
-      card.innerHTML = `<strong>★ 關鍵實績：</strong> ${fact}`;
+      card.innerHTML = `<strong>★ ${island.factLabel || '關鍵實績'}：</strong> ${fact}`;
       factsGrid.appendChild(card);
     });
 
@@ -5769,20 +5764,21 @@ class KangjuIslandApp {
     document.getElementById('detail-model-badge').textContent = `model: ${item.model}`;
     document.getElementById('detail-summary').textContent = item.desc;
 
+    document.getElementById('detail-facts-title').textContent = item.factLabel || '關鍵營運實績數據';
     const factsGrid = document.getElementById('detail-facts-grid');
     factsGrid.innerHTML = '';
     item.facts.forEach(fact => {
       const card = document.createElement('div');
       card.className = 'fact-card';
       card.style.borderLeftColor = island.color;
-      card.innerHTML = `<strong>★ 營運指標：</strong> ${fact}`;
+      card.innerHTML = `<strong>★ ${item.factLabel || '營運指標'}：</strong> ${fact}`;
       factsGrid.appendChild(card);
     });
 
     detailCard.classList.add('active');
 
     if (this.voiceNarrator) {
-      this.voiceNarrator.speak(`${item.name}。${item.desc}。重點實績：${item.facts[0] || ''}`);
+      this.voiceNarrator.speak(`${item.name}。${item.desc}。${item.factLabel || '重點實績'}：${item.facts[0] || ''}`);
     }
   }
 
@@ -5833,6 +5829,7 @@ class KangjuIslandApp {
     document.getElementById('detail-title').textContent = `${fromIsland ? fromIsland.shortName : flow.from} ➔ ${toIsland ? toIsland.shortName : flow.to}`;
     document.getElementById('detail-summary').textContent = flow.desc;
 
+    document.getElementById('detail-facts-title').textContent = '關鍵營運實績數據';
     const factsGrid = document.getElementById('detail-facts-grid');
     factsGrid.innerHTML = `
       <div class="fact-card" style="border-left-color: ${flow.role.color};">
@@ -5842,7 +5839,7 @@ class KangjuIslandApp {
         <strong>🏃 負責角色：</strong>${flow.role.title} ｜ 等級規範：<span class="flow-level-pill ${flow.level}">${flow.level}</span>
       </div>
       <div class="fact-card" style="border-left-color: #10b981;">
-        <strong>📈 系統通量實績：</strong>${flow.throughput}
+        <strong>${flow.throughputLabel || '📈 系統通量實績'}：</strong>${flow.throughput}
       </div>
     `;
 
